@@ -471,6 +471,30 @@
             <div id="healthCriteriaGrid" class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
           </div>
 
+          <!-- Ringkasan Keseluruhan 4 Modul Utama -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <button data-page="aset" class="text-left bg-white hover:border-sky-300 rounded-2xl p-4 border border-slate-200/80 transition">
+              <p class="text-[11px] font-medium text-slate-500">Kas &amp; Rekening</p>
+              <p id="dashSumCash" class="text-base font-bold text-slate-900 mt-1">Rp 0</p>
+              <p id="dashSumCashSub" class="text-[10px] text-sky-600 font-semibold mt-0.5">0 akun aktif</p>
+            </button>
+            <button data-page="aset" id="btnDashGoEf" class="text-left bg-white hover:border-emerald-300 rounded-2xl p-4 border border-slate-200/80 transition">
+              <p class="text-[11px] font-medium text-slate-500">Dana Darurat</p>
+              <p id="dashSumEf" class="text-base font-bold text-emerald-700 mt-1">Rp 0</p>
+              <p id="dashSumEfSub" class="text-[10px] text-emerald-600 font-semibold mt-0.5">0% target</p>
+            </button>
+            <button data-page="investasi" class="text-left bg-white hover:border-indigo-300 rounded-2xl p-4 border border-slate-200/80 transition">
+              <p class="text-[11px] font-medium text-slate-500">Investasi &amp; Proyek</p>
+              <p id="dashSumInv" class="text-base font-bold text-indigo-700 mt-1">Rp 0</p>
+              <p id="dashSumInvSub" class="text-[10px] text-indigo-600 font-semibold mt-0.5">0 aset/proyek</p>
+            </button>
+            <button data-page="transaksi" id="btnDashGoBudget" class="text-left bg-white hover:border-amber-300 rounded-2xl p-4 border border-slate-200/80 transition">
+              <p class="text-[11px] font-medium text-slate-500">Sisa Dompet Budget</p>
+              <p id="dashSumBudget" class="text-base font-bold text-slate-900 mt-1">Rp 0</p>
+              <p id="dashSumBudgetSub" class="text-[10px] text-amber-600 font-semibold mt-0.5">Terpakai 0%</p>
+            </button>
+          </div>
+
           <!-- Main Charts -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
             <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80">
@@ -2398,6 +2422,31 @@
       document.getElementById('kpiBalance').textContent = formatRp(net);
       document.getElementById('kpiSavingsRateSub').textContent = `Rasio surplus: ${totalIn > 0 ? Math.round((net / totalIn) * 100) : 0}%`;
 
+      // Populate 4-Pillar Overall Summary Strip
+      const accsDash = getAccountBalances();
+      const cashOnly = accsDash.filter(a => a.type !== 'Piutang').reduce((s, a) => s + a.balance, 0);
+      document.getElementById('dashSumCash').textContent = formatShortRp(cashOnly);
+      document.getElementById('dashSumCashSub').textContent = `${accsDash.length} akun aktif`;
+
+      const efObj = state.emergencyFund || {};
+      const efMult = (efObj.stability === 'stable' ? 3 : 6) + (Number(efObj.dependents) || 0) * 3;
+      const efTarget = (Number(efObj.monthlyExp) || 0) * efMult;
+      const efPct = efTarget > 0 ? Math.min(100, Math.round((w.efBal / efTarget) * 100)) : 0;
+      document.getElementById('dashSumEf').textContent = formatShortRp(w.efBal);
+      document.getElementById('dashSumEfSub').textContent = `${efPct}% dari target`;
+
+      document.getElementById('dashSumInv').textContent = formatShortRp(w.investTotal);
+      document.getElementById('dashSumInvSub').textContent = `${state.investments.length} portofolio • ${(state.invGoals || []).length} proyek`;
+
+      const curYM = getTodayISO().slice(0, 7);
+      const bPlan = Object.values(state.budgets || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+      const bUsed = state.transactions
+        .filter(t => t.date.startsWith(curYM) && (t.type === 'expense' || t.category === 'Setoran Investasi' || t.toAccountId === 'DOMPET_DANA_DARURAT'))
+        .reduce((s, t) => s + t.amount, 0);
+      const bPct = bPlan > 0 ? Math.min(100, Math.round((bUsed / bPlan) * 100)) : 0;
+      document.getElementById('dashSumBudget').textContent = formatShortRp(Math.max(0, bPlan - bUsed));
+      document.getElementById('dashSumBudgetSub').textContent = `Terpakai ${bPct}% bulan ini`;
+
       renderFinancialAssessment(totalIn, totalOut, w.liquidTotal + w.investTotal);
 
       // Cashflow Chart
@@ -3106,9 +3155,8 @@
                 <div class="flex justify-between"><span class="text-slate-500">Saran Instrumen</span><strong class="text-slate-800">${recProd} (~${autoRate}%)</strong></div>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button data-add-asset-goal="${g.id}" class="py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">+ Aset</button>
-              <button data-topup-goal="${g.id}" class="py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition">+ Setor</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-add-asset-goal="${g.id}" class="py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">+ Tambah Investasi</button>
               <button data-sim-goal="${g.id}" class="py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">Simulasi</button>
             </div>
           </div>
@@ -3530,6 +3578,18 @@
       document.getElementById('btnViewAllTx').addEventListener('click', () => switchPage('transaksi'));
       document.getElementById('btnViewAllDebts').addEventListener('click', () => switchPage('utang'));
       document.getElementById('btnViewAllAssets').addEventListener('click', () => switchPage('aset'));
+      document.getElementById('btnDashGoEf').addEventListener('click', () => {
+        activeAsetTab = 'darurat';
+        document.querySelectorAll('.aset-tab-btn').forEach(b => b.className = b.dataset.asetTab === 'darurat' ? 'aset-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs' : 'aset-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600');
+        document.querySelectorAll('.aset-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('aset-panel-darurat').classList.remove('hidden');
+      });
+      document.getElementById('btnDashGoBudget').addEventListener('click', () => {
+        activeBtTab = 'budget';
+        document.querySelectorAll('.bt-tab-btn').forEach(b => b.className = b.dataset.btTab === 'budget' ? 'bt-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs' : 'bt-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600');
+        document.querySelectorAll('.bt-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('bt-panel-budget').classList.remove('hidden');
+      });
       document.getElementById('dashPeriodFilter').addEventListener('change', renderDashboard);
 
       ['btnSidebarQuickAdd', 'btnMobileQuickAdd', 'btnAddTxPage'].forEach(id => document.getElementById(id).addEventListener('click', () => openTxModal(null)));
@@ -3805,19 +3865,41 @@
         const livePrice = live ? getLiveUnitPrice(cls, prod) : 0;
         const units = (live && livePrice > 0) ? Number((modal / livePrice).toFixed(6)) : undefined;
         const market = live ? modal : Math.round(Number(document.getElementById('invMarketAmt').value) || modal);
-        const newInvId = 'inv_' + Date.now();
-        const invDisplayName = `${plat} — ${prod.split(' ')[0]}`;
-        state.investments.push({
-          id: newInvId,
-          group: INVEST_PRESETS[cls].group,
-          assetClass: cls,
-          goalId: document.getElementById('invGoalLink').value || undefined,
-          instrument: prod,
-          name: invDisplayName,
-          units,
-          modal,
-          market
-        });
+        const goalId = document.getElementById('invGoalLink').value || '';
+        const goalObj = goalId ? (state.invGoals || []).find(g => g.id === goalId) : null;
+        const invDisplayName = goalObj ? goalObj.name : `${plat} — ${prod.split(' ')[0]}`;
+
+        // Auto-merge into existing project card (1 Proyek = 1 Kartu Akumulasi) or same instrument if no project
+        let existingInv = goalId
+          ? state.investments.find(x => x.goalId === goalId)
+          : state.investments.find(x => !x.goalId && x.instrument === prod && x.name === invDisplayName);
+
+        let targetInvId;
+        if (existingInv) {
+          targetInvId = existingInv.id;
+          existingInv.modal = Math.round((Number(existingInv.modal) || 0) + modal);
+          existingInv.market = Math.round((Number(existingInv.market) || 0) + market);
+          if (units && existingInv.instrument === prod) {
+            existingInv.units = Number(((Number(existingInv.units) || 0) + units).toFixed(6));
+          } else if (existingInv.instrument !== prod && !String(existingInv.instrument).includes(prod)) {
+            existingInv.instrument = `${existingInv.instrument} + ${prod.split(' ')[0]}`;
+            existingInv.units = undefined;
+          }
+        } else {
+          targetInvId = 'inv_' + Date.now();
+          state.investments.push({
+            id: targetInvId,
+            group: INVEST_PRESETS[cls].group,
+            assetClass: cls,
+            goalId: goalId || undefined,
+            instrument: prod,
+            name: invDisplayName,
+            units,
+            modal,
+            market
+          });
+        }
+
         const srcAccId = document.getElementById('invSourceAcc').value;
         if (srcAccId && modal > 0) {
           state.transactions.unshift({
@@ -3827,10 +3909,10 @@
             accountId: srcAccId,
             toAccountId: '',
             linkedType: 'investment',
-            linkedId: newInvId,
+            linkedId: targetInvId,
             linkedUnits: units || 0,
             category: 'Setoran Investasi',
-            desc: `Beli ${invDisplayName}`,
+            desc: goalObj ? `Investasi Proyek ${goalObj.name}` : `Beli ${invDisplayName}`,
             amount: modal
           });
         }
