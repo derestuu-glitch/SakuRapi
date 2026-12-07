@@ -2839,6 +2839,27 @@
       runOCR(dataUrl);
     }
 
+    function preprocessForReceiptOCR(imgEl) {
+      const c = document.getElementById('ocrWorkCanvas');
+      const w0 = imgEl.naturalWidth || imgEl.width || 900;
+      const h0 = imgEl.naturalHeight || imgEl.height || 1200;
+      const targetW = Math.min(1400, Math.max(900, w0));
+      const scale = targetW / w0;
+      c.width = Math.round(w0 * scale);
+      c.height = Math.round(h0 * scale);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+      const imgData = ctx.getImageData(0, 0, c.width, c.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.55 + 132));
+        d[i] = d[i + 1] = d[i + 2] = boosted;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return c;
+    }
+
     async function runOCR(dataUrl, demoText = null) {
       const img = document.getElementById('receiptPreviewImg');
       img.src = dataUrl; img.classList.remove('hidden');
@@ -2846,20 +2867,22 @@
       document.getElementById('cameraPlaceholder').classList.add('hidden');
       if (window.lucide) lucide.createIcons();
       const box = document.getElementById('ocrProgressBox'), bar = document.getElementById('ocrProgressBar'), pct = document.getElementById('ocrProgressPct'), lbl = document.getElementById('ocrStatusLabel');
-      box.classList.remove('hidden'); bar.style.width = '25%'; pct.textContent = '25%'; lbl.textContent = 'Membaca struk...';
+      box.classList.remove('hidden'); bar.style.width = '20%'; pct.textContent = '20%'; lbl.textContent = 'Mempertajam & membaca struk...';
 
       if (demoText) {
         setTimeout(() => {
           bar.style.width = '100%'; pct.textContent = '100%'; lbl.textContent = 'Selesai!';
           document.getElementById('scanRawText').value = demoText;
           parseReceiptText(demoText);
-          showToast('Nominal & kategori terdeteksi otomatis!');
+          showToast('Nominal Rupiah & kategori terdeteksi otomatis!');
         }, 350);
         return;
       }
       if (typeof Tesseract === 'undefined') { lbl.textContent = 'OCR belum siap. Isi manual.'; return; }
       try {
-        const res = await Tesseract.recognize(dataUrl, 'ind+eng', {
+        await new Promise(resolve => { if (img.complete && img.naturalWidth > 0) resolve(); else img.onload = resolve; });
+        const enhancedCanvas = preprocessForReceiptOCR(img);
+        const res = await Tesseract.recognize(enhancedCanvas, 'ind+eng', {
           logger: m => { if (m.status === 'recognizing text') { const p = Math.round((m.progress || 0) * 100); bar.style.width = p + '%'; pct.textContent = p + '%'; } }
         });
         const text = (res.data && res.data.text) ? res.data.text.trim() : '';
@@ -2874,36 +2897,87 @@
       const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const lower = String(rawText || '').toLowerCase();
       const cands = [];
-      const prio = /(grand\s*total|total\s*bayar|jumlah\s*transfer|nominal|total|bayar)/i;
-      const numRe = /(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{4,9})/gi;
-      lines.forEach(l => {
-        const isP = prio.test(l); let m;
-        while ((m = numRe.exec(l)) !== null) {
-          const val = parseInt(m[1].replace(/[.,]00$/, '').replace(/[.,]/g, ''), 10);
-          if (val >= 1000 && val <= 500000000) cands.push({ amount: val, score: (isP ? 10 : 1) + (/rp/i.test(m[0]) ? 3 : 0) });
+
+      const totalPrioRe = /(grand\s*total|total\s*bayar|total\s*belanja|total\s*pembayaran|total\s*tagihan|total\s*harga|jumlah\s*transfer|nominal\s*transfer|total\s*transaksi|jumlah\s*bayar|\btotal\b|\bnominal\b|\bbayar\b|\bamount\b)/i;
+      const ignoreLineRe = /(no\.?\s*ref|referensi|no\.?\s*rek|rekening|id\s*pel|no\.?\s*resi|no\.?\s*trx|kode\s*booking|barcode|npwp|telp|phone|wa\b|hp\b|kasir|merchant\s*id|terminal|trace|approval|stan|rrn|token|kwh)/i;
+      const nonTotalPenaltyRe = /(kembali|kembalian|change|diskon|potongan|hemat|ppn|pajak|tax|biaya\s*admin|admin|tunai|cash|poin|point|saldo)/i;
+
+      // Strict Indonesian Rupiah regex:
+      // 1) Explicit Rp/IDR prefix + formatted/clean number, OR
+      // 2) Properly thousands-separated number (e.g. 87.500 or 1.250.000 or 352,500.00)
+      const rpStrictRe = /(?:\b(?:rp|idr)\.?\s*)(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{4,8})(?!\d)|(?<![\d/\-:.])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?)(?![\d/\-:.])/gi;
+
+      lines.forEach((rawLine, lineIdx) => {
+        const isTotalLine = totalPrioRe.test(rawLine);
+        if (ignoreLineRe.test(rawLine) && !isTotalLine) return;
+
+        // Strip dates (dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd), times (hh:mm:ss), and long 10+ digit IDs before matching
+        const cleanedLine = rawLine
+          .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g, ' ')
+          .replace(/\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/g, ' ')
+          .replace(/\b\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:wib|wita|wit)?\b/gi, ' ')
+          .replace(/\b\d{10,}\b/g, ' ');
+
+        const isPenaltyLine = nonTotalPenaltyRe.test(cleanedLine) && !/(grand\s*total|total\s*bayar|total\s*pembayaran|nominal\s*transfer)/i.test(cleanedLine);
+
+        let m;
+        rpStrictRe.lastIndex = 0;
+        while ((m = rpStrictRe.exec(cleanedLine)) !== null) {
+          const hasRpPrefix = Boolean(m[1]);
+          const rawNum = (m[1] || m[2] || '').trim();
+          if (!rawNum) continue;
+
+          // Strip trailing decimal cents (,00 or .00)
+          const noCents = rawNum.replace(/[.,]\d{2}$/, '');
+          const hasSep = /[.,]/.test(noCents);
+          const val = parseInt(noCents.replace(/[.,]/g, ''), 10);
+
+          // Reject unrealistic values, standalone years (2015-2035), or unformatted raw numbers not on a Rp/Total line
+          if (!val || val < 500 || val > 100000000) continue;
+          if (!hasRpPrefix && !hasSep && val >= 2015 && val <= 2035) continue;
+          if (!hasRpPrefix && !hasSep && !isTotalLine) continue;
+          if (!hasRpPrefix && !hasSep && (val % 50 !== 0)) continue;
+
+          let score = 0;
+          if (isTotalLine) score += 16;
+          if (hasRpPrefix) score += 10;
+          if (hasSep) score += 6;
+          if (val % 100 === 0) score += 2;
+          if (lineIdx > lines.length * 0.45) score += 2; // Totals usually appear in lower half of receipt
+          if (isPenaltyLine) score -= 12;
+
+          cands.push({ amount: val, score });
         }
       });
+
       const uniq = new Map();
       cands.forEach(c => { if (!uniq.has(c.amount) || uniq.get(c.amount).score < c.score) uniq.set(c.amount, c); });
-      const ranked = Array.from(uniq.values()).sort((a, b) => b.score - a.score || b.amount - a.amount);
+      const ranked = Array.from(uniq.values())
+        .filter(c => c.score >= 4)
+        .sort((a, b) => b.score - a.score || b.amount - a.amount);
+
       const cb = document.getElementById('detectedCandidatesBox'), cl = document.getElementById('detectedCandidatesList');
       if (ranked.length) {
         document.getElementById('scanAmount').value = ranked[0].amount;
         cb.classList.remove('hidden');
-        cl.innerHTML = ranked.slice(0, 5).map((c, i) => `<button type="button" data-pick-amount="${c.amount}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${formatRp(c.amount)}</button>`).join('');
-      } else cb.classList.add('hidden');
+        cl.innerHTML = ranked.slice(0, 4).map((c, i) => `<button type="button" data-pick-amount="${c.amount}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${formatRp(c.amount)}</button>`).join('');
+      } else {
+        cb.classList.add('hidden');
+      }
 
       const rules = [
-        { cat: 'Belanja Kebutuhan', keys: ['indomaret', 'alfamart', 'superindo', 'minimarket', 'beras', 'minyak'] },
-        { cat: 'Makanan & Minuman', keys: ['kopi', 'cafe', 'resto', 'warung', 'makan', 'gofood'] },
-        { cat: 'Transportasi & BBM', keys: ['pertamina', 'spbu', 'pertamax', 'grab', 'gojek', 'tol'] },
-        { cat: 'Tagihan & Utilitas', keys: ['pln', 'listrik', 'pdam', 'wifi', 'indihome', 'pulsa'] },
-        { cat: 'Kesehatan', keys: ['apotek', 'klinik', 'dokter', 'obat'] }
+        { cat: 'Belanja Kebutuhan', keys: ['indomaret', 'alfamart', 'alfamidi', 'superindo', 'hypermart', 'minimarket', 'beras', 'minyak'] },
+        { cat: 'Makanan & Minuman', keys: ['kopi', 'cafe', 'coffee', 'resto', 'warung', 'makan', 'gofood', 'grabfood', 'kfc', 'mcd', 'mixue'] },
+        { cat: 'Transportasi & BBM', keys: ['pertamina', 'spbu', 'pertamax', 'pertalite', 'grab', 'gojek', 'parkir', 'tol'] },
+        { cat: 'Tagihan & Utilitas', keys: ['pln', 'listrik', 'pdam', 'wifi', 'indihome', 'telkomsel', 'pulsa', 'bpjs'] },
+        { cat: 'Kesehatan', keys: ['apotek', 'kimia farma', 'klinik', 'rumah sakit', 'dokter', 'obat'] },
+        { cat: 'Hiburan', keys: ['bioskop', 'xxi', 'cgv', 'netflix', 'spotify', 'hotel'] }
       ];
       let matched = 'Lainnya';
       for (const r of rules) if (r.keys.some(k => lower.includes(k)) && state.categories.expense.includes(r.cat)) { matched = r.cat; break; }
       document.getElementById('scanCategory').value = matched;
-      document.getElementById('scanDesc').value = (lines[0] || 'Transaksi Struk').slice(0, 40);
+      const merchantLine = lines.find(l => l.length >= 4 && !/^\d+$/.test(l) && !/^(struk|resi|tgl|tanggal|no\.|ref)/i.test(l)) || 'Transaksi Struk';
+      document.getElementById('scanDesc').value = merchantLine.slice(0, 42);
       const b = document.getElementById('ocrAutoBadge'); b.classList.remove('hidden'); b.textContent = `Auto: ${matched}`;
     }
 
