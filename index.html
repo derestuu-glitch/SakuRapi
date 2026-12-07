@@ -2843,18 +2843,21 @@
       const c = document.getElementById('ocrWorkCanvas');
       const w0 = imgEl.naturalWidth || imgEl.width || 900;
       const h0 = imgEl.naturalHeight || imgEl.height || 1200;
-      const targetW = Math.min(1400, Math.max(900, w0));
+      const targetW = Math.min(1300, Math.max(850, w0));
       const scale = targetW / w0;
       c.width = Math.round(w0 * scale);
       c.height = Math.round(h0 * scale);
       const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(imgEl, 0, 0, c.width, c.height);
       const imgData = ctx.getImageData(0, 0, c.width, c.height);
       const d = imgData.data;
+      // Remove faint diagonal watermarks (e.g. Jago, BRImo, Livin, m-BCA) & sharpen dark text
       for (let i = 0; i < d.length; i += 4) {
         const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const boosted = Math.min(255, Math.max(0, (gray - 128) * 1.55 + 132));
-        d[i] = d[i + 1] = d[i + 2] = boosted;
+        const clean = gray > 185 ? 255 : (gray < 120 ? 0 : Math.round((gray - 120) * (255 / 65)));
+        d[i] = d[i + 1] = d[i + 2] = clean;
       }
       ctx.putImageData(imgData, 0, 0);
       return c;
@@ -2867,7 +2870,7 @@
       document.getElementById('cameraPlaceholder').classList.add('hidden');
       if (window.lucide) lucide.createIcons();
       const box = document.getElementById('ocrProgressBox'), bar = document.getElementById('ocrProgressBar'), pct = document.getElementById('ocrProgressPct'), lbl = document.getElementById('ocrStatusLabel');
-      box.classList.remove('hidden'); bar.style.width = '20%'; pct.textContent = '20%'; lbl.textContent = 'Mempertajam & membaca struk...';
+      box.classList.remove('hidden'); bar.style.width = '20%'; pct.textContent = '20%'; lbl.textContent = 'Membersihkan watermark & membaca struk...';
 
       if (demoText) {
         setTimeout(() => {
@@ -2882,7 +2885,8 @@
       try {
         await new Promise(resolve => { if (img.complete && img.naturalWidth > 0) resolve(); else img.onload = resolve; });
         const enhancedCanvas = preprocessForReceiptOCR(img);
-        const res = await Tesseract.recognize(enhancedCanvas, 'ind+eng', {
+        // Use fast 'eng' model (same Latin digits & 'Rp', 3x faster & more reliable on mobile)
+        const res = await Tesseract.recognize(enhancedCanvas, 'eng', {
           logger: m => { if (m.status === 'recognizing text') { const p = Math.round((m.progress || 0) * 100); bar.style.width = p + '%'; pct.textContent = p + '%'; } }
         });
         const text = (res.data && res.data.text) ? res.data.text.trim() : '';
@@ -2899,54 +2903,55 @@
       const cands = [];
 
       const totalPrioRe = /(grand\s*total|total\s*bayar|total\s*belanja|total\s*pembayaran|total\s*tagihan|total\s*harga|jumlah\s*transfer|nominal\s*transfer|total\s*transaksi|jumlah\s*bayar|\btotal\b|\bnominal\b|\bbayar\b|\bamount\b)/i;
-      const ignoreLineRe = /(no\.?\s*ref|referensi|no\.?\s*rek|rekening|id\s*pel|no\.?\s*resi|no\.?\s*trx|kode\s*booking|barcode|npwp|telp|phone|wa\b|hp\b|kasir|merchant\s*id|terminal|trace|approval|stan|rrn|token|kwh)/i;
+      const ignoreLineRe = /(id\s*transaksi|no\.?\s*ref|referensi|no\.?\s*rek|rekening|id\s*pel|no\.?\s*resi|no\.?\s*trx|kode\s*booking|barcode|npwp|telp|phone|kasir|merchant\s*id|terminal|trace|approval|stan|rrn|token|kwh|jago\s*\d{6,}|bca\s*[•·\-]?\s*\d{6,})/i;
       const nonTotalPenaltyRe = /(kembali|kembalian|change|diskon|potongan|hemat|ppn|pajak|tax|biaya\s*admin|admin|tunai|cash|poin|point|saldo)/i;
 
-      // Strict Indonesian Rupiah regex:
-      // 1) Explicit Rp/IDR prefix + formatted/clean number, OR
-      // 2) Properly thousands-separated number (e.g. 87.500 or 1.250.000 or 352,500.00)
-      const rpStrictRe = /(?:\b(?:rp|idr)\.?\s*)(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?|\d{4,8})(?!\d)|(?<![\d/\-:.])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?)(?![\d/\-:.])/gi;
+      // 100% iOS/Android compatible regexes (NO lookbehind!)
+      const rpPrefixRe = /(?:rp|idr)\.?\s*([\dOoIlS.,\s]{3,16})/gi;
+      const formattedNumRe = /(?:^|[\s:])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?)(?=$|[\s,.;)])/g;
 
-      lines.forEach((rawLine, lineIdx) => {
+      lines.forEach(rawLine => {
         const isTotalLine = totalPrioRe.test(rawLine);
         if (ignoreLineRe.test(rawLine) && !isTotalLine) return;
 
-        // Strip dates (dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd), times (hh:mm:ss), and long 10+ digit IDs before matching
+        // Clean dates, times, and 10+ digit IDs/account numbers
         const cleanedLine = rawLine
           .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g, ' ')
           .replace(/\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/g, ' ')
-          .replace(/\b\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:wib|wita|wit)?\b/gi, ' ')
+          .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:wib|wita|wit)?\b/gi, ' ')
           .replace(/\b\d{10,}\b/g, ' ');
 
         const isPenaltyLine = nonTotalPenaltyRe.test(cleanedLine) && !/(grand\s*total|total\s*bayar|total\s*pembayaran|nominal\s*transfer)/i.test(cleanedLine);
 
+        // Pass 1: Explicit Rp / IDR prefix (handles Rp155.200, Rp 155.200, Rp155,200, Rp 155 200, and OCR O/I typos)
         let m;
-        rpStrictRe.lastIndex = 0;
-        while ((m = rpStrictRe.exec(cleanedLine)) !== null) {
-          const hasRpPrefix = Boolean(m[1]);
-          const rawNum = (m[1] || m[2] || '').trim();
-          if (!rawNum) continue;
+        rpPrefixRe.lastIndex = 0;
+        while ((m = rpPrefixRe.exec(cleanedLine)) !== null) {
+          let token = m[1].trim()
+            .replace(/[Oo]/g, '0')
+            .replace(/[Il]/g, '1')
+            .replace(/S/g, '5')
+            .replace(/\s+(?=\d{3}\b)/g, '.');
+          const firstPart = token.split(/\s+/)[0] || '';
+          const noCents = firstPart.replace(/[.,]\d{2}$/, '');
+          const digitsOnly = noCents.replace(/[^\d]/g, '');
+          const val = parseInt(digitsOnly, 10);
+          if (val >= 500 && val <= 100000000) {
+            let score = 18 + (isTotalLine ? 12 : 0) + (/[.,]/.test(noCents) ? 4 : 0) - (isPenaltyLine ? 12 : 0);
+            cands.push({ amount: val, score });
+          }
+        }
 
-          // Strip trailing decimal cents (,00 or .00)
+        // Pass 2: Properly thousands-separated Rupiah numbers without Rp prefix (e.g. 87.500, 1.250.000)
+        formattedNumRe.lastIndex = 0;
+        while ((m = formattedNumRe.exec(cleanedLine)) !== null) {
+          const rawNum = m[1];
           const noCents = rawNum.replace(/[.,]\d{2}$/, '');
-          const hasSep = /[.,]/.test(noCents);
           const val = parseInt(noCents.replace(/[.,]/g, ''), 10);
-
-          // Reject unrealistic values, standalone years (2015-2035), or unformatted raw numbers not on a Rp/Total line
-          if (!val || val < 500 || val > 100000000) continue;
-          if (!hasRpPrefix && !hasSep && val >= 2015 && val <= 2035) continue;
-          if (!hasRpPrefix && !hasSep && !isTotalLine) continue;
-          if (!hasRpPrefix && !hasSep && (val % 50 !== 0)) continue;
-
-          let score = 0;
-          if (isTotalLine) score += 16;
-          if (hasRpPrefix) score += 10;
-          if (hasSep) score += 6;
-          if (val % 100 === 0) score += 2;
-          if (lineIdx > lines.length * 0.45) score += 2; // Totals usually appear in lower half of receipt
-          if (isPenaltyLine) score -= 12;
-
-          cands.push({ amount: val, score });
+          if (val >= 500 && val <= 100000000) {
+            let score = 8 + (isTotalLine ? 14 : 0) - (isPenaltyLine ? 10 : 0);
+            cands.push({ amount: val, score });
+          }
         }
       });
 
@@ -2976,9 +2981,9 @@
       let matched = 'Lainnya';
       for (const r of rules) if (r.keys.some(k => lower.includes(k)) && state.categories.expense.includes(r.cat)) { matched = r.cat; break; }
       document.getElementById('scanCategory').value = matched;
-      const merchantLine = lines.find(l => l.length >= 4 && !/^\d+$/.test(l) && !/^(struk|resi|tgl|tanggal|no\.|ref)/i.test(l)) || 'Transaksi Struk';
+      const merchantLine = lines.find(l => l.length >= 4 && !/^[\d\s.•-]+$/.test(l) && !/^(jago|struk|resi|tgl|tanggal|no\.|ref|rp)/i.test(l)) || lines[0] || 'Transaksi Struk';
       document.getElementById('scanDesc').value = merchantLine.slice(0, 42);
-      const b = document.getElementById('ocrAutoBadge'); b.classList.remove('hidden'); b.textContent = `Auto: ${matched}`;
+      const b = document.getElementById('ocrAutoBadge'); b.classList.remove('hidden'); b.textContent = ranked.length ? `Auto: ${matched}` : 'Cek Nominal Manual';
     }
 
     function triggerDemoReceipt() {
