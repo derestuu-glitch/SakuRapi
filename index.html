@@ -2843,7 +2843,7 @@
       const c = document.getElementById('ocrWorkCanvas');
       const w0 = imgEl.naturalWidth || imgEl.width || 900;
       const h0 = imgEl.naturalHeight || imgEl.height || 1200;
-      const targetW = Math.min(1300, Math.max(850, w0));
+      const targetW = Math.min(1200, Math.max(750, w0));
       const scale = targetW / w0;
       c.width = Math.round(w0 * scale);
       c.height = Math.round(h0 * scale);
@@ -2853,14 +2853,14 @@
       ctx.drawImage(imgEl, 0, 0, c.width, c.height);
       const imgData = ctx.getImageData(0, 0, c.width, c.height);
       const d = imgData.data;
-      // Remove faint diagonal watermarks (e.g. Jago, BRImo, Livin, m-BCA) & sharpen dark text
+      // Preserve smooth anti-aliased dark text for Tesseract LSTM while erasing faint watermarks (>195 -> pure white)
       for (let i = 0; i < d.length; i += 4) {
         const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        const clean = gray > 185 ? 255 : (gray < 120 ? 0 : Math.round((gray - 120) * (255 / 65)));
+        const clean = gray > 195 ? 255 : Math.max(0, Math.round(gray * 0.85));
         d[i] = d[i + 1] = d[i + 2] = clean;
       }
       ctx.putImageData(imgData, 0, 0);
-      return c;
+      return c.toDataURL('image/png');
     }
 
     async function runOCR(dataUrl, demoText = null) {
@@ -2870,7 +2870,7 @@
       document.getElementById('cameraPlaceholder').classList.add('hidden');
       if (window.lucide) lucide.createIcons();
       const box = document.getElementById('ocrProgressBox'), bar = document.getElementById('ocrProgressBar'), pct = document.getElementById('ocrProgressPct'), lbl = document.getElementById('ocrStatusLabel');
-      box.classList.remove('hidden'); bar.style.width = '20%'; pct.textContent = '20%'; lbl.textContent = 'Membersihkan watermark & membaca struk...';
+      box.classList.remove('hidden'); bar.style.width = '15%'; pct.textContent = '15%'; lbl.textContent = 'Memuat mesin OCR...';
 
       if (demoText) {
         setTimeout(() => {
@@ -2881,20 +2881,57 @@
         }, 350);
         return;
       }
-      if (typeof Tesseract === 'undefined') { lbl.textContent = 'OCR belum siap. Isi manual.'; return; }
+      if (typeof Tesseract === 'undefined') { lbl.textContent = 'Mesin OCR belum termuat. Periksa koneksi internet.'; return; }
       try {
-        await new Promise(resolve => { if (img.complete && img.naturalWidth > 0) resolve(); else img.onload = resolve; });
-        const enhancedCanvas = preprocessForReceiptOCR(img);
-        // Use fast 'eng' model (same Latin digits & 'Rp', 3x faster & more reliable on mobile)
-        const res = await Tesseract.recognize(enhancedCanvas, 'eng', {
-          logger: m => { if (m.status === 'recognizing text') { const p = Math.round((m.progress || 0) * 100); bar.style.width = p + '%'; pct.textContent = p + '%'; } }
+        await new Promise((resolve, reject) => {
+          if (img.complete && img.naturalWidth > 0) resolve();
+          else { img.onload = resolve; img.onerror = reject; }
         });
-        const text = (res.data && res.data.text) ? res.data.text.trim() : '';
-        bar.style.width = '100%'; pct.textContent = '100%'; lbl.textContent = 'Selesai!';
+
+        const enhancedDataUrl = preprocessForReceiptOCR(img);
+        const ocrOpts = {
+          workerBlobURL: true,
+          logger: m => {
+            if (m.status === 'loading tesseract core' || m.status === 'loading language traineddata') {
+              lbl.textContent = 'Mengunduh data OCR...';
+              bar.style.width = '35%'; pct.textContent = '35%';
+            } else if (m.status === 'recognizing text') {
+              const p = Math.max(40, Math.round(40 + (m.progress || 0) * 60));
+              lbl.textContent = 'Membaca nominal struk...';
+              bar.style.width = p + '%'; pct.textContent = p + '%';
+            }
+          }
+        };
+
+        // Pass 1: Watermark-cleaned PNG dataURL
+        const res1 = await Tesseract.recognize(enhancedDataUrl, 'eng', ocrOpts);
+        let text = (res1 && res1.data && res1.data.text) ? res1.data.text.trim() : '';
+        let found = parseReceiptText(text);
+
+        // Pass 2 fallback: Original image directly if Pass 1 didn't detect a Rupiah amount
+        if (!found) {
+          lbl.textContent = 'Mencoba pemindaian ulang...';
+          const res2 = await Tesseract.recognize(dataUrl, 'eng', ocrOpts);
+          const text2 = (res2 && res2.data && res2.data.text) ? res2.data.text.trim() : '';
+          if (text2) {
+            text = text2;
+            found = parseReceiptText(text2);
+          }
+        }
+
+        bar.style.width = '100%'; pct.textContent = '100%';
         document.getElementById('scanRawText').value = text;
-        parseReceiptText(text);
-        showToast('Struk berhasil dipindai!');
-      } catch (e) { lbl.textContent = 'Gagal membaca otomatis. Isi manual.'; }
+        if (found) {
+          lbl.textContent = 'Nominal berhasil dideteksi!';
+          showToast('Nominal Rupiah berhasil terdeteksi!');
+        } else {
+          lbl.textContent = 'Teks terbaca, tapi nominal tidak jelas. Cek "Lihat teks mentah OCR" atau isi manual.';
+          showToast('Nominal belum terdeteksi otomatis. Silakan koreksi manual.', 'info');
+        }
+      } catch (e) {
+        lbl.textContent = 'OCR gagal (' + ((e && e.message) ? e.message.slice(0, 45) : 'koneksi') + '). Silakan isi manual.';
+        showToast('Gagal memindai otomatis. Isi nominal secara manual.', 'error');
+      }
     }
 
     function parseReceiptText(rawText) {
@@ -2906,15 +2943,14 @@
       const ignoreLineRe = /(id\s*transaksi|no\.?\s*ref|referensi|no\.?\s*rek|rekening|id\s*pel|no\.?\s*resi|no\.?\s*trx|kode\s*booking|barcode|npwp|telp|phone|kasir|merchant\s*id|terminal|trace|approval|stan|rrn|token|kwh|jago\s*\d{6,}|bca\s*[•·\-]?\s*\d{6,})/i;
       const nonTotalPenaltyRe = /(kembali|kembalian|change|diskon|potongan|hemat|ppn|pajak|tax|biaya\s*admin|admin|tunai|cash|poin|point|saldo)/i;
 
-      // 100% iOS/Android compatible regexes (NO lookbehind!)
-      const rpPrefixRe = /(?:rp|idr)\.?\s*([\dOoIlS.,\s]{3,16})/gi;
+      // Tolerant Rupiah prefix (catches Rp, RP, R p, IDR, and common OCR misreads like Bp/8p before digits)
+      const rpPrefixRe = /(?:r\s*p|idr|[b8]p)\.?\s*([\dOoIlS.,\s]{3,16})/gi;
       const formattedNumRe = /(?:^|[\s:])(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{2})?)(?=$|[\s,.;)])/g;
 
       lines.forEach(rawLine => {
         const isTotalLine = totalPrioRe.test(rawLine);
         if (ignoreLineRe.test(rawLine) && !isTotalLine) return;
 
-        // Clean dates, times, and 10+ digit IDs/account numbers
         const cleanedLine = rawLine
           .replace(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g, ' ')
           .replace(/\b\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}\b/g, ' ')
@@ -2923,7 +2959,7 @@
 
         const isPenaltyLine = nonTotalPenaltyRe.test(cleanedLine) && !/(grand\s*total|total\s*bayar|total\s*pembayaran|nominal\s*transfer)/i.test(cleanedLine);
 
-        // Pass 1: Explicit Rp / IDR prefix (handles Rp155.200, Rp 155.200, Rp155,200, Rp 155 200, and OCR O/I typos)
+        // Pass 1: Explicit Rp / IDR prefix (e.g. Rp155.200, Rp 155.200, Rp155 200)
         let m;
         rpPrefixRe.lastIndex = 0;
         while ((m = rpPrefixRe.exec(cleanedLine)) !== null) {
@@ -2937,20 +2973,28 @@
           const digitsOnly = noCents.replace(/[^\d]/g, '');
           const val = parseInt(digitsOnly, 10);
           if (val >= 500 && val <= 100000000) {
-            let score = 18 + (isTotalLine ? 12 : 0) + (/[.,]/.test(noCents) ? 4 : 0) - (isPenaltyLine ? 12 : 0);
+            let score = 20 + (isTotalLine ? 12 : 0) + (/[.,]/.test(noCents) ? 4 : 0) - (isPenaltyLine ? 12 : 0);
             cands.push({ amount: val, score });
           }
         }
 
-        // Pass 2: Properly thousands-separated Rupiah numbers without Rp prefix (e.g. 87.500, 1.250.000)
+        // Pass 2: Properly thousands-separated Rupiah numbers (e.g. 155.200, 87.500, 1.250.000)
         formattedNumRe.lastIndex = 0;
         while ((m = formattedNumRe.exec(cleanedLine)) !== null) {
           const rawNum = m[1];
           const noCents = rawNum.replace(/[.,]\d{2}$/, '');
           const val = parseInt(noCents.replace(/[.,]/g, ''), 10);
           if (val >= 500 && val <= 100000000) {
-            let score = 8 + (isTotalLine ? 14 : 0) - (isPenaltyLine ? 10 : 0);
+            let score = 10 + (isTotalLine ? 14 : 0) - (isPenaltyLine ? 10 : 0);
             cands.push({ amount: val, score });
+          }
+        }
+
+        // Pass 3: Standalone clean money number on a short line (e.g. "155200" if OCR missed dot & Rp)
+        if (/^\d{4,8}$/.test(cleanedLine.trim())) {
+          const val = parseInt(cleanedLine.trim(), 10);
+          if (val >= 1000 && val <= 50000000 && !(val >= 2015 && val <= 2035) && val % 50 === 0) {
+            cands.push({ amount: val, score: 6 });
           }
         }
       });
@@ -2984,6 +3028,7 @@
       const merchantLine = lines.find(l => l.length >= 4 && !/^[\d\s.•-]+$/.test(l) && !/^(jago|struk|resi|tgl|tanggal|no\.|ref|rp)/i.test(l)) || lines[0] || 'Transaksi Struk';
       document.getElementById('scanDesc').value = merchantLine.slice(0, 42);
       const b = document.getElementById('ocrAutoBadge'); b.classList.remove('hidden'); b.textContent = ranked.length ? `Auto: ${matched}` : 'Cek Nominal Manual';
+      return ranked.length > 0;
     }
 
     function triggerDemoReceipt() {
