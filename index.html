@@ -40,14 +40,13 @@
 <body class="antialiased">
 
   <!-- ==================== AUTH SCREEN (LOGIN & BUAT AKUN EMAIL) ==================== -->
-  <div id="authScreen" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4 overflow-y-auto">
+  <div id="authScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl space-y-6 my-auto">
       <div class="text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-md">
           <i data-lucide="wallet" class="w-6 h-6"></i>
         </div>
-        <h1 class="text-xl font-extrabold text-slate-900">SakuRapi Personal Wealth</h1>
-        <p class="text-xs text-slate-500">Masuk atau buat akun email untuk menyimpan data keuangan terpisah per pengguna.</p>
+        <h1 class="text-xl font-extrabold text-slate-900">SakuRapi</h1>
       </div>
 
       <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl">
@@ -93,14 +92,11 @@
         <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-sm transition">Buat Akun &amp; Masuk</button>
       </form>
 
-      <div class="pt-3 border-t border-slate-100 text-center space-y-2">
-        <button type="button" id="btnDemoLogin" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">Masuk Cepat dengan Akun Demo (demo@sakurapi.id)</button>
-        <p class="text-[11px] text-emerald-600 font-medium">Terhubung online ke Firebase Cloud (sakurapi-pro).</p>
-      </div>
+
     </div>
   </div>
 
-  <div id="appShell" class="min-h-screen flex flex-col lg:flex-row">
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
@@ -246,7 +242,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold text-slate-900">Beranda &amp; Net Worth</h2>
-              <p class="text-xs text-slate-500">Kekayaan Bersih (Total Aset − Total Utang) dan ringkasan arus kas Anda.</p>
+              
             </div>
             <select id="dashPeriodFilter" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 self-start sm:self-auto"></select>
           </div>
@@ -274,12 +270,12 @@
               <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 flex flex-col justify-between">
                 <p class="text-xs font-medium text-slate-500">Pemasukan</p>
                 <p id="kpiIncome" class="text-xl font-bold text-emerald-600 mt-2">Rp 0</p>
-                <p id="kpiIncomeSub" class="text-[11px] text-slate-400 mt-1">Periode dipilih</p>
+                
               </div>
               <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 flex flex-col justify-between">
                 <p class="text-xs font-medium text-slate-500">Pengeluaran</p>
                 <p id="kpiExpense" class="text-xl font-bold text-rose-600 mt-2">Rp 0</p>
-                <p id="kpiExpenseSub" class="text-[11px] text-slate-400 mt-1">Periode dipilih</p>
+                
               </div>
               <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 flex flex-col justify-between">
                 <p class="text-xs font-medium text-slate-500">Surplus / Cashflow</p>
@@ -299,7 +295,7 @@
               <div>
                 <p class="text-[11px] font-medium text-slate-500">Penilaian Kesehatan Keuangan</p>
                 <p id="healthScoreGrade" class="text-sm font-bold text-slate-900">-</p>
-                <p id="healthScoreSummary" class="text-xs text-slate-500 max-w-xs"></p>
+                <p id="healthScoreSummary" class="hidden"></p>
               </div>
             </div>
             <div id="healthCriteriaGrid" class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -432,7 +428,7 @@
             <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
               <div class="p-4 border-b border-slate-100 flex items-center justify-between">
                 <h3 class="text-sm font-bold text-slate-900">Alokasi Anggaran per Kategori Pengeluaran</h3>
-                <span class="text-xs text-slate-400">Ubah angka target langsung untuk menyesuaikan</span>
+                
               </div>
               <div id="budgetListBody" class="divide-y divide-slate-100"></div>
             </div>
@@ -443,7 +439,7 @@
         <section id="page-scan" class="page-section space-y-5">
           <div>
             <h2 class="text-xl font-bold text-slate-900">Scan Struk &amp; Resi</h2>
-            <p class="text-sm text-slate-500">Foto atau unggah struk untuk mendeteksi nominal &amp; kategori otomatis.</p>
+            
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -535,7 +531,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold text-slate-900">Aset Likuid, Non-Likuid &amp; Dana Darurat</h2>
-              <p class="text-xs text-slate-500">Kelola saldo akun (Bank/Tunai/E-Wallet), properti/kendaraan, serta target Dana Darurat.</p>
+              
             </div>
             <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
               <button data-aset-tab="likuid" class="aset-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs">Aset Likuid &amp; Akun</button>
@@ -547,7 +543,7 @@
           <!-- SUB-TAB: ASET LIKUID & AKUN -->
           <div id="aset-panel-likuid" class="aset-panel space-y-4">
             <div class="flex items-center justify-between">
-              <p class="text-sm font-bold text-slate-800">Daftar Akun Kas, Bank &amp; E-Wallet (Saldo Otomatis dari Transaksi)</p>
+              <p class="text-sm font-bold text-slate-800">Akun Likuid</p>
               <button id="btnAddAccount" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Tambah Akun</span>
@@ -559,7 +555,7 @@
           <!-- SUB-TAB: ASET NON-LIKUID -->
           <div id="aset-panel-nonlikuid" class="aset-panel hidden space-y-4">
             <div class="flex items-center justify-between">
-              <p class="text-sm font-bold text-slate-800">Properti, Kendaraan &amp; Aset Fisik (Hitung Apresiasi / Penyusutan)</p>
+              <p class="text-sm font-bold text-slate-800">Aset Non-Likuid</p>
               <button id="btnAddNonLiquid" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Tambah Aset</span>
@@ -734,7 +730,7 @@
           <div class="flex items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold text-slate-900">Manajemen Utang &amp; 3 Skema Pelunasan</h2>
-              <p class="text-xs text-slate-500">Bandingkan skema Minimum Payment, Snowball, dan Avalanche untuk menemukan cara tercepat bebas utang.</p>
+              
             </div>
             <button id="btnAddDebt" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl shrink-0">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -805,7 +801,7 @@
         <section id="page-panduan" class="page-section space-y-6">
           <div>
             <h2 class="text-xl font-bold text-slate-900">Petunjuk Penggunaan Aplikasi (Read-Me)</h2>
-            <p class="text-sm text-slate-500">Panduan langkah demi langkah mengelola keuangan, aset, investasi, utang, dan ekspor Excel di SakuRapi.</p>
+            
           </div>
 
           <!-- 4 Langkah Mulai Cepat -->
@@ -867,9 +863,7 @@
             </div>
           </div>
 
-          <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-4 text-xs text-emerald-900 leading-relaxed">
-            <strong>Privasi &amp; Penyimpanan Data:</strong> Seluruh catatan keuangan Anda tersimpan otomatis secara lokal di browser perangkat Anda (tidak dikirim ke server mana pun). Hanya fitur <strong>Sync Harga</strong> yang mengambil harga publik Emas, Crypto, dan kurs USD/IDR secara online.
-          </div>
+
         </section>
 
       </div>
@@ -1613,12 +1607,15 @@
 
     function updateAuthUI() {
       const authEl = document.getElementById('authScreen');
+      const shellEl = document.getElementById('appShell');
       if (currentUser) {
         authEl.classList.add('hidden');
+        shellEl.classList.remove('hidden');
         document.getElementById('userDisplayName').textContent = currentUser.name;
         document.getElementById('userDisplayEmail').textContent = currentUser.email;
         document.getElementById('userAvatarInitial').textContent = (currentUser.name || 'U').charAt(0).toUpperCase();
       } else {
+        shellEl.classList.add('hidden');
         authEl.classList.remove('hidden');
         document.getElementById('authErrorBox').classList.add('hidden');
       }
@@ -3100,9 +3097,7 @@
         loginAsUser(newUser, true);
       });
 
-      document.getElementById('btnDemoLogin').addEventListener('click', () => {
-        loginAsUser({ name: 'Pengguna Demo', email: 'demo@sakurapi.id', isCloud: false }, false);
-      });
+
 
       ['btnLogoutDesktop', 'btnLogoutMobile'].forEach(id => {
         document.getElementById(id).addEventListener('click', async () => {
