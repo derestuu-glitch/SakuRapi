@@ -54,7 +54,18 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
       touch-action: pan-x pan-y;
+      overflow-x: hidden;
+      max-width: 100%;
     }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    .tab-pill-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .tab-pill-scroll::-webkit-scrollbar { display: none; }
+    .tab-pill-scroll button { white-space: nowrap; }
     button, a, select, input { touch-action: manipulation; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -556,7 +567,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h2 class="text-xl font-bold text-slate-900">Budgeting &amp; Log Transaksi</h2>
             <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <div class="tab-pill-scroll inline-flex rounded-xl bg-slate-100 p-1">
                 <button data-bt-tab="log" class="bt-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs">Log Transaksi</button>
                 <button data-bt-tab="budget" class="bt-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Anggaran Bulanan</button>
               </div>
@@ -571,7 +582,7 @@
           <!-- SUB-TAB A: TRANSACTION LOG (Income, Expense, Mutasi) -->
           <div id="bt-panel-log" class="bt-panel space-y-4">
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-col md:flex-row gap-3">
-              <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+              <div class="tab-pill-scroll inline-flex rounded-xl bg-slate-100 p-1 self-start">
                 <button data-tx-tab="all" class="tx-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs">Semua</button>
                 <button data-tx-tab="income" class="tx-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Pemasukan</button>
                 <button data-tx-tab="expense" class="tx-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Pengeluaran</button>
@@ -736,7 +747,7 @@
               <h2 class="text-xl font-bold text-slate-900">Aset Likuid, Non-Likuid &amp; Dana Darurat</h2>
               
             </div>
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <div class="tab-pill-scroll inline-flex rounded-xl bg-slate-100 p-1 self-start">
               <button data-aset-tab="likuid" class="aset-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs">Aset Likuid &amp; Akun</button>
               <button data-aset-tab="nonlikuid" class="aset-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Aset Non-Likuid</button>
               <button data-aset-tab="darurat" class="aset-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Dana Darurat</button>
@@ -865,7 +876,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h2 class="text-xl font-bold text-slate-900">Portofolio &amp; Simulasi Investasi</h2>
             <div class="flex items-center gap-2">
-              <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <div class="tab-pill-scroll inline-flex rounded-xl bg-slate-100 p-1">
                 <button data-inv-tab="porto" class="inv-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs">Portofolio</button>
                 <button data-inv-tab="proyek" class="inv-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Proyek Tujuan</button>
                 <button data-inv-tab="sim" class="inv-tab-btn px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Simulasi</button>
@@ -1030,7 +1041,7 @@
         <section id="page-edukasi" class="page-section space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h2 class="text-xl font-bold text-slate-900">Edukasi Keuangan &amp; Produk Investasi</h2>
-            <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <div class="tab-pill-scroll inline-flex rounded-xl bg-slate-100 p-1 self-start">
               <button data-edu-tab="dasar" class="edu-tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs">Dasar Keuangan</button>
               <button data-edu-tab="produk" class="edu-tab-btn px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600">Produk Investasi</button>
             </div>
@@ -1167,12 +1178,12 @@
           <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
           <input id="txFormAmount" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="min-w-0">
             <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
             <input id="txFormDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label id="txFormAccLabel" class="block text-xs font-medium text-slate-600 mb-1">Akun</label>
             <select id="txFormAccount" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
           </div>
@@ -1480,12 +1491,12 @@
           <label class="block text-xs font-medium text-slate-600 mb-1">Nama Proyek</label>
           <input id="goalName" type="text" required placeholder="Contoh: Dana Menikah / DP Rumah" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="min-w-0">
             <label class="block text-xs font-medium text-slate-600 mb-1">Target Tercapai</label>
             <input id="goalTargetDate" type="month" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Target (Rp)</label>
             <input id="goalTarget" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl" />
           </div>
@@ -4303,7 +4314,8 @@
         const el = e.target;
         if (el && el.tagName === 'INPUT' && el.classList.contains('rp-input')) {
           const digits = el.value.replace(/[^\d]/g, '');
-          el.value = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
+          const formatted = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
+          if (el.value !== formatted) el.value = formatted;
         }
       });
       document.addEventListener('focusout', e => {
