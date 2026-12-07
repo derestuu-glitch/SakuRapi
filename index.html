@@ -81,22 +81,19 @@
     @media (max-width: 640px) {
       input, select, textarea { font-size: 16px !important; }
       .mobile-bottom-nav {
-        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        padding-top: 0.65rem !important;
+        padding-bottom: max(1.45rem, calc(1rem + env(safe-area-inset-bottom))) !important;
         height: auto !important;
-        min-height: 74px;
+        min-height: 84px;
       }
       .mobile-modal-wrap {
-        align-items: flex-end !important;
-        padding: 0 !important;
+        align-items: center !important;
+        padding: 1rem 1rem 4.5rem 1rem !important;
       }
       .mobile-modal-card {
-        border-bottom-left-radius: 0 !important;
-        border-bottom-right-radius: 0 !important;
-        border-top-left-radius: 1.5rem !important;
-        border-top-right-radius: 1.5rem !important;
-        max-height: 90vh;
+        border-radius: 1.5rem !important;
+        max-height: 82vh;
         overflow-y: auto;
-        padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
       }
     }
 
@@ -407,7 +404,7 @@
     </header>
 
     <!-- Main Content -->
-    <main id="mainWorkspace" class="flex-1 lg:pl-60 pb-24 lg:pb-10 transition-all duration-200">
+    <main id="mainWorkspace" class="flex-1 lg:pl-60 pb-32 lg:pb-10 transition-all duration-200">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         <!-- ==================== 1. BERANDA & NET WORTH ==================== -->
