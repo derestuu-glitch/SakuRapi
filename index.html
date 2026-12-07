@@ -64,7 +64,15 @@
       min-height: calc(4rem + env(safe-area-inset-top));
     }
     .fs-cam-top {
-      padding-top: max(1.5rem, calc(0.75rem + env(safe-area-inset-top)));
+      padding-top: max(3.5rem, calc(1.5rem + env(safe-area-inset-top))) !important;
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
+    input[type="date"], input[type="month"] {
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      -webkit-appearance: none;
     }
     #authScreen {
       padding-top: max(1.25rem, env(safe-area-inset-top));
@@ -665,24 +673,24 @@
                 <div id="detectedCandidatesList" class="flex flex-wrap gap-1.5"></div>
               </div>
               <form id="scanResultForm" class="space-y-3">
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
-                    <input id="scanAmount" type="number" min="1" required placeholder="0" class="w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
+                    <input id="scanAmount" type="number" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 text-base font-bold border border-slate-200 rounded-xl" />
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
-                    <input id="scanDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+                    <input id="scanDate" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1">Akun Sumber Dana</label>
-                    <select id="scanAccount" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                    <select id="scanAccount" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"></select>
                   </div>
-                  <div>
+                  <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Pengeluaran</label>
-                    <select id="scanCategory" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                    <select id="scanCategory" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"></select>
                   </div>
                 </div>
                 <div>
