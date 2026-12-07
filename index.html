@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -53,6 +53,7 @@
     html, body {
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+      touch-action: pan-x pan-y;
     }
     button, a, select, input { touch-action: manipulation; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -142,8 +143,15 @@
       color: #34d399 !important;
     }
     body.dark-mode .nav-item:hover,
+    body.dark-mode .sb-item:hover,
+    body.dark-mode #userProfileTile:hover,
+    body.dark-mode .hover\:bg-slate-100:hover,
+    body.dark-mode .hover\:bg-slate-50:hover,
     body.dark-mode tr:hover {
-      background-color: rgba(255, 255, 255, 0.04) !important;
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    body.dark-mode #btnSidebarQuickAdd:hover {
+      background-color: #047857 !important;
     }
     body.dark-mode .bg-emerald-50,
     body.dark-mode .bg-emerald-50\/60,
@@ -273,7 +281,7 @@
   <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
     <!-- Desktop Sidebar (Gemini-style Collapsible Icon Rail) -->
-    <aside id="desktopSidebar" class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30 overflow-x-hidden">
+    <aside id="desktopSidebar" class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30 overflow-hidden no-scrollbar">
       <div class="sb-head flex items-center px-3.5 h-16 border-b border-slate-100">
         <button id="btnCollapseSidebar" class="sb-item w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-50 transition" title="Klik logo untuk buka / tutup menu">
           <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shrink-0 shadow-xs">
@@ -283,7 +291,7 @@
         </button>
       </div>
 
-      <nav class="flex-1 px-2.5 py-3 space-y-3 overflow-y-auto">
+      <nav class="flex-1 px-2.5 py-2 space-y-2 overflow-y-auto no-scrollbar">
         <div class="space-y-1">
           <p class="sb-text px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ringkasan</p>
           <button data-page="beranda" title="Beranda & Net Worth" class="sb-item nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
@@ -371,7 +379,7 @@
       </div>
     </aside>
 
-    <!-- Mobile Header -->
+    <!-- Mobile Header (Simpel & Lega) -->
     <header class="mobile-top-header lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white">
@@ -380,24 +388,12 @@
         <span class="font-bold text-slate-900 text-base">SakuRapi</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btnThemeMobile" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Tema Gelap / Terang">
-          <i id="themeIconMobile" data-lucide="moon" class="w-5 h-5"></i>
-        </button>
-        <button data-page="edukasi" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Edukasi">
-          <i data-lucide="book-open" class="w-5 h-5"></i>
-        </button>
-        <button data-page="panduan" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Petunjuk Penggunaan">
-          <i data-lucide="help-circle" class="w-5 h-5"></i>
-        </button>
-        <button id="btnMobileExportExcel" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Unduh Excel">
-          <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-        </button>
-        <button id="btnLogoutMobile" class="p-2.5 rounded-xl bg-rose-50 text-rose-600" title="Keluar / Ganti Akun">
-          <i data-lucide="log-out" class="w-5 h-5"></i>
-        </button>
         <button id="btnMobileQuickAdd" class="flex items-center gap-1.5 bg-emerald-600 text-white text-sm font-semibold px-3.5 py-2 rounded-xl">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Catat</span>
+        </button>
+        <button id="btnMobileMenuMore" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Menu & Pengaturan">
+          <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
       </div>
     </header>
@@ -1411,6 +1407,22 @@
         </div>
       </div>
       <div class="space-y-2">
+        <button id="btnThemeMobile" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          <span id="themeTextMobile">Mode Gelap / Terang</span>
+          <i id="themeIconMobile" data-lucide="moon" class="w-4 h-4 text-slate-400"></i>
+        </button>
+        <button id="btnMobileExportExcel" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          <span>Unduh Laporan Excel (.xlsx)</span>
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+        </button>
+        <button id="btnMenuEdukasi" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          <span>Edukasi Keuangan &amp; Investasi</span>
+          <i data-lucide="book-open" class="w-4 h-4 text-slate-400"></i>
+        </button>
+        <button id="btnMenuPanduan" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+          <span>Petunjuk Penggunaan</span>
+          <i data-lucide="help-circle" class="w-4 h-4 text-slate-400"></i>
+        </button>
         <button id="btnSettingsCategories" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
           <span>Kelola Kategori Pemasukan &amp; Pengeluaran</span>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
@@ -3516,7 +3528,16 @@
       document.getElementById('dashPeriodFilter').addEventListener('change', renderDashboard);
 
       ['btnSidebarQuickAdd', 'btnMobileQuickAdd', 'btnAddTxPage'].forEach(id => document.getElementById(id).addEventListener('click', () => openTxModal(null)));
-      ['btnSidebarExportExcel', 'btnMobileExportExcel'].forEach(id => document.getElementById(id).addEventListener('click', exportPrecisionExcel));
+      ['btnSidebarExportExcel', 'btnMobileExportExcel'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.add('hidden');
+        exportPrecisionExcel();
+      }));
+      // Close any modal when tapping dark backdrop outside the card
+      document.querySelectorAll('.mobile-modal-wrap').forEach(modal => {
+        modal.addEventListener('click', e => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
 
       // Sub-tabs Budgeting & Transaksi
       document.querySelectorAll('.bt-tab-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -4180,7 +4201,7 @@
 
 
 
-      ['btnLogoutDesktop', 'btnLogoutMobile'].forEach(id => {
+      ['btnLogoutDesktop'].forEach(id => {
         document.getElementById(id).addEventListener('click', async () => {
           if (currentUser && currentUser.isCloud && window.SakuCloud && window.SakuCloud.ready) {
             try { await window.SakuCloud.logout(); } catch (e) {}
@@ -4209,6 +4230,14 @@
         if (window.lucide) lucide.createIcons();
       }
       document.getElementById('btnSidebarSettings').addEventListener('click', openSettingsModal);
+      document.getElementById('btnMobileMenuMore').addEventListener('click', openSettingsModal);
+      document.getElementById('btnMenuEdukasi').addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); switchPage('edukasi'); });
+      document.getElementById('btnMenuPanduan').addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); switchPage('panduan'); });
+
+      // Block pinch-to-zoom on iOS & Android mobile browsers
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+        document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+      });
       document.getElementById('userProfileTile').addEventListener('click', e => {
         if (e.target.closest('#btnLogoutDesktop')) return;
         openSettingsModal();
@@ -4266,15 +4295,24 @@
         const dIcon = document.getElementById('themeIconDesktop');
         const mIcon = document.getElementById('themeIconMobile');
         const dText = document.getElementById('themeTextDesktop');
+        const mText = document.getElementById('themeTextMobile');
         if (dIcon) dIcon.setAttribute('data-lucide', iconName);
         if (mIcon) mIcon.setAttribute('data-lucide', iconName);
         if (dText) dText.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+        if (mText) mText.textContent = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#059669');
+        if (typeof Chart !== 'undefined') {
+          Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
+          Chart.defaults.borderColor = isDark ? '#1e293b' : '#f1f5f9';
+        }
         if (window.lucide) lucide.createIcons();
       }
       function toggleTheme() {
         const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
         try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
         applyTheme(next);
+        renderCurrentPage();
       }
       document.getElementById('btnThemeDesktop').addEventListener('click', toggleTheme);
       document.getElementById('btnThemeMobile').addEventListener('click', toggleTheme);
