@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>SakuRapi — Personal Wealth Management & Budgeting</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -57,6 +57,18 @@
     button, a, select, input { touch-action: manipulation; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .mobile-top-header {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-bottom: 0.5rem;
+      min-height: calc(4rem + env(safe-area-inset-top));
+    }
+    .fs-cam-top {
+      padding-top: max(1.5rem, calc(0.75rem + env(safe-area-inset-top)));
+    }
+    #authScreen {
+      padding-top: max(1.25rem, env(safe-area-inset-top));
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
     @media (max-width: 640px) {
       input, select, textarea { font-size: 16px !important; }
       .mobile-bottom-nav {
@@ -283,7 +295,7 @@
     </aside>
 
     <!-- Mobile Header -->
-    <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 h-16 flex items-center justify-between">
+    <header class="mobile-top-header lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-emerald-600 flex items-center justify-center text-white">
           <i data-lucide="wallet" class="w-4 h-4"></i>
@@ -1462,7 +1474,7 @@
     </div>
 
     <!-- Top Camera Controls -->
-    <div class="absolute top-0 inset-x-0 p-4 pt-6 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent">
+    <div class="fs-cam-top absolute top-0 inset-x-0 p-4 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent">
       <button id="btnCloseFsCam" class="p-3 rounded-full bg-black/50 text-white hover:bg-black/70 backdrop-blur transition" title="Tutup Kamera">
         <i data-lucide="x" class="w-6 h-6"></i>
       </button>
