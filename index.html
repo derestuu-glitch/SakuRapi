@@ -90,6 +90,79 @@
         padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
       }
     }
+
+    /* Dark Mode Theme */
+    body.dark-mode {
+      background-color: #0b1120;
+      color: #f1f5f9;
+    }
+    body.dark-mode .bg-white,
+    body.dark-mode .bg-white\/95 {
+      background-color: #111827 !important;
+    }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/80,
+    body.dark-mode .bg-slate-100 {
+      background-color: #1e293b !important;
+    }
+    body.dark-mode .bg-slate-200,
+    body.dark-mode .bg-slate-200\/80 {
+      background-color: #334155 !important;
+    }
+    body.dark-mode .border-slate-100,
+    body.dark-mode .border-slate-200,
+    body.dark-mode .border-slate-200\/80,
+    body.dark-mode .border-slate-200\/70 {
+      border-color: #1f2937 !important;
+    }
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1f2937 !important;
+    }
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .text-slate-700,
+    body.dark-mode .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark-mode .text-slate-500,
+    body.dark-mode .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .nav-item.active {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      color: #34d399 !important;
+    }
+    body.dark-mode .nav-item:hover,
+    body.dark-mode tr:hover {
+      background-color: rgba(255, 255, 255, 0.04) !important;
+    }
+    body.dark-mode .bg-emerald-50,
+    body.dark-mode .bg-emerald-50\/60,
+    body.dark-mode .bg-emerald-50\/50 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    body.dark-mode .text-emerald-900,
+    body.dark-mode .text-emerald-800 {
+      color: #6ee7b7 !important;
+    }
+    body.dark-mode .bg-rose-50,
+    body.dark-mode .bg-rose-50\/70,
+    body.dark-mode .bg-rose-50\/50 {
+      background-color: rgba(244, 63, 94, 0.14) !important;
+    }
+    body.dark-mode .text-rose-700,
+    body.dark-mode .text-rose-800 {
+      color: #fda4af !important;
+    }
   </style>
 </head>
 <body class="antialiased">
@@ -272,6 +345,10 @@
         </button>
 
         <div class="pt-1.5 border-t border-slate-100 space-y-1">
+          <button id="btnThemeDesktop" title="Ganti Tema Gelap / Terang" class="sb-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition">
+            <i id="themeIconDesktop" data-lucide="moon" class="w-5 h-5 shrink-0"></i>
+            <span id="themeTextDesktop" class="sb-text font-medium">Mode Gelap</span>
+          </button>
           <button id="btnSidebarSettings" title="Pengaturan" class="sb-item w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100 transition">
             <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
             <span class="sb-text font-medium">Pengaturan</span>
@@ -303,6 +380,9 @@
         <span class="font-bold text-slate-900 text-base">SakuRapi</span>
       </div>
       <div class="flex items-center gap-2">
+        <button id="btnThemeMobile" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Tema Gelap / Terang">
+          <i id="themeIconMobile" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
         <button data-page="edukasi" class="p-2.5 rounded-xl bg-slate-100 text-slate-700" title="Edukasi">
           <i data-lucide="book-open" class="w-5 h-5"></i>
         </button>
@@ -324,28 +404,6 @@
 
     <!-- Main Content -->
     <main id="mainWorkspace" class="flex-1 lg:pl-60 pb-24 lg:pb-10 transition-all duration-200">
-      <!-- Live Market Online Strip -->
-      <div class="bg-slate-900 text-white border-b border-slate-800 px-4 sm:px-6 lg:px-8 py-2.5">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap no-scrollbar py-0.5 max-w-[72vw] sm:max-w-none">
-
-            <span id="liveStatusPill" class="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Live Market</span>
-            </span>
-            <span>Emas: <strong id="tickGold" class="text-amber-300">Rp 1.520.000/gr</strong></span>
-            <span>BTC: <strong id="tickBtc" class="text-orange-300">Rp 1,55M</strong></span>
-            <span>ETH: <strong id="tickEth" class="text-indigo-300">Rp 52,5Jt</strong></span>
-            <span>USD/IDR: <strong id="tickUsd" class="text-sky-300">Rp 15.850</strong></span>
-            <span>Reksa Dana: <strong id="tickRd" class="text-emerald-300">NAB Live</strong></span>
-          </div>
-          <button id="btnSyncMarket" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold transition">
-            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span id="syncMarketLabel">Sync Harga</span>
-          </button>
-        </div>
-      </div>
-
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         <!-- ==================== 1. BERANDA & NET WORTH ==================== -->
@@ -1727,24 +1785,10 @@
     }
 
     function updateTickerUI() {
-      document.getElementById('tickGold').textContent = `${formatRp(LIVE_MARKET.goldPerGram)}/gr`;
-      document.getElementById('tickBtc').textContent = formatShortRp(LIVE_MARKET.crypto.bitcoin.price);
-      document.getElementById('tickEth').textContent = formatShortRp(LIVE_MARKET.crypto.ethereum.price);
-      document.getElementById('tickUsd').textContent = formatRp(LIVE_MARKET.usdIdr);
-      document.getElementById('tickRd').textContent = LIVE_MARKET.fundsLoadedOnline
-        ? `${LIVE_MARKET.funds.length} NAB Online`
-        : `${LIVE_MARKET.funds.length} NAB Acuan`;
-      const pill = document.getElementById('liveStatusPill');
-      if (LIVE_MARKET.online) {
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Online (${LIVE_MARKET.updatedAt})</span>`;
-      } else {
-        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Harga Acuan</span>`;
-      }
+      // Sinkronisasi harga berjalan di belakang layar
     }
 
     async function syncLiveMarketData(silent = false) {
-      const btnLbl = document.getElementById('syncMarketLabel');
-      btnLbl.textContent = 'Menyinkronkan...';
       try {
         const [cgRes, fxRes, rdRes] = await Promise.allSettled([
           fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple,tether,dogecoin,cardano,pax-gold&vs_currencies=idr'),
@@ -1821,7 +1865,6 @@
       } catch (e) {
         if (!silent) showToast('Menggunakan harga acuan terbaru.', 'info');
       } finally {
-        btnLbl.textContent = 'Sync Harga';
         updateTickerUI();
       }
     }
@@ -4199,7 +4242,6 @@
         });
       });
 
-      document.getElementById('btnSyncMarket').addEventListener('click', () => syncLiveMarketData(false));
       updateTickerUI();
 
       // Bind Firebase Auth state listener when module is ready
@@ -4214,6 +4256,32 @@
       }
       if (window.SakuCloud && window.SakuCloud.ready) bindCloudAuthListener();
       else window.addEventListener('saku-cloud-ready', bindCloudAuthListener, { once: true });
+
+      // Dark / Light Mode Toggle
+      const THEME_KEY = 'sakurapi_theme_v1';
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        document.body.classList.toggle('dark-mode', isDark);
+        const iconName = isDark ? 'sun' : 'moon';
+        const dIcon = document.getElementById('themeIconDesktop');
+        const mIcon = document.getElementById('themeIconMobile');
+        const dText = document.getElementById('themeTextDesktop');
+        if (dIcon) dIcon.setAttribute('data-lucide', iconName);
+        if (mIcon) mIcon.setAttribute('data-lucide', iconName);
+        if (dText) dText.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+        if (window.lucide) lucide.createIcons();
+      }
+      function toggleTheme() {
+        const next = document.body.classList.contains('dark-mode') ? 'light' : 'dark';
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        applyTheme(next);
+      }
+      document.getElementById('btnThemeDesktop').addEventListener('click', toggleTheme);
+      document.getElementById('btnThemeMobile').addEventListener('click', toggleTheme);
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark') applyTheme('dark');
+      } catch (e) {}
 
       const savedSess = getActiveSession();
       if (savedSess && savedSess.email) {
