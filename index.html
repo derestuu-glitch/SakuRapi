@@ -697,7 +697,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
-                    <input id="scanAmount" type="number" min="1" required placeholder="0" class="w-full px-3.5 py-2.5 text-base font-bold border border-slate-200 rounded-xl" />
+                    <input id="scanAmount" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2.5 text-base font-bold border border-slate-200 rounded-xl" />
                   </div>
                   <div class="min-w-0">
                     <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
@@ -797,11 +797,11 @@
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Pengeluaran Pokok / Bln (Rp)</label>
-                    <input id="efMonthlyExp" type="number" min="0" step="250000" class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+                    <input id="efMonthlyExp" type="text" inputmode="numeric" class="rp-input w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
                   </div>
                   <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">Saldo Dompet Saat Ini (Rp)</label>
-                    <input id="efSavedAmt" type="number" min="0" step="100000" class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+                    <input id="efSavedAmt" type="text" inputmode="numeric" class="rp-input w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
                   </div>
                 </div>
 
@@ -824,7 +824,7 @@
                 <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-2">
                   <p class="text-xs font-bold text-emerald-900">Setor ke Dompet Dana Darurat</p>
                   <div class="grid grid-cols-2 gap-2">
-                    <input id="efTopupAmt" type="number" min="0" step="50000" value="0" placeholder="Nominal (Rp)" class="w-full px-3 py-1.5 text-xs font-bold border border-emerald-200 rounded-lg bg-white" />
+                    <input id="efTopupAmt" type="text" inputmode="numeric" value="0" placeholder="Nominal (Rp)" class="rp-input w-full px-3 py-1.5 text-xs font-bold border border-emerald-200 rounded-lg bg-white" />
                     <select id="efTopupAcc" class="w-full px-2.5 py-1.5 text-xs border border-emerald-200 rounded-lg bg-white"></select>
                   </div>
                 </div>
@@ -924,11 +924,11 @@
                   <div class="grid grid-cols-2 gap-3">
                     <div>
                       <label class="block text-xs font-medium text-slate-600 mb-1">Modal Awal (Rp)</label>
-                      <input id="simInitial" type="number" min="0" step="500000" value="10000000" class="w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
+                      <input id="simInitial" type="text" inputmode="numeric" value="10.000.000" class="rp-input w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
                     </div>
                     <div>
                       <label class="block text-xs font-medium text-slate-600 mb-1">Nabung / Bulan (Rp)</label>
-                      <input id="simMonthly" type="number" min="50000" step="100000" value="2000000" class="w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
+                      <input id="simMonthly" type="text" inputmode="numeric" value="2.000.000" class="rp-input w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
                     </div>
                   </div>
                   <div>
@@ -1017,7 +1017,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <label class="text-xs text-slate-300">Dana Ekstra/Bln:</label>
-                <input id="debtExtraMonthly" type="number" min="0" step="100000" value="500000" class="w-32 px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white rounded-lg" />
+                <input id="debtExtraMonthly" type="text" inputmode="numeric" value="500.000" class="rp-input w-32 px-2.5 py-1.5 text-xs font-bold text-slate-900 bg-white rounded-lg" />
               </div>
             </div>
             <div id="debtSchemesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -1165,7 +1165,7 @@
 
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
-          <input id="txFormAmount" type="number" min="1" required placeholder="0" class="w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
+          <input id="txFormAmount" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -1225,7 +1225,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Saldo Awal (Rp)</label>
-          <input id="accStartBal" type="number" min="0" value="0" required class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+          <input id="accStartBal" type="text" inputmode="numeric" value="0" required class="rp-input w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" id="btnCancelAccModal" class="px-4 py-2 text-sm text-slate-600 rounded-xl">Batal</button>
@@ -1258,11 +1258,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Harga Beli (Rp)</label>
-            <input id="nlBuy" type="number" min="0" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+            <input id="nlBuy" type="text" inputmode="numeric" required class="rp-input w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Nilai Saat Ini (Rp)</label>
-            <input id="nlCurrent" type="number" min="0" required class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+            <input id="nlCurrent" type="text" inputmode="numeric" required class="rp-input w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -1305,7 +1305,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Beli (Rp)</label>
-            <input id="invModalAmt" type="number" min="1000" required placeholder="0" class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+            <input id="invModalAmt" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1320,7 +1320,7 @@
         </div>
         <div id="invMarketWrap" class="hidden">
           <label class="block text-xs font-medium text-slate-600 mb-1">Nilai Pasar Kini (Rp)</label>
-          <input id="invMarketAmt" type="number" min="0" placeholder="0" class="w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+          <input id="invMarketAmt" type="text" inputmode="numeric" placeholder="0" class="rp-input w-full px-3 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
         </div>
         <p id="invLiveHint" class="hidden text-[11px] text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl font-medium"></p>
 
@@ -1367,7 +1367,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Utang / Pokok (Rp)</label>
-          <input id="debtPrincipal" type="number" min="10000" required placeholder="0" class="w-full px-3.5 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
+          <input id="debtPrincipal" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2 text-sm font-bold border border-slate-200 rounded-xl" />
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div>
@@ -1487,7 +1487,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah Target (Rp)</label>
-            <input id="goalTarget" type="number" min="100000" required placeholder="0" class="w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl" />
+            <input id="goalTarget" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -1506,7 +1506,7 @@
         <input type="hidden" id="goalTopupId" />
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Setoran (Rp)</label>
-          <input id="goalTopupAmt" type="number" min="1000" required placeholder="0" class="w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
+          <input id="goalTopupAmt" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Dari Akun</label>
@@ -1531,7 +1531,7 @@
         <input type="hidden" id="payDebtId" />
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Setoran (Rp)</label>
-          <input id="payDebtAmt" type="number" min="1000" required class="w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
+          <input id="payDebtAmt" type="text" inputmode="numeric" required class="rp-input w-full px-3.5 py-2 text-base font-bold border border-slate-200 rounded-xl" />
         </div>
         <div class="space-y-1.5">
           <label class="block text-xs font-medium text-slate-600">Ambil dari Dompet Alokasi</label>
@@ -1968,7 +1968,7 @@
     function recalcLiveInvestMarket() {
       const cls = document.getElementById('invAssetClass').value;
       const prod = document.getElementById('invProductPreset').value;
-      const modal = Number(document.getElementById('invModalAmt').value) || 0;
+      const modal = parseRpInput(document.getElementById('invModalAmt').value) || 0;
       const hint = document.getElementById('invLiveHint');
       if (!isLiveAssetClass(cls)) {
         hint.classList.add('hidden');
@@ -2261,6 +2261,16 @@
     function formatRp(n) {
       const num = Math.round(Number(n) || 0);
       return (num < 0 ? '-' : '') + 'Rp ' + Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function parseRpInput(val) {
+      const digits = String(val == null ? '' : val).replace(/[^\d]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatRpInput(val) {
+      const num = parseRpInput(val);
+      return num === 0 ? '0' : num.toLocaleString('id-ID');
     }
 
     function formatShortRp(n) {
@@ -2658,7 +2668,7 @@
       const type = document.getElementById('txFormType').value;
       if (type !== 'expense') { hint.classList.add('hidden'); return; }
       const cat = document.getElementById('txFormCategory').value;
-      const amt = Number(document.getElementById('txFormAmount').value) || 0;
+      const amt = parseRpInput(document.getElementById('txFormAmount').value) || 0;
       const w = getCategoryWalletBalance(cat);
       const after = w.left - amt;
       hint.classList.remove('hidden');
@@ -2716,7 +2726,7 @@
                   <p class="text-[11px] text-slate-400">Tersalurkan: ${formatRp(w.used)}</p>
                 </div>
               </div>
-              <input data-budget-cat="${w.key}" type="number" min="0" step="50000" value="${plan}" class="budget-plan-input w-28 px-2.5 py-1.5 text-xs font-bold text-right border border-slate-200 rounded-xl" />
+              <input data-budget-cat="${w.key}" type="text" inputmode="numeric" value="${formatRpInput(plan)}" class="rp-input budget-plan-input w-28 px-2.5 py-1.5 text-xs font-bold text-right border border-slate-200 rounded-xl" />
             </div>
             <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div></div>
             <div class="flex items-center justify-between text-xs">
@@ -2744,7 +2754,7 @@
                   <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(cat)}</p>
                   <p class="text-[11px] ${over ? 'text-rose-600 font-semibold' : 'text-slate-400'}">Terpakai: ${formatRp(actual)}</p>
                 </div>
-                <input data-budget-cat="${escapeHtml(cat)}" type="number" min="0" step="50000" value="${plan}" class="budget-plan-input w-24 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded-lg shrink-0" />
+                <input data-budget-cat="${escapeHtml(cat)}" type="text" inputmode="numeric" value="${formatRpInput(plan)}" class="rp-input budget-plan-input w-24 px-2 py-1 text-xs font-bold text-right border border-slate-200 rounded-lg shrink-0" />
               </div>
               <div>
                 <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
@@ -3015,7 +3025,7 @@
 
       const cb = document.getElementById('detectedCandidatesBox'), cl = document.getElementById('detectedCandidatesList');
       if (ranked.length) {
-        document.getElementById('scanAmount').value = ranked[0].amount;
+        document.getElementById('scanAmount').value = formatRpInput(ranked[0].amount);
         cb.classList.remove('hidden');
         cl.innerHTML = ranked.slice(0, 4).map((c, i) => `<button type="button" data-pick-amount="${c.amount}" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${i === 0 ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${formatRp(c.amount)}</button>`).join('');
       } else {
@@ -3130,8 +3140,8 @@
       const ef = state.emergencyFund || (state.emergencyFund = { stability: 'stable', dependents: 0, monthlyExp: 3000000, savedAmt: 0, hasInterest: false, interestRate: 5.0, autoEnable: false, autoMonthly: 0, autoDay: 1, autoAccountId: '' });
       document.getElementById('efStability').value = ef.stability || 'stable';
       document.getElementById('efDependents').value = ef.dependents || 0;
-      document.getElementById('efMonthlyExp').value = ef.monthlyExp || 0;
-      document.getElementById('efSavedAmt').value = ef.savedAmt || 0;
+      document.getElementById('efMonthlyExp').value = formatRpInput(ef.monthlyExp || 0);
+      document.getElementById('efSavedAmt').value = formatRpInput(ef.savedAmt || 0);
       document.getElementById('efInterestRate').value = ef.interestRate != null ? ef.interestRate : 5.2;
       const accSel = document.getElementById('efTopupAcc');
       accSel.innerHTML = state.accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
@@ -3310,8 +3320,8 @@
     }
 
     function renderInvestmentSimulator() {
-      const initial = Math.max(0, Number(document.getElementById('simInitial').value) || 0);
-      const monthly = Math.max(0, Number(document.getElementById('simMonthly').value) || 0);
+      const initial = Math.max(0, parseRpInput(document.getElementById('simInitial').value) || 0);
+      const monthly = Math.max(0, parseRpInput(document.getElementById('simMonthly').value) || 0);
       const rate = Number(document.getElementById('simRate').value) || 7.5;
       const years = Math.max(1, Number(document.getElementById('simYears').value) || 10);
       const stepUp = Math.max(0, Number(document.getElementById('simStepUp').value) || 0);
@@ -3403,7 +3413,7 @@
 
     function updateDebtModalPreview() {
       const m = calcDebtMetrics({
-        principal: document.getElementById('debtPrincipal').value,
+        principal: parseRpInput(document.getElementById('debtPrincipal').value),
         rate: document.getElementById('debtRate').value,
         interestType: document.getElementById('debtInterestType').value,
         months: document.getElementById('debtMonths').value,
@@ -3427,7 +3437,7 @@
       document.getElementById('debtKpiMonthly').textContent = formatRp(sumMon);
 
       const active = computed.filter(x => x.m.remainingMonths > 0);
-      const extra = Number(document.getElementById('debtExtraMonthly').value) || 0;
+      const extra = parseRpInput(document.getElementById('debtExtraMonthly').value) || 0;
       const sMin = simulatePayoffScheme(active, 'minimum', 0);
       const sSnow = simulatePayoffScheme(active, 'snowball', extra);
       const sAval = simulatePayoffScheme(active, 'avalanche', extra);
@@ -3666,7 +3676,7 @@
       document.getElementById('txFormToAccount').innerHTML = accOpts;
       const type = tx ? tx.type : 'expense';
       setTxFormType(type);
-      document.getElementById('txFormAmount').value = tx ? tx.amount : '';
+      document.getElementById('txFormAmount').value = tx ? formatRpInput(tx.amount) : '';
       document.getElementById('txFormDate').value = tx ? tx.date : getTodayISO();
       if (tx && tx.accountId) document.getElementById('txFormAccount').value = tx.accountId;
       if (tx && tx.toAccountId) document.getElementById('txFormToAccount').value = tx.toAccountId;
@@ -3747,7 +3757,7 @@
       ['budgetWealthWallets', 'budgetListBody'].forEach(id => {
         document.getElementById(id).addEventListener('change', e => {
           const inp = e.target.closest('.budget-plan-input'); if (!inp) return;
-          state.budgets[inp.dataset.budgetCat] = Math.max(0, Number(inp.value) || 0);
+          state.budgets[inp.dataset.budgetCat] = Math.max(0, parseRpInput(inp.value));
           saveState(); renderBudgetTab();
         });
       });
@@ -3799,7 +3809,7 @@
         const item = {
           id: editId || 't_' + Date.now(),
           type,
-          amount: Math.round(Number(document.getElementById('txFormAmount').value) || 0),
+          amount: Math.round(parseRpInput(document.getElementById('txFormAmount').value) || 0),
           date: document.getElementById('txFormDate').value,
           accountId: document.getElementById('txFormAccount').value,
           toAccountId: type === 'mutasi' ? document.getElementById('txFormToAccount').value : undefined,
@@ -3905,10 +3915,10 @@
       });
       document.getElementById('receiptFileInput').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; stopCamera(); const r = new FileReader(); r.onload = ev => runOCR(ev.target.result); r.readAsDataURL(f); e.target.value = ''; });
       document.getElementById('btnParseRawText').addEventListener('click', () => parseReceiptText(document.getElementById('scanRawText').value));
-      document.getElementById('detectedCandidatesList').addEventListener('click', e => { const b = e.target.closest('[data-pick-amount]'); if (b) document.getElementById('scanAmount').value = b.dataset.pickAmount; });
+      document.getElementById('detectedCandidatesList').addEventListener('click', e => { const b = e.target.closest('[data-pick-amount]'); if (b) document.getElementById('scanAmount').value = formatRpInput(b.dataset.pickAmount); });
       document.getElementById('scanResultForm').addEventListener('submit', e => {
         e.preventDefault();
-        const amt = Math.round(Number(document.getElementById('scanAmount').value) || 0); if (amt <= 0) return;
+        const amt = Math.round(parseRpInput(document.getElementById('scanAmount').value) || 0); if (amt <= 0) return;
         state.transactions.unshift({ id: 't_ocr_' + Date.now(), type: 'expense', date: document.getElementById('scanDate').value || getTodayISO(), accountId: document.getElementById('scanAccount').value, category: document.getElementById('scanCategory').value, desc: document.getElementById('scanDesc').value.trim(), amount: amt });
         saveState(); document.getElementById('scanAmount').value = ''; document.getElementById('scanDesc').value = ''; renderCurrentPage(); showToast('Pengeluaran struk tersimpan!');
       });
@@ -3927,7 +3937,7 @@
         const preset = document.getElementById('accPreset').value;
         const finalName = preset.includes('Lainnya') ? document.getElementById('accName').value.trim() : preset;
         if (!finalName) return;
-        state.accounts.push({ id: 'acc_' + Date.now(), name: finalName, type: document.getElementById('accType').value, startBalance: Math.max(0, Number(document.getElementById('accStartBal').value) || 0) });
+        state.accounts.push({ id: 'acc_' + Date.now(), name: finalName, type: document.getElementById('accType').value, startBalance: Math.max(0, parseRpInput(document.getElementById('accStartBal').value) || 0) });
         saveState(); document.getElementById('accModal').classList.add('hidden'); document.getElementById('accForm').reset(); renderLiquidAccounts(); showToast(`Akun ${finalName} ditambahkan!`);
       });
       document.getElementById('accountsGrid').addEventListener('click', e => {
@@ -3939,7 +3949,7 @@
       ['btnCloseNlModal', 'btnCancelNlModal'].forEach(id => document.getElementById(id).addEventListener('click', () => document.getElementById('nlModal').classList.add('hidden')));
       document.getElementById('nlForm').addEventListener('submit', e => {
         e.preventDefault();
-        state.nonLiquid.push({ id: 'nl_' + Date.now(), name: document.getElementById('nlName').value.trim(), type: document.getElementById('nlType').value, buyPrice: Number(document.getElementById('nlBuy').value) || 0, currentValue: Number(document.getElementById('nlCurrent').value) || 0 });
+        state.nonLiquid.push({ id: 'nl_' + Date.now(), name: document.getElementById('nlName').value.trim(), type: document.getElementById('nlType').value, buyPrice: parseRpInput(document.getElementById('nlBuy').value) || 0, currentValue: parseRpInput(document.getElementById('nlCurrent').value) || 0 });
         saveState(); document.getElementById('nlModal').classList.add('hidden'); document.getElementById('nlForm').reset(); renderNonLiquidAssets(); showToast('Aset non-likuid ditambahkan!');
       });
       document.getElementById('nonLiquidGrid').addEventListener('click', e => {
@@ -3951,8 +3961,8 @@
         const ef = state.emergencyFund;
         ef.stability = document.getElementById('efStability').value;
         ef.dependents = Number(document.getElementById('efDependents').value) || 0;
-        ef.monthlyExp = Math.max(0, Number(document.getElementById('efMonthlyExp').value) || 0);
-        ef.savedAmt = Math.max(0, Number(document.getElementById('efSavedAmt').value) || 0);
+        ef.monthlyExp = Math.max(0, parseRpInput(document.getElementById('efMonthlyExp').value) || 0);
+        ef.savedAmt = Math.max(0, parseRpInput(document.getElementById('efSavedAmt').value) || 0);
         ef.interestRate = Math.max(0, Number(document.getElementById('efInterestRate').value) || 0);
         saveState();
         renderEmergencyFund();
@@ -3967,7 +3977,7 @@
         renderEmergencyFund();
       }));
       document.getElementById('btnEfTopupNow').addEventListener('click', () => {
-        const amt = Math.round(Number(document.getElementById('efTopupAmt').value) || 0);
+        const amt = Math.round(parseRpInput(document.getElementById('efTopupAmt').value) || 0);
         const accId = document.getElementById('efTopupAcc').value;
         if (amt <= 0) { showToast('Masukkan nominal setoran Dana Darurat terlebih dahulu.', 'error'); return; }
         applyEmergencyAllocation(amt, accId);
@@ -3992,11 +4002,11 @@
         const cls = document.getElementById('invAssetClass').value;
         const prod = document.getElementById('invProductPreset').value;
         const plat = document.getElementById('invPlatformPreset').value;
-        const modal = Math.round(Number(document.getElementById('invModalAmt').value) || 0);
+        const modal = Math.round(parseRpInput(document.getElementById('invModalAmt').value) || 0);
         const live = isLiveAssetClass(cls);
         const livePrice = live ? getLiveUnitPrice(cls, prod) : 0;
         const units = (live && livePrice > 0) ? Number((modal / livePrice).toFixed(6)) : undefined;
-        const market = live ? modal : Math.round(Number(document.getElementById('invMarketAmt').value) || modal);
+        const market = live ? modal : Math.round(parseRpInput(document.getElementById('invMarketAmt').value) || modal);
         const goalId = document.getElementById('invGoalLink').value || '';
         const goalObj = goalId ? (state.invGoals || []).find(g => g.id === goalId) : null;
         const invDisplayName = goalObj ? goalObj.name : `${plat} — ${prod.split(' ')[0]}`;
@@ -4083,7 +4093,7 @@
           id: 'g_' + Date.now(),
           name: document.getElementById('goalName').value.trim(),
           targetDate: document.getElementById('goalTargetDate').value,
-          target: Math.max(100000, Math.round(Number(document.getElementById('goalTarget').value) || 0)),
+          target: Math.max(100000, Math.round(parseRpInput(document.getElementById('goalTarget').value) || 0)),
           current: 0
         });
         saveState();
@@ -4096,7 +4106,7 @@
       document.getElementById('goalTopupForm').addEventListener('submit', e => {
         e.preventDefault();
         const id = document.getElementById('goalTopupId').value;
-        const amt = Math.round(Number(document.getElementById('goalTopupAmt').value) || 0);
+        const amt = Math.round(parseRpInput(document.getElementById('goalTopupAmt').value) || 0);
         const accId = document.getElementById('goalTopupAcc').value;
         const g = (state.invGoals || []).find(x => x.id === id);
         if (g && amt > 0) {
@@ -4156,8 +4166,8 @@
           const rateAuto = yLeft <= 2 ? 5.2 : yLeft <= 5 ? 7.5 : 11.5;
           const linkedVal = state.investments.filter(inv => inv.goalId === g.id).reduce((s, inv) => s + (Number(inv.market) || 0), 0);
           const curTotal = (Number(g.current) || 0) + linkedVal;
-          document.getElementById('simInitial').value = curTotal;
-          document.getElementById('simMonthly').value = Math.max(100000, calcMonthlyNeededForGoal(curTotal, g.target, rateAuto, yLeft));
+          document.getElementById('simInitial').value = formatRpInput(curTotal);
+          document.getElementById('simMonthly').value = formatRpInput(Math.max(100000, calcMonthlyNeededForGoal(curTotal, g.target, rateAuto, yLeft)));
           document.getElementById('simRate').value = rateAuto;
           document.getElementById('simYears').value = yLeft;
           activeInvTab = 'sim';
@@ -4181,12 +4191,12 @@
       ['debtPrincipal', 'debtRate', 'debtInterestType', 'debtMonths'].forEach(id => { document.getElementById(id).addEventListener('input', updateDebtModalPreview); document.getElementById(id).addEventListener('change', updateDebtModalPreview); });
       document.getElementById('debtForm').addEventListener('submit', e => {
         e.preventDefault();
-        state.debts.unshift({ id: 'd_' + Date.now(), provider: document.getElementById('debtProviderPreset').value, name: document.getElementById('debtName').value.trim(), principal: Math.max(10000, Number(document.getElementById('debtPrincipal').value) || 0), rate: Math.max(0, Number(document.getElementById('debtRate').value) || 0), interestType: document.getElementById('debtInterestType').value, months: Math.max(1, Number(document.getElementById('debtMonths').value) || 12), paidMonths: 0 });
+        state.debts.unshift({ id: 'd_' + Date.now(), provider: document.getElementById('debtProviderPreset').value, name: document.getElementById('debtName').value.trim(), principal: Math.max(10000, parseRpInput(document.getElementById('debtPrincipal').value) || 0), rate: Math.max(0, Number(document.getElementById('debtRate').value) || 0), interestType: document.getElementById('debtInterestType').value, months: Math.max(1, Number(document.getElementById('debtMonths').value) || 12), paidMonths: 0 });
         saveState(); document.getElementById('debtModal').classList.add('hidden'); renderDebtsPage(); showToast('Utang ditambahkan!');
       });
       function updatePayDebtWalletHint() {
         const cat = document.getElementById('payDebtCategory').value;
-        const amt = Number(document.getElementById('payDebtAmt').value) || 0;
+        const amt = parseRpInput(document.getElementById('payDebtAmt').value) || 0;
         const w = getCategoryWalletBalance(cat);
         const after = w.left - amt;
         const hint = document.getElementById('payDebtWalletHint');
@@ -4209,7 +4219,7 @@
       document.getElementById('payDebtForm').addEventListener('submit', e => {
         e.preventDefault();
         const id = document.getElementById('payDebtId').value;
-        const amt = Math.round(Number(document.getElementById('payDebtAmt').value) || 0);
+        const amt = Math.round(parseRpInput(document.getElementById('payDebtAmt').value) || 0);
         const cat = document.getElementById('payDebtCategory').value;
         const accId = document.getElementById('payDebtAccount').value;
         const d = state.debts.find(x => x.id === id);
@@ -4241,7 +4251,7 @@
           if (d.paidMonths < d.months) {
             document.getElementById('payDebtId').value = d.id;
             document.getElementById('payDebtTitle').textContent = d.name;
-            document.getElementById('payDebtAmt').value = m.monthly;
+            document.getElementById('payDebtAmt').value = formatRpInput(m.monthly);
             const catSel = document.getElementById('payDebtCategory');
             catSel.innerHTML = state.categories.expense.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
             if (state.categories.expense.includes('Tempat Tinggal & Cicilan')) catSel.value = 'Tempat Tinggal & Cicilan';
@@ -4279,19 +4289,26 @@
       document.getElementById('btnConfirmCancel').addEventListener('click', () => { document.getElementById('confirmModal').classList.add('hidden'); confirmCallback = null; });
       document.getElementById('btnConfirmOk').addEventListener('click', () => { document.getElementById('confirmModal').classList.add('hidden'); if (confirmCallback) confirmCallback(); confirmCallback = null; });
 
-      // Auto-clear '0' on focus for all numeric inputs, restore '0' on blur if left empty
+      // Auto-clear '0' on focus, live thousand-dot formatting for .rp-input, and restore '0' on blur
       document.addEventListener('focusin', e => {
         const el = e.target;
-        if (el && el.tagName === 'INPUT' && el.type === 'number') {
+        if (el && el.tagName === 'INPUT' && (el.type === 'number' || el.classList.contains('rp-input'))) {
           if (el.value === '0' || el.value === '0.0') {
             el.dataset.wasZero = '1';
             el.value = '';
           }
         }
       });
+      document.addEventListener('input', e => {
+        const el = e.target;
+        if (el && el.tagName === 'INPUT' && el.classList.contains('rp-input')) {
+          const digits = el.value.replace(/[^\d]/g, '');
+          el.value = digits ? parseInt(digits, 10).toLocaleString('id-ID') : '';
+        }
+      });
       document.addEventListener('focusout', e => {
         const el = e.target;
-        if (el && el.tagName === 'INPUT' && el.type === 'number') {
+        if (el && el.tagName === 'INPUT' && (el.type === 'number' || el.classList.contains('rp-input'))) {
           if (el.value.trim() === '' && el.dataset.wasZero === '1') {
             el.value = '0';
           }
