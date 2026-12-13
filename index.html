@@ -1989,6 +1989,9 @@
               <button id="btnTxGoScan" class="w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 transition" title="Scan Struk">
                 <i data-lucide="scan-line" class="w-4 h-4"></i>
               </button>
+              <button id="btnTxMoreActions" type="button" class="w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 transition" title="Tambah lainnya (Banyak sekaligus / Impor CSV)">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+              </button>
               <button id="btnAddTxPage" class="hidden sm:flex items-center gap-1.5 bg-brand text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xs">
                 <i data-lucide="plus" class="w-4 h-4"></i><span>Catat</span>
               </button>
@@ -2146,7 +2149,18 @@
             </div>
           </div>
 
-          <!-- Stacked Summary Card: Dari mana uangmu / Ke mana uangmu / Anggaran -->
+          <!-- Over-Budget Alert Banner (Budggt Video Style) -->
+          <div id="repOverBudgetAlert" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+              </div>
+              <p id="repOverBudgetText" class="text-xs font-semibold text-amber-900 leading-snug">-</p>
+            </div>
+            <button type="button" data-page="budget" class="px-3.5 py-1.5 rounded-xl bg-brand text-white text-xs font-extrabold shrink-0 hover:opacity-95 transition">Lihat</button>
+          </div>
+
+          <!-- Stacked Summary Card: Dari mana uangmu / Ke mana uangmu / Anggaran / Diagnostik -->
           <div class="budggt-card divide-y divide-slate-100 overflow-hidden">
             <div class="p-4 flex items-center gap-3.5">
               <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="coins" class="w-5 h-5"></i></div>
@@ -2182,6 +2196,36 @@
                 <span id="repBudgetBadge" class="text-xs font-bold text-amber-600">0 pos</span>
                 <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
               </div>
+            </button>
+            <div class="p-4 flex items-center justify-between gap-3.5">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="flame" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900">Kebiasaan harian</p>
+                  <p id="repHabitSub" class="text-xs text-slate-500 truncate">0 hari hemat bulan ini</p>
+                </div>
+              </div>
+              <p id="repHabitAvg" class="text-xs font-extrabold text-slate-900 shrink-0">Rp 0/hari</p>
+            </div>
+            <button type="button" data-page="goals" class="w-full p-4 flex items-center justify-between gap-3.5 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="target" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900">Target &amp; utang</p>
+                  <p id="repGoalsDebtSub" class="text-xs text-slate-500 truncate">0 goal aktif · 0 utang</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            </button>
+            <button type="button" data-page="aset" class="w-full p-4 flex items-center justify-between gap-3.5 hover:bg-slate-50 transition text-left">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="scale" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-slate-900">Penyesuaian Saldo</p>
+                  <p id="repReconSub" class="text-xs text-slate-500 truncate">0 transaksi penyesuaian bulan ini</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
             </button>
           </div>
 
@@ -2225,12 +2269,15 @@
               <button data-page="beranda" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
               </button>
+              <button id="btnOpenAiHistory" type="button" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition" title="Riwayat Chat">
+                <i data-lucide="history" class="w-4 h-4"></i>
+              </button>
               <div class="flex items-center gap-1.5">
                 <i data-lucide="sparkles" class="w-5 h-5 text-brand"></i>
                 <h2 class="text-xl font-extrabold text-slate-900">AI Advisor</h2>
               </div>
             </div>
-            <button id="btnClearAiChat" class="px-3 py-1.5 text-xs font-semibold text-slate-500 bg-white border border-slate-200 rounded-full hover:bg-slate-50">Reset Chat</button>
+            <button id="btnClearAiChat" class="px-3 py-1.5 text-xs font-semibold text-slate-500 bg-white border border-slate-200 rounded-full hover:bg-slate-50">+ Chat Baru</button>
           </div>
 
           <!-- Quick Bot Menu Chips -->
@@ -2743,72 +2790,38 @@
 
 
         <!-- ==================== 8. PETUNJUK PENGGUNAAN ==================== -->
-        <section id="page-panduan" class="page-section space-y-6">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Petunjuk Penggunaan Aplikasi (Read-Me)</h2>
-            
+        <section id="page-panduan" class="page-section space-y-4">
+          <div class="space-y-1">
+            <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Tutorial</h2>
+            <p class="text-sm text-slate-500">Panduan lengkap mulai dari setup awal, catat transaksi, sampai analisis keuangan.</p>
           </div>
 
-          <!-- 4 Langkah Mulai Cepat -->
-          <div class="bg-slate-900 text-white rounded-2xl p-5 space-y-4">
-            <h3 class="text-sm font-bold text-emerald-300 uppercase tracking-wider">Alur Mulai Cepat (4 Langkah)</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs">
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between space-y-2.5">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold mb-1.5">Langkah 1</span>
-                  <h4 class="font-bold text-white text-sm">Setup Akun &amp; Saldo Awal</h4>
-                  <p class="text-slate-300 mt-1 leading-relaxed">Tambahkan rekening Bank (BRI, Mandiri, BCA), Tunai, atau E-Wallet beserta saldo awalnya.</p>
-                </div>
-                <button data-page="aset" class="text-left text-emerald-300 font-semibold hover:underline">Buka Aset &amp; Akun →</button>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between space-y-2.5">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-300 font-bold mb-1.5">Langkah 2</span>
-                  <h4 class="font-bold text-white text-sm">Atur Budget &amp; Catat Transaksi</h4>
-                  <p class="text-slate-300 mt-1 leading-relaxed">Catat pemasukan, pengeluaran, mutasi antar-akun, atau gunakan kamera <strong>Scan Struk</strong> otomatis.</p>
-                </div>
-                <button data-page="transaksi" class="text-left text-sky-300 font-semibold hover:underline">Buka Transaksi →</button>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between space-y-2.5">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 font-bold mb-1.5">Langkah 3</span>
-                  <h4 class="font-bold text-white text-sm">Input Investasi &amp; Utang</h4>
-                  <p class="text-slate-300 mt-1 leading-relaxed">Masukkan portofolio Reksa Dana, Emas, Crypto (otomatis sync harga live) serta daftar cicilan utang.</p>
-                </div>
-                <button data-page="investasi" class="text-left text-indigo-300 font-semibold hover:underline">Buka Investasi →</button>
-              </div>
-              <div class="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col justify-between space-y-2.5">
-                <div>
-                  <span class="inline-block px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-bold mb-1.5">Langkah 4</span>
-                  <h4 class="font-bold text-white text-sm">Pantau Net Worth &amp; Excel</h4>
-                  <p class="text-slate-300 mt-1 leading-relaxed">Cek Kekayaan Bersih &amp; Skor Kesehatan di Beranda, lalu klik <strong>Unduh Excel (.xlsx)</strong> untuk cetak.</p>
-                </div>
-                <button data-page="beranda" class="text-left text-amber-300 font-semibold hover:underline">Buka Beranda →</button>
-              </div>
-            </div>
+          <button id="btnTutorialSupport" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 hover:bg-slate-50 shadow-2xs transition">
+            <i data-lucide="message-circle" class="w-4 h-4 text-brand"></i>
+            <span>Tanya Chat Support</span>
+          </button>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+            <input id="tutorialSearchInput" type="text" placeholder="Cari tutorial..." class="w-full pl-11 pr-4 py-3 text-sm bg-white border border-slate-200 rounded-2xl shadow-2xs focus:outline-none focus:border-[#431C42]" />
           </div>
 
-          <!-- Panduan Per Kelompok Fitur -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-2">
-              <h3 class="text-sm font-bold text-slate-900">1. Kelompok Ringkasan (Beranda &amp; Net Worth)</h3>
-              <p class="text-slate-600 leading-relaxed">Menampilkan <strong>Net Worth (Total Aset − Total Utang)</strong> secara otomatis tanpa perlu input ulang. Dilengkapi <strong>Penilaian Kesehatan Keuangan (Skor 0–100)</strong>, diagram arus kas bulanan, komposisi pengeluaran, komposisi aset, rangkuman utang, dan transaksi terbaru.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-2">
-              <h3 class="text-sm font-bold text-slate-900">2. Kelompok Arus Kas (Budget, Transaksi &amp; Scan Struk)</h3>
-              <p class="text-slate-600 leading-relaxed">Gunakan tab <strong>Log Transaksi</strong> untuk mencatat Pemasukan, Pengeluaran, atau <strong>Mutasi Antar Akun</strong> (misal tarik tunai BRI ke Cash). Dropdown kategori otomatis menyesuaikan tab yang dipilih. Di <strong>Scan Struk</strong>, foto atau unggah struk agar nominal &amp; kategori terdeteksi otomatis oleh OCR.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-2">
-              <h3 class="text-sm font-bold text-slate-900">3. Kelompok Aset &amp; Investasi (Likuid, Non-Likuid, Dana Darurat)</h3>
-              <p class="text-slate-600 leading-relaxed">Saldo <strong>Aset Likuid</strong> (Bank/Cash/E-Wallet) terhitung otomatis dari Saldo Awal + Mutasi Transaksi. Aset Non-Likuid menghitung apresiasi/penyusutan. Pada <strong>Investasi</strong>, pilih produk dari dropdown (Reksa Dana, Emas, Crypto, Saham, SBN) dan klik <strong>Sync Harga</strong> di bar atas agar harga Emas &amp; Crypto mengikuti harga pasar harian.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-2">
-              <h3 class="text-sm font-bold text-slate-900">4. Kelompok Utang, Edukasi &amp; Ekspor Excel</h3>
-              <p class="text-slate-600 leading-relaxed">Di halaman <strong>Utang</strong>, masukkan pokok, bunga (%/thn), dan durasi bulan; aplikasi membandingkan 3 skema pelunasan (<strong>Minimum, Snowball, Avalanche</strong>) dan mencatat setoran bulanan langsung ke Pengeluaran. Kapan saja klik <strong>Unduh Excel (.xlsx)</strong> untuk mengunduh file presisi lengkap dengan sheet Beranda &amp; 2 diagram tertanam.</p>
-            </div>
+          <div id="tutorialFilterBar" class="tab-pill-scroll flex items-center gap-2 pb-1">
+            <button type="button" data-tut-cat="Semua" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-bold bg-brand text-white shrink-0">Semua</button>
+            <button type="button" data-tut-cat="Memulai" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Memulai</button>
+            <button type="button" data-tut-cat="Beranda" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Beranda</button>
+            <button type="button" data-tut-cat="Dompet" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Dompet</button>
+            <button type="button" data-tut-cat="Budget" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Budget</button>
+            <button type="button" data-tut-cat="Transaksi" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Transaksi</button>
+            <button type="button" data-tut-cat="Scanner" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Scanner</button>
+            <button type="button" data-tut-cat="Goals" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Goals</button>
+            <button type="button" data-tut-cat="Aset" class="tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">Aset</button>
           </div>
 
-
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">Semua artikel</h3>
+            <div id="tutorialArticlesList" class="budggt-card divide-y divide-slate-100 overflow-hidden"></div>
+          </div>
         </section>
 
       </div>
@@ -3405,6 +3418,122 @@
         <span class="w-14 h-14 rounded-full bg-white"></span>
       </button>
     </div>
+  </div>
+
+  <!-- Bottom Sheet: Detail Transaksi (Budggt Video Style) -->
+  <div id="txDetailSheet" class="hidden fixed inset-0 z-[58] bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="txDetEmoji" class="budggt-icon-circle w-11 h-11 text-xl shrink-0">💸</div>
+          <div class="min-w-0">
+            <h3 id="txDetTitle" class="text-base font-extrabold text-slate-900 truncate">-</h3>
+            <p id="txDetTypeLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">PENGELUARAN</p>
+          </div>
+        </div>
+        <button id="btnCloseTxDetail" type="button" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Jumlah</p>
+        <p id="txDetAmount" class="text-3xl font-extrabold text-slate-900 mt-0.5">Rp 0</p>
+      </div>
+      <div class="divide-y divide-slate-100 border-y border-slate-100 text-xs">
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Dari</span>
+          <span id="txDetWallet" class="font-bold text-slate-800">-</span>
+        </div>
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Kategori</span>
+          <span id="txDetCategory" class="font-bold text-slate-800">-</span>
+        </div>
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Tanggal</span>
+          <span id="txDetDate" class="font-bold text-slate-800">-</span>
+        </div>
+        <div class="py-2.5 space-y-1">
+          <span class="text-slate-400 font-bold uppercase text-[10px] tracking-wider block">Catatan</span>
+          <p id="txDetNote" class="font-semibold text-slate-800">-</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btnTxDetEdit" type="button" class="py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-800 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Ubah</span>
+        </button>
+        <button id="btnTxDetDelete" type="button" class="py-3 rounded-2xl border border-rose-200 bg-rose-50/50 hover:bg-rose-50 text-xs font-extrabold text-rose-600 flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Tambah Lainnya (Banyak sekaligus, Pindai struk, Impor CSV) -->
+  <div id="txMoreSheet" class="hidden fixed inset-0 z-[58] bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Tambah lainnya</h3>
+        <button id="btnCloseTxMore" type="button" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5">
+        <button id="btnMoreBatchTx" type="button" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-[#FCEAE6]/50 border border-slate-200/80 flex items-center gap-3.5 text-left transition">
+          <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="layers" class="w-5 h-5"></i></div>
+          <div>
+            <p class="text-sm font-extrabold text-slate-900">Banyak sekaligus</p>
+            <p class="text-xs text-slate-500">Isi beberapa transaksi sekaligus dalam satu tabel.</p>
+          </div>
+        </button>
+        <button id="btnMoreScanReceipt" type="button" class="w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-[#FCEAE6]/50 border border-slate-200/80 flex items-center gap-3.5 text-left transition">
+          <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="scan-line" class="w-5 h-5"></i></div>
+          <div>
+            <p class="text-sm font-extrabold text-slate-900">Pindai struk</p>
+            <p class="text-xs text-slate-500">Foto struk belanja, lalu nominal terbaca otomatis.</p>
+          </div>
+        </button>
+        <label class="cursor-pointer w-full p-3.5 rounded-2xl bg-slate-50 hover:bg-[#FCEAE6]/50 border border-slate-200/80 flex items-center gap-3.5 text-left transition">
+          <div class="budggt-icon-circle w-11 h-11 shrink-0"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
+          <div>
+            <p class="text-sm font-extrabold text-slate-900">Impor berkas (CSV)</p>
+            <p class="text-xs text-slate-500">Riwayat dari bank/aplikasi lain, dicek dulu di Kotak Masuk.</p>
+          </div>
+          <input id="csvImportInput" type="file" accept=".csv,text/csv" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Input Banyak Transaksi Sekaligus -->
+  <div id="batchTxModal" class="hidden fixed inset-0 z-[59] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Catat Banyak Sekaligus</h3>
+          <p class="text-xs text-slate-500">Isi beberapa baris transaksi lalu simpan semuanya dalam 1 klik.</p>
+        </div>
+        <button id="btnCloseBatchTx" type="button" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="batchTxRows" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1"></div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btnAddBatchRow" type="button" class="px-3.5 py-2 rounded-xl bg-brand-soft text-brand text-xs font-extrabold">+ Tambah Baris</button>
+        <button id="btnSaveBatchTx" type="button" class="px-5 py-2.5 rounded-full bg-brand text-white text-xs font-extrabold shadow-sm">✓ Simpan Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Drawer: Riwayat Chat AI Advisor -->
+  <div id="aiHistoryDrawer" class="hidden fixed inset-0 z-[58] bg-slate-950/55 backdrop-blur-xs flex justify-start">
+    <div class="bg-white w-80 max-w-[85vw] h-full p-5 shadow-2xl flex flex-col space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-brand"></i>
+          <h3 class="text-base font-extrabold text-slate-900">Riwayat Chat</h3>
+        </div>
+        <button id="btnCloseAiHistory" type="button" class="p-1.5 rounded-full text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <button id="btnDrawerNewAiChat" type="button" class="w-full py-3 rounded-2xl bg-brand text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-95 transition">
+        <i data-lucide="plus" class="w-4 h-4"></i><span>Chat Baru</span>
+      </button>
+      <div id="aiHistoryList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+    <div id="aiHistoryBackdrop" class="flex-1"></div>
   </div>
 
   <div id="toastContainer" class="fixed left-4 right-4 sm:left-auto sm:right-4 z-50 space-y-2 pointer-events-none flex flex-col items-center sm:items-end" style="top: calc(4.75rem + env(safe-area-inset-top));"></div>
@@ -4856,7 +4985,7 @@
                   ? `${escapeHtml(fromName)} → ${escapeHtml(toName || 'Investasi')}`
                   : `${escapeHtml(t.category)} · ${escapeHtml(fromName)}`;
                 return `
-                  <div class="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+                  <div data-open-tx-detail="${t.id}" class="cursor-pointer px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition">
                     <div class="flex items-center gap-3 min-w-0">
                       <div class="budggt-icon-circle w-11 h-11 text-lg shrink-0">${getCategoryEmoji(t.category)}</div>
                       <div class="min-w-0">
@@ -5227,6 +5356,41 @@
       });
       document.getElementById('repBudgetSub').textContent = `${unallocatedCnt} tanpa alokasi · ${safeCnt} aman${overCnt > 0 ? ` · ${overCnt} over` : ''}`;
       document.getElementById('repBudgetBadge').textContent = overCnt > 0 ? `${overCnt} over` : `${unallocatedCnt} pos`;
+
+      // Over-budget warning banner (Budggt style)
+      const overNames = [];
+      let overTotalAmt = 0;
+      state.categories.expense.forEach(c => {
+        const p = Number(state.budgets[c]) || 0;
+        const u = outMap[c] || 0;
+        if (p > 0 && u > p) { overNames.push(c); overTotalAmt += (u - p); }
+      });
+      const obAlert = document.getElementById('repOverBudgetAlert');
+      if (obAlert) {
+        if (overNames.length > 0) {
+          obAlert.classList.remove('hidden');
+          document.getElementById('repOverBudgetText').textContent = `${overNames.slice(0, 2).join(', ')}${overNames.length > 2 ? ` +${overNames.length - 2} lainnya` : ''} melewati anggaran ${formatRp(overTotalAmt)}.`;
+        } else {
+          obAlert.classList.add('hidden');
+        }
+      }
+
+      // Diagnostic rows (Kebiasaan harian, Target & utang, Penyesuaian Saldo)
+      const daysInRepMonth = new Date(Number(activeReportMonth.slice(0, 4)), Number(activeReportMonth.slice(5, 7)), 0).getDate();
+      const todayISO = getTodayISO();
+      const elapsedDays = activeReportMonth === todayISO.slice(0, 7) ? Math.max(1, Number(todayISO.slice(8, 10))) : daysInRepMonth;
+      const spendDaysSet = new Set(curTxs.filter(t => t.type === 'expense').map(t => t.date));
+      const noSpendDays = Math.max(0, elapsedDays - spendDaysSet.size);
+      const dailyAvg = Math.round(curOut / elapsedDays);
+      const habSub = document.getElementById('repHabitSub');
+      const habAvg = document.getElementById('repHabitAvg');
+      if (habSub) habSub.textContent = `${noSpendDays} hari hemat tanpa belanja bulan ini`;
+      if (habAvg) habAvg.textContent = `${formatRp(dailyAvg)}/hari`;
+      const gdSub = document.getElementById('repGoalsDebtSub');
+      if (gdSub) gdSub.textContent = `${(state.invGoals || []).length} goal aktif · ${(state.debts || []).length} utang`;
+      const reconCnt = curTxs.filter(t => (t.desc || '').toLowerCase().includes('penyesuaian')).length;
+      const rcSub = document.getElementById('repReconSub');
+      if (rcSub) rcSub.textContent = `${reconCnt} transaksi penyesuaian saldo bulan ini`;
 
       const w = getWealthTotals();
       renderFinancialAssessment(curIn, curOut, w.liquidTotal + w.investTotal);
@@ -9484,6 +9648,320 @@ service cloud.firestore {
           openLandingAuthModal('login');
         }
       });
+
+      // ==================== BUDGGT VIDEO FEATURES: DETAIL SHEET, BATCH TX, CSV IMPORT, AI HISTORY & TUTORIAL ====================
+      let activeDetailTxId = null;
+
+      function openTxDetailSheet(txId) {
+        const tx = (state.transactions || []).find(t => t.id === txId);
+        if (!tx) return;
+        activeDetailTxId = tx.id;
+        const fromName = getAccountName(tx.accountId);
+        const toName = tx.toAccountId === 'DOMPET_DANA_DARURAT' ? 'Dana Darurat' : (tx.toAccountId ? getAccountName(tx.toAccountId) : '');
+        document.getElementById('txDetEmoji').textContent = getCategoryEmoji(tx.category);
+        document.getElementById('txDetTitle').textContent = tx.desc || tx.category || 'Transaksi';
+        document.getElementById('txDetTypeLabel').textContent = tx.type === 'income' ? 'PEMASUKAN' : tx.type === 'mutasi' ? 'TRANSFER / MUTASI' : 'PENGELUARAN';
+        const amtEl = document.getElementById('txDetAmount');
+        amtEl.textContent = `${tx.type === 'income' ? '+' : tx.type === 'mutasi' ? '⇄ ' : '-'}${formatRpRaw(tx.amount)}`;
+        amtEl.className = `text-3xl font-extrabold mt-0.5 ${tx.type === 'income' ? 'text-emerald-600' : tx.type === 'mutasi' ? 'text-sky-600' : 'text-slate-900'}`;
+        document.getElementById('txDetWallet').textContent = tx.type === 'mutasi' ? `${fromName} → ${toName || 'Investasi'}` : fromName;
+        document.getElementById('txDetCategory').textContent = `${getCategoryEmoji(tx.category)} ${tx.category}`;
+        document.getElementById('txDetDate').textContent = tx.date || '-';
+        document.getElementById('txDetNote').textContent = tx.desc || '-';
+        document.getElementById('txDetailSheet').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.addEventListener('click', e => {
+        const row = e.target.closest('[data-open-tx-detail]');
+        if (row && !e.target.closest('button')) {
+          openTxDetailSheet(row.dataset.openTxDetail);
+        }
+      });
+
+      const btnCloseTxDet = document.getElementById('btnCloseTxDetail');
+      if (btnCloseTxDet) btnCloseTxDet.addEventListener('click', () => document.getElementById('txDetailSheet').classList.add('hidden'));
+      const btnTxDetEd = document.getElementById('btnTxDetEdit');
+      if (btnTxDetEd) btnTxDetEd.addEventListener('click', () => {
+        if (!activeDetailTxId) return;
+        const tx = state.transactions.find(t => t.id === activeDetailTxId);
+        document.getElementById('txDetailSheet').classList.add('hidden');
+        if (tx) openTxModal(tx);
+      });
+      const btnTxDetDel = document.getElementById('btnTxDetDelete');
+      if (btnTxDetDel) btnTxDetDel.addEventListener('click', () => {
+        if (!activeDetailTxId) return;
+        const delId = activeDetailTxId;
+        document.getElementById('txDetailSheet').classList.add('hidden');
+        openConfirm('Hapus transaksi ini? Saldo akun terkait akan otomatis disesuaikan.', () => {
+          const idx = state.transactions.findIndex(t => t.id === delId);
+          if (idx >= 0) {
+            state.transactions.splice(idx, 1);
+            saveState();
+            renderCurrentPage();
+            showToast('Transaksi dihapus.', 'info');
+          }
+        });
+      });
+
+      // Tambah Lainnya Sheet + Batch Input + CSV Import
+      const btnTxMore = document.getElementById('btnTxMoreActions');
+      if (btnTxMore) btnTxMore.addEventListener('click', () => {
+        document.getElementById('txMoreSheet').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      const btnCloseTxM = document.getElementById('btnCloseTxMore');
+      if (btnCloseTxM) btnCloseTxM.addEventListener('click', () => document.getElementById('txMoreSheet').classList.add('hidden'));
+      const btnMoreScan = document.getElementById('btnMoreScanReceipt');
+      if (btnMoreScan) btnMoreScan.addEventListener('click', () => {
+        document.getElementById('txMoreSheet').classList.add('hidden');
+        switchPage('scan');
+      });
+
+      function createBatchRowHtml() {
+        const accOpts = (state.accounts || []).map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+        const catOpts = (state.categories?.expense || []).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        return `
+          <div class="batch-row grid grid-cols-12 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 items-center">
+            <input type="text" data-bf="desc" placeholder="Catatan (mis. Kopi)" class="col-span-5 px-2.5 py-2 text-xs bg-white border border-slate-200 rounded-xl" />
+            <input type="text" inputmode="numeric" data-bf="amount" placeholder="Nominal" class="rp-input col-span-3 px-2.5 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl" />
+            <select data-bf="category" class="col-span-4 px-2 py-2 text-[11px] bg-white border border-slate-200 rounded-xl">${catOpts}</select>
+            <select data-bf="type" class="col-span-4 px-2 py-1.5 text-[11px] bg-white border border-slate-200 rounded-xl">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+            <select data-bf="accountId" class="col-span-4 px-2 py-1.5 text-[11px] bg-white border border-slate-200 rounded-xl">${accOpts}</select>
+            <input type="date" data-bf="date" value="${getTodayISO()}" class="col-span-4 px-2 py-1.5 text-[11px] bg-white border border-slate-200 rounded-xl" />
+          </div>`;
+      }
+
+      const btnMoreBatch = document.getElementById('btnMoreBatchTx');
+      if (btnMoreBatch) btnMoreBatch.addEventListener('click', () => {
+        document.getElementById('txMoreSheet').classList.add('hidden');
+        const box = document.getElementById('batchTxRows');
+        box.innerHTML = createBatchRowHtml() + createBatchRowHtml() + createBatchRowHtml();
+        document.getElementById('batchTxModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      const btnCloseBatch = document.getElementById('btnCloseBatchTx');
+      if (btnCloseBatch) btnCloseBatch.addEventListener('click', () => document.getElementById('batchTxModal').classList.add('hidden'));
+      const btnAddBRow = document.getElementById('btnAddBatchRow');
+      if (btnAddBRow) btnAddBRow.addEventListener('click', () => {
+        document.getElementById('batchTxRows').insertAdjacentHTML('beforeend', createBatchRowHtml());
+      });
+      const btnSaveBatch = document.getElementById('btnSaveBatchTx');
+      if (btnSaveBatch) btnSaveBatch.addEventListener('click', () => {
+        const rows = document.querySelectorAll('#batchTxRows .batch-row');
+        let added = 0;
+        rows.forEach((r, i) => {
+          const desc = r.querySelector('[data-bf="desc"]').value.trim();
+          const amount = parseRpInput(r.querySelector('[data-bf="amount"]').value);
+          const type = r.querySelector('[data-bf="type"]').value;
+          const accountId = r.querySelector('[data-bf="accountId"]').value;
+          const category = r.querySelector('[data-bf="category"]').value;
+          const date = r.querySelector('[data-bf="date"]').value || getTodayISO();
+          if (amount > 0) {
+            state.transactions.unshift({
+              id: 't_' + Date.now() + '_' + i,
+              type, date, accountId, toAccountId: '',
+              category: type === 'income' ? (state.categories.income[0] || 'Lainnya') : category,
+              desc: desc || category,
+              amount
+            });
+            added++;
+          }
+        });
+        if (!added) { showToast('Isi minimal 1 baris dengan nominal > 0.', 'error'); return; }
+        saveState();
+        renderCurrentPage();
+        document.getElementById('batchTxModal').classList.add('hidden');
+        showToast(`✓ ${added} transaksi sekaligus berhasil disimpan!`);
+      });
+
+      const csvInput = document.getElementById('csvImportInput');
+      if (csvInput) csvInput.addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (!Array.isArray(state.pendingTx)) state.pendingTx = [];
+          let count = 0;
+          lines.forEach((ln, idx) => {
+            if (idx === 0 && /tanggal|date|nominal|amount/i.test(ln)) return;
+            const cols = ln.split(/[,;]/).map(c => c.replace(/^"|"$/g, '').trim());
+            const numCol = cols.find(c => /\d{3,}/.test(c.replace(/[^\d]/g, '')));
+            const amt = numCol ? Number(numCol.replace(/[^\d]/g, '')) : 0;
+            if (amt > 0) {
+              const desc = cols.find(c => c !== numCol && !/^\d{4}-\d{2}-\d{2}$/.test(c)) || 'Impor CSV';
+              const dt = cols.find(c => /^\d{4}-\d{2}-\d{2}$/.test(c)) || getTodayISO();
+              state.pendingTx.unshift({
+                id: 'pend_csv_' + Date.now() + '_' + idx,
+                status: 'pending',
+                type: 'expense',
+                amount: amt,
+                accountId: (state.accounts[0] && state.accounts[0].id) || '',
+                category: state.categories.expense[0] || 'Lainnya',
+                desc,
+                date: dt
+              });
+              count++;
+            }
+          });
+          document.getElementById('txMoreSheet').classList.add('hidden');
+          e.target.value = '';
+          if (count > 0) {
+            saveState();
+            updateInboxBadges();
+            renderInboxModal();
+            document.getElementById('inboxModal').classList.remove('hidden');
+            showToast(`📥 ${count} baris CSV masuk ke Kotak Masuk untuk ditinjau!`);
+          } else {
+            showToast('Tidak ditemukan baris nominal valid di berkas CSV.', 'error');
+          }
+        } catch (err) {
+          showToast('Gagal membaca berkas CSV.', 'error');
+        }
+      });
+
+      // AI Advisor History Drawer
+      function archiveCurrentAiChat() {
+        if (!Array.isArray(state.aiChat) || state.aiChat.length <= 1) return;
+        if (!Array.isArray(state.aiChatSessions)) state.aiChatSessions = [];
+        const firstUser = state.aiChat.find(m => m.role === 'user');
+        const title = firstUser ? firstUser.text.slice(0, 42) : 'Percakapan SakuRapi';
+        state.aiChatSessions.unshift({
+          id: 'sess_' + Date.now(),
+          title,
+          date: getTodayISO(),
+          messages: JSON.parse(JSON.stringify(state.aiChat))
+        });
+        if (state.aiChatSessions.length > 15) state.aiChatSessions = state.aiChatSessions.slice(0, 15);
+      }
+
+      function renderAiHistoryDrawer() {
+        const list = document.getElementById('aiHistoryList');
+        if (!list) return;
+        const sessions = state.aiChatSessions || [];
+        if (!sessions.length) {
+          list.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada riwayat chat tersimpan.</p>`;
+          return;
+        }
+        list.innerHTML = sessions.map(s => `
+          <div class="p-3 rounded-2xl bg-slate-50 hover:bg-[#FCEAE6]/40 border border-slate-200/70 flex items-center justify-between gap-2 transition">
+            <button type="button" data-load-ai-sess="${s.id}" class="flex-1 min-w-0 text-left">
+              <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(s.title)}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.date || 'Hari ini')}</p>
+            </button>
+            <button type="button" data-del-ai-sess="${s.id}" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>`).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      const btnOpenAiHist = document.getElementById('btnOpenAiHistory');
+      if (btnOpenAiHist) btnOpenAiHist.addEventListener('click', () => {
+        renderAiHistoryDrawer();
+        document.getElementById('aiHistoryDrawer').classList.remove('hidden');
+      });
+      ['btnCloseAiHistory', 'aiHistoryBackdrop'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => document.getElementById('aiHistoryDrawer').classList.add('hidden'));
+      });
+      const btnDrawerNew = document.getElementById('btnDrawerNewAiChat');
+      if (btnDrawerNew) btnDrawerNew.addEventListener('click', () => {
+        archiveCurrentAiChat();
+        state.aiChat = [];
+        saveState();
+        renderAiAdvisorPage();
+        document.getElementById('aiHistoryDrawer').classList.add('hidden');
+      });
+      const aiHistList = document.getElementById('aiHistoryList');
+      if (aiHistList) aiHistList.addEventListener('click', e => {
+        const loadBtn = e.target.closest('[data-load-ai-sess]');
+        if (loadBtn) {
+          const s = (state.aiChatSessions || []).find(x => x.id === loadBtn.dataset.loadAiSess);
+          if (s) {
+            state.aiChat = JSON.parse(JSON.stringify(s.messages || []));
+            saveState();
+            renderAiAdvisorPage();
+            document.getElementById('aiHistoryDrawer').classList.add('hidden');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-ai-sess]');
+        if (delBtn) {
+          state.aiChatSessions = (state.aiChatSessions || []).filter(x => x.id !== delBtn.dataset.delAiSess);
+          saveState();
+          renderAiHistoryDrawer();
+        }
+      });
+
+      // Tutorial Page Search & Category Filter (Budggt Video Style)
+      const TUTORIAL_ARTICLES = [
+        { num: '01', cat: 'Memulai', badge: 'START HERE', title: 'Cara Install SakuRapi di HP', meta: 'Memulai · 2 mnt · 2 langkah', icon: 'rocket', body: 'Buka SakuRapi di Safari (iPhone) atau Chrome (Android) → tekan Bagikan / Menu titik tiga → pilih Tambah ke Layar Utama (Add to Home Screen) agar tampil seperti aplikasi native.' },
+        { num: '02', cat: 'Memulai', badge: 'ESSENTIAL', title: 'Pengaturan Awal Akun Baru', meta: 'Memulai · 4 mnt · 3 langkah', icon: 'sliders', body: 'Semua akun baru mulai dari Rp 0. Langkah pertama: buka menu Aset untuk mengisi saldo awal Bank/Tunai/E-Wallet Anda, lalu atur target Budget bulanan di menu Budget.' },
+        { num: '03', cat: 'Beranda', badge: '', title: 'Beranda (Dashboard)', meta: 'Beranda · 3 mnt · 4 fitur', icon: 'layout-grid', body: 'Kartu hero menampilkan sisa budget harian dan pemasukan/pengeluaran bulan berjalan. Gunakan ikon gembok/mata untuk menyembunyikan nominal di tempat umum.' },
+        { num: '04', cat: 'Dompet', badge: '', title: 'Mengelola Dompet & Rekonsiliasi', meta: 'Dompet · 3 mnt · 3 langkah', icon: 'wallet', body: 'Tambahkan rekening Bank, Tunai, atau E-Wallet di halaman Aset. Gunakan fitur Sesuaikan Saldo jika saldo riil berbeda dengan catatan agar selalu akurat.' },
+        { num: '05', cat: 'Budget', badge: '', title: 'Mengatur Budget (Anggaran)', meta: 'Budget · 5 mnt · 4 langkah', icon: 'pie-chart', body: 'Bagi anggaran ke Kebutuhan, Keinginan, dan Tabungan. Klik kategori mana saja untuk mengubah plafon bulan ini dan pantau persentase pemakaian secara real-time.' },
+        { num: '06', cat: 'Transaksi', badge: '', title: 'Mencatat Transaksi & Impor CSV', meta: 'Transaksi · 4 mnt · 3 cara', icon: 'arrow-left-right', body: 'Tekan tombol + di dock bawah untuk catat cepat, klik baris transaksi untuk melihat detail, atau tekan tombol Tambah Lainnya untuk catat banyak sekaligus & impor CSV ke Kotak Masuk.' },
+        { num: '07', cat: 'Scanner', badge: '', title: 'Scanner (Scan Struk Otomatis)', meta: 'Scanner · 3 mnt · 3 langkah', icon: 'scan-line', body: 'Buka menu Scan Struk → foto struk kasir atau unggah dari galeri → OCR otomatis membaca nominal total & merchant lalu simpan langsung ke pengeluaran.' },
+        { num: '08', cat: 'Goals', badge: '', title: 'Goals (Target Tabungan & Simulasi)', meta: 'Goals · 4 mnt · 3 langkah', icon: 'target', body: 'Buat target seperti Dana Menikah atau DP Rumah, pantau progresnya, gunakan tombol Simulasi untuk menghitung setoran bulanan, atau Tambah Investasi langsung.' },
+        { num: '09', cat: 'Aset', badge: '', title: 'Mencatat Aset & Dana Darurat', meta: 'Aset · 4 mnt · 3 langkah', icon: 'landmark', body: 'Catat aset tetap (motor, laptop, properti) untuk memantau Net Worth bersih, serta atur target Dana Darurat 6–12x pengeluaran bulanan di menu Dana Darurat.' },
+        { num: '10', cat: 'Aset', badge: '', title: 'Utang, Investasi & Export Excel', meta: 'Lanjutan · 5 mnt · 3 fitur', icon: 'trending-up', body: 'Bandingkan pelunasan utang Snowball vs Avalanche, pantau harga Emas & Crypto live di Investasi, dan unduh Laporan Excel (.xlsx) kapan saja dari halaman Laporan.' }
+      ];
+      let activeTutCat = 'Semua';
+
+      function renderTutorialArticles() {
+        const list = document.getElementById('tutorialArticlesList');
+        if (!list) return;
+        const q = (document.getElementById('tutorialSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = TUTORIAL_ARTICLES.filter(a => {
+          const matchCat = activeTutCat === 'Semua' || a.cat === activeTutCat;
+          const matchQ = !q || a.title.toLowerCase().includes(q) || a.body.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        if (!filtered.length) {
+          list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Tidak ada artikel tutorial yang cocok.</div>`;
+          return;
+        }
+        list.innerHTML = filtered.map(a => `
+          <details class="group">
+            <summary class="cursor-pointer list-none p-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="budggt-icon-circle w-10 h-10 shrink-0"><i data-lucide="${a.icon}" class="w-4 h-4"></i></div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="text-sm font-extrabold text-slate-900">${escapeHtml(a.title)}</p>
+                    ${a.badge ? `<span class="px-2 py-0.5 rounded-md bg-brand-soft text-brand text-[9px] font-extrabold">${a.badge}</span>` : ''}
+                  </div>
+                  <p class="text-xs text-slate-400 mt-0.5">${a.num} · ${escapeHtml(a.meta)}</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0 transition group-open:rotate-90"></i>
+            </summary>
+            <div class="px-4 pb-4 pl-16 text-xs text-slate-600 leading-relaxed">${escapeHtml(a.body)}</div>
+          </details>`).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      const tutSearch = document.getElementById('tutorialSearchInput');
+      if (tutSearch) tutSearch.addEventListener('input', renderTutorialArticles);
+      const tutBar = document.getElementById('tutorialFilterBar');
+      if (tutBar) tutBar.addEventListener('click', e => {
+        const btn = e.target.closest('.tut-cat-pill');
+        if (!btn) return;
+        activeTutCat = btn.dataset.tutCat;
+        tutBar.querySelectorAll('.tut-cat-pill').forEach(b => {
+          const active = b.dataset.tutCat === activeTutCat;
+          b.className = active
+            ? 'tut-cat-pill px-3.5 py-2 rounded-full text-xs font-bold bg-brand text-white shrink-0'
+            : 'tut-cat-pill px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 shrink-0';
+        });
+        renderTutorialArticles();
+      });
+      const btnTutSup = document.getElementById('btnTutorialSupport');
+      if (btnTutSup) btnTutSup.addEventListener('click', () => switchPage('ai'));
+      renderTutorialArticles();
 
       // Dark / Light Mode Toggle
       const THEME_KEY = 'sakurapi_theme_v1';
