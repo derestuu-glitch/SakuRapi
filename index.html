@@ -28,17 +28,6 @@
       --ink: #1E1B24;
       --ink-muted: #6E6676;
     }
-    body.theme-bamboo {
-      --brand: #1B4332;
-      --brand-hover: #143326;
-      --brand-dark: #0D261C;
-      --brand-soft: #E8F5EE;
-      --brand-soft-hover: #D6EFE1;
-      --brand-soft-text: #1B4332;
-      --brand-ring: rgba(27, 67, 50, 0.14);
-      --bg-app: #F6FAF7;
-      --border-card: #E4EFE8;
-    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-app);
@@ -204,14 +193,6 @@
       --brand-soft-text: #F2C4DC;
       background-color: var(--bg-app);
       color: var(--ink);
-    }
-    body.dark-mode.theme-bamboo {
-      --bg-app: #0E1512;
-      --bg-card: #16211C;
-      --border-card: #23332C;
-      --brand-soft: rgba(52, 211, 153, 0.15);
-      --brand-soft-hover: rgba(52, 211, 153, 0.24);
-      --brand-soft-text: #6EE7B7;
     }
     body.dark-mode .mobile-top-header {
       background-color: rgba(18, 15, 22, 0.92);
@@ -870,7 +851,7 @@
             <div class="flex items-center gap-2"><span class="text-[#FCEAE6] font-bold">✓</span> AI Advisor &amp; Kotak Masuk Draf</div>
             <div class="flex items-center gap-2"><span class="text-[#FCEAE6] font-bold">✓</span> Scan Struk Kamera OCR Rupiah</div>
             <div class="flex items-center gap-2"><span class="text-[#FCEAE6] font-bold">✓</span> Laporan &amp; Ekspor Excel (.xlsx)</div>
-            <div class="flex items-center gap-2"><span class="text-[#FCEAE6] font-bold">✓</span> Tema Burgundy &amp; Bamboo + Cloud</div>
+            <div class="flex items-center gap-2"><span class="text-[#FCEAE6] font-bold">✓</span> Tema Burgundy Eksklusif + Cloud</div>
           </div>
 
           <div class="space-y-2.5 pt-1">
@@ -1167,17 +1148,22 @@
               </div>
             </div>
 
-            <!-- Notifikasi Email Otomatis Saat Akun Aktif (EmailJS) -->
+            <!-- Sistem Email Otomatis Saat Akun Aktif -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <h4 class="text-sm font-extrabold text-[#1E1B24]">📧 Notifikasi Email Otomatis (Akun Aktif)</h4>
-                  <p class="text-[11px] text-slate-500">Kirim email otomatis ke pengguna saat akun di-ACC manual atau aktif otomatis via QRIS/VA (pakai EmailJS gratis 200 email/bln).</p>
+                  <h4 class="text-sm font-extrabold text-[#1E1B24]">📧 Sistem Email Otomatis (Saat Akun Aktif)</h4>
+                  <p class="text-[11px] text-slate-500">Terkirim otomatis 100% ke email user begitu akun di-ACC Admin atau aktif otomatis via QRIS/VA.</p>
                 </div>
+                <button type="button" id="btnTestAutoEmail" class="px-3 py-1.5 rounded-xl bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42] text-[11px] font-extrabold shrink-0 transition">🧪 Tes Email</button>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Opsi 1 (Gratis Unlimited): Google Apps Script Webhook URL</label>
+                <input id="admEmailWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">EmailJS Service ID</label>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Opsi 2: EmailJS Service ID</label>
                   <input id="admEmailJsService" type="text" placeholder="service_xxxxxx" class="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
                 </div>
                 <div>
@@ -1189,7 +1175,15 @@
                   <input id="admEmailJsKey" type="text" placeholder="AbCdEfGhIjKlMnOp" class="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
                 </div>
               </div>
-              <p class="text-[10px] text-slate-400 leading-relaxed">Daftar gratis di <strong>emailjs.com</strong> → hubungkan Gmail → buat template dengan variabel <code>{{to_name}}</code>, <code>{{to_email}}</code>, <code>{{active_until}}</code>, <code>{{message}}</code>. Jika kosong, tombol <strong>📧 Email Aktif</strong> tetap bisa dipakai secara manual.</p>
+              <details class="text-[11px] text-slate-500">
+                <summary class="cursor-pointer font-bold text-[#431C42]">Lihat 5 baris kode Google Apps Script (kirim otomatis via Gmail gratis)</summary>
+                <pre class="mt-2 p-2.5 rounded-xl bg-slate-900 text-emerald-300 text-[10px] font-mono overflow-x-auto">function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  MailApp.sendEmail(d.to_email, d.subject, d.message);
+  return ContentService.createTextOutput("OK");
+}</pre>
+                <p class="mt-1 text-[10px] text-slate-400">Buka <strong>script.google.com</strong> → New Project → tempel kode di atas → Deploy → Web App (Who has access: Anyone) → tempel URL-nya di kolom Opsi 1.</p>
+              </details>
             </div>
 
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
@@ -2215,12 +2209,13 @@
             <button id="btnClearAiChat" class="px-3 py-1.5 text-xs font-semibold text-slate-500 bg-white border border-slate-200 rounded-full hover:bg-slate-50">Reset Chat</button>
           </div>
 
-          <!-- Quick Prompts -->
+          <!-- Quick Bot Menu Chips -->
           <div class="tab-pill-scroll flex items-center gap-2 pb-1">
-            <button data-ai-prompt="mie ayam 25k" class="ai-quick-chip px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">🍜 mie ayam 25k</button>
-            <button data-ai-prompt="sisa budget bulan ini?" class="ai-quick-chip px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">💰 Sisa budget?</button>
-            <button data-ai-prompt="analisa keuanganku" class="ai-quick-chip px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">📊 Analisa keuanganku</button>
-            <button data-ai-prompt="roasting pengeluaranku" class="ai-quick-chip px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">🔥 Roasting pengeluaranku</button>
+            <button type="button" data-ai-node="root" class="ai-bot-quick px-3.5 py-2 text-xs font-bold rounded-full bg-[#FCEAE6] border border-[#431C42]/20 text-[#431C42] hover:opacity-90">🏠 Menu Utama</button>
+            <button type="button" data-ai-node="menu_saldo" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">💰 Cek Kondisi &amp; Saldo</button>
+            <button type="button" data-ai-node="menu_budget" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">📉 Budget &amp; Pengeluaran</button>
+            <button type="button" data-ai-node="menu_catat" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">📝 Catat Cepat</button>
+            <button type="button" data-ai-node="menu_bantuan" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">❓ Panduan SakuRapi</button>
           </div>
 
           <!-- Chat Thread -->
@@ -2238,55 +2233,74 @@
 
         <!-- ==================== 3. SCAN STRUK ==================== -->
         <section id="page-scan" class="page-section space-y-5">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900">Scan Struk &amp; Resi</h2>
-            
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-page="beranda" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Scan Struk &amp; Resi</h2>
+                <p class="text-[11px] text-slate-500">Foto struk belanja atau resi transfer, nominal terbaca otomatis</p>
+              </div>
+            </div>
+            <button id="btnDemoReceipt" type="button" class="px-3 py-1.5 rounded-full bg-brand-soft text-brand text-xs font-bold hover:opacity-90 transition">✨ Contoh Struk</button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
-              <div class="flex flex-wrap gap-2">
-                <button id="btnStartCamera" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+            <div class="budggt-card p-5 space-y-4">
+              <div class="flex items-center gap-2">
+                <button id="btnStartCamera" type="button" class="flex-1 flex items-center justify-center gap-2 bg-brand text-white text-xs font-extrabold px-4 py-3 rounded-2xl shadow-sm hover:opacity-95 transition">
                   <i data-lucide="camera" class="w-4 h-4"></i>
                   <span>Buka Kamera</span>
                 </button>
                 <input id="nativeCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-                <label class="cursor-pointer flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3.5 py-2 rounded-xl">
-                  <i data-lucide="upload" class="w-4 h-4"></i>
+                <label class="cursor-pointer flex items-center justify-center gap-2 bg-brand-soft text-brand text-xs font-extrabold px-4 py-3 rounded-2xl hover:opacity-90 transition">
+                  <i data-lucide="image-plus" class="w-4 h-4"></i>
                   <span>Galeri</span>
                   <input id="receiptFileInput" type="file" accept="image/*" class="hidden" />
                 </label>
-                <button id="btnDemoReceipt" class="ml-auto text-xs font-semibold text-indigo-600 hover:text-indigo-700 px-2 py-2">Contoh Struk</button>
               </div>
 
-              <div class="relative rounded-2xl bg-slate-900 overflow-hidden aspect-[4/3] flex items-center justify-center">
-                <img id="receiptPreviewImg" alt="Struk" class="hidden w-full h-full object-contain bg-slate-950" />
-                <button type="button" id="btnClearReceiptImg" class="hidden absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold shadow-md backdrop-blur transition" title="Hapus Gambar">
+              <div class="relative rounded-3xl bg-gradient-to-br from-[#201228] to-[#120B17] border border-[#431C42]/30 overflow-hidden aspect-[4/3] flex items-center justify-center shadow-inner">
+                <!-- Viewfinder Corner Guides -->
+                <div class="pointer-events-none absolute inset-4 z-10">
+                  <span class="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-[#FCEAE6]/70 rounded-tl-xl"></span>
+                  <span class="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-[#FCEAE6]/70 rounded-tr-xl"></span>
+                  <span class="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-[#FCEAE6]/70 rounded-bl-xl"></span>
+                  <span class="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-[#FCEAE6]/70 rounded-br-xl"></span>
+                </div>
+                <img id="receiptPreviewImg" alt="Struk" class="hidden relative z-20 w-full h-full object-contain bg-[#120B17]" />
+                <button type="button" id="btnClearReceiptImg" class="hidden absolute top-3.5 right-3.5 z-30 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-bold shadow-md backdrop-blur transition" title="Hapus Gambar">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  <span>Hapus Gambar</span>
+                  <span>Hapus</span>
                 </button>
                 <canvas id="ocrWorkCanvas" class="hidden"></canvas>
-                <div id="cameraPlaceholder" class="text-center p-6 text-slate-400 space-y-2">
-                  <i data-lucide="scan-line" class="w-8 h-8 text-emerald-400 mx-auto"></i>
-                  <p class="text-xs text-slate-300">Buka kamera atau unggah foto struk / resi transfer</p>
+                <div id="cameraPlaceholder" class="relative z-10 text-center p-6 space-y-3">
+                  <div class="w-14 h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mx-auto text-[#FCEAE6]">
+                    <i data-lucide="scan-line" class="w-7 h-7"></i>
+                  </div>
+                  <div class="space-y-1">
+                    <p class="text-xs font-bold text-white">Siap Memindai Struk</p>
+                    <p class="text-[11px] text-[#FCEAE6]/70">Tekan <strong>Buka Kamera</strong> atau pilih foto dari <strong>Galeri</strong></p>
+                  </div>
                 </div>
               </div>
 
-              <div id="ocrProgressBox" class="hidden space-y-1">
-                <div class="flex justify-between text-xs text-slate-600">
-                  <span id="ocrStatusLabel">Membaca teks...</span>
+              <div id="ocrProgressBox" class="hidden space-y-1.5 p-3 rounded-2xl bg-brand-soft/60 border border-[#431C42]/15">
+                <div class="flex justify-between text-xs font-bold text-brand">
+                  <span id="ocrStatusLabel">Membaca teks struk...</span>
                   <span id="ocrProgressPct">0%</span>
                 </div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                  <div id="ocrProgressBar" class="h-full bg-emerald-500 transition-all" style="width: 0%"></div>
+                <div class="w-full h-2 bg-white rounded-full overflow-hidden">
+                  <div id="ocrProgressBar" class="h-full bg-brand rounded-full transition-all" style="width: 0%"></div>
                 </div>
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 space-y-4">
+            <div class="budggt-card p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-slate-900">Hasil Deteksi Pengeluaran</h3>
-                <span id="ocrAutoBadge" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Otomatis</span>
+                <h3 class="text-sm font-extrabold text-slate-900">Hasil Deteksi Pengeluaran</h3>
+                <span id="ocrAutoBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-brand-soft text-brand">✓ Terdeteksi Otomatis</span>
               </div>
               <div id="detectedCandidatesBox" class="hidden space-y-1.5">
                 <p class="text-xs text-slate-500">Pilih nominal lain dari struk:</p>
@@ -2295,34 +2309,34 @@
               <form id="scanResultForm" class="space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="min-w-0">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Nominal (Rp)</label>
-                    <input id="scanAmount" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2.5 text-base font-bold border border-slate-200 rounded-xl" />
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                    <input id="scanAmount" type="text" inputmode="numeric" required placeholder="0" class="rp-input w-full px-3.5 py-2.5 text-base font-extrabold border border-slate-200 rounded-2xl focus:outline-none focus:border-[#431C42]" />
                   </div>
                   <div class="min-w-0">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal</label>
-                    <input id="scanDate" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                    <input id="scanDate" type="date" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-2xl focus:outline-none focus:border-[#431C42]" />
                   </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="min-w-0">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Akun Sumber Dana</label>
-                    <select id="scanAccount" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Sumber Dana</label>
+                    <select id="scanAccount" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-2xl bg-white focus:outline-none focus:border-[#431C42]"></select>
                   </div>
                   <div class="min-w-0">
-                    <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Pengeluaran</label>
-                    <select id="scanCategory" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white"></select>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Pengeluaran</label>
+                    <select id="scanCategory" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-2xl bg-white focus:outline-none focus:border-[#431C42]"></select>
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">Keterangan / Merchant</label>
-                  <input id="scanDesc" type="text" required placeholder="Contoh: Belanja Indomaret" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan / Merchant</label>
+                  <input id="scanDesc" type="text" required placeholder="Contoh: Belanja Indomaret" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-2xl focus:outline-none focus:border-[#431C42]" />
                 </div>
                 <details class="text-xs text-slate-500">
-                  <summary class="cursor-pointer font-medium">Lihat / tempel teks mentah OCR</summary>
-                  <textarea id="scanRawText" rows="3" class="mt-2 w-full p-2.5 font-mono text-xs bg-slate-50 border border-slate-200 rounded-xl"></textarea>
-                  <button type="button" id="btnParseRawText" class="mt-1 text-xs font-semibold text-indigo-600 hover:underline">Analisis Teks Ini</button>
+                  <summary class="cursor-pointer font-semibold">Lihat / tempel teks mentah OCR</summary>
+                  <textarea id="scanRawText" rows="3" class="mt-2 w-full p-3 font-mono text-xs bg-slate-50 border border-slate-200 rounded-2xl"></textarea>
+                  <button type="button" id="btnParseRawText" class="mt-1.5 text-xs font-bold text-brand hover:underline">Analisis Teks Ini</button>
                 </details>
-                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">Simpan Pengeluaran</button>
+                <button type="submit" class="w-full py-3.5 bg-brand text-white text-xs font-extrabold rounded-full shadow-sm hover:opacity-95 transition">✓ Simpan Pengeluaran</button>
               </form>
             </div>
           </div>
@@ -3132,17 +3146,6 @@
         </div>
       </div>
       <div class="space-y-2">
-        <div class="p-3 rounded-2xl bg-slate-50 space-y-2">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pilih Tema Warna</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnColorBurgundy" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border-2 border-[#431C42] bg-[#FCEAE6] text-[#431C42] flex items-center justify-center gap-1.5">
-              <span class="w-3 h-3 rounded-full bg-[#431C42]"></span><span>Burgundy</span>
-            </button>
-            <button id="btnColorBamboo" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-1.5">
-              <span class="w-3 h-3 rounded-full bg-[#1B4332]"></span><span>Bamboo</span>
-            </button>
-          </div>
-        </div>
         <button id="btnThemeMobile" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
           <span id="themeTextMobile">Mode Gelap / Terang</span>
           <i id="themeIconMobile" data-lucide="moon" class="w-4 h-4 text-slate-400"></i>
@@ -4092,9 +4095,8 @@
     }
 
     async function loginAsUser(user, isNewAccount = false) {
-      setActiveSession(user);
-      if (user.isCloud && user.uid && window.SakuCloud && window.SakuCloud.ready) {
-        setCloudBadge('● Memuat dari Cloud...', false);
+      if (user && user.isCloud && user.uid && window.SakuCloud && window.SakuCloud.ready) {
+        setCloudBadge('● Memeriksa status akun...', false);
         try {
           if (window.SakuCloud.isUserDeleted) {
             const isDel = await window.SakuCloud.isUserDeleted(user.uid, user.email);
@@ -4108,26 +4110,24 @@
             }
           }
           const cloudDoc = await window.SakuCloud.loadUserData(user.uid);
-          if (cloudDoc && cloudDoc.paymentStatus === 'pending') {
+          if (!cloudDoc || (cloudDoc.paymentStatus !== 'active' && !isNewAccount)) {
+            const st = cloudDoc ? cloudDoc.paymentStatus : 'pending';
             try { await window.SakuCloud.logout(); } catch (e) {}
             setActiveSession(null);
             updateAuthUI();
-            showAuthError('⏳ Akun Anda masih menunggu ACC pembayaran dari Admin. Kirim bukti transfer ke WhatsApp Admin agar akun segera diaktifkan.');
-            showToast('Akun belum aktif (Menunggu ACC Admin).', 'error');
-            return;
-          }
-          if (cloudDoc && cloudDoc.paymentStatus === 'suspended') {
-            try { await window.SakuCloud.logout(); } catch (e) {}
-            setActiveSession(null);
-            updateAuthUI();
-            showAuthError('Akun Anda sedang dinonaktifkan oleh Admin. Silakan hubungi WhatsApp Admin.');
-            showToast('Akun dinonaktifkan oleh Admin.', 'error');
+            if (st === 'suspended') {
+              showAuthError('Akun Anda sedang dinonaktifkan oleh Admin. Silakan hubungi WhatsApp Admin.');
+              showToast('Akun dinonaktifkan oleh Admin.', 'error');
+            } else {
+              showAuthError('⏳ Akun Anda belum di-ACC oleh Admin. Kirim bukti transfer ke WhatsApp Admin agar akun segera diaktifkan.');
+              showToast('Akun belum aktif (Menunggu ACC Admin).', 'error');
+            }
             return;
           }
           if (cloudDoc && cloudDoc.name && cloudDoc.name !== user.name) {
             user.name = cloudDoc.name;
-            setActiveSession(user);
           }
+          setActiveSession({ ...user, paymentStatus: 'active' });
           if (cloudDoc && cloudDoc.appState && Array.isArray(cloudDoc.appState.accounts)) {
             state = ensureStateShape(cloudDoc.appState);
             try { localStorage.setItem(getUserStorageKey(user.email), JSON.stringify(state)); } catch (e) {}
@@ -4153,12 +4153,23 @@
             setCloudBadge('● Tersimpan di Cloud', true);
           }
         } catch (err) {
-          state = loadStateForEmail(user.email, isNewAccount);
-          setCloudBadge('● Cache Lokal (Cek Rules)', false);
+          try { await window.SakuCloud.logout(); } catch (e) {}
+          setActiveSession(null);
+          updateAuthUI();
+          showAuthError('Gagal memverifikasi status ACC akun di Cloud. Periksa koneksi internet Anda.');
+          showToast('Gagal verifikasi status akun.', 'error');
+          return;
         }
       } else {
+        if (user.paymentStatus && user.paymentStatus !== 'active') {
+          setActiveSession(null);
+          updateAuthUI();
+          showAuthError('⏳ Akun Anda masih menunggu ACC pembayaran dari Admin.');
+          return;
+        }
+        setActiveSession(user);
         state = loadStateForEmail(user.email, isNewAccount);
-        setCloudBadge('● Mode Demo Lokal', false);
+        setCloudBadge('● Mode Lokal', false);
       }
       updateAuthUI();
       renderCurrentPage();
@@ -5328,55 +5339,398 @@
       };
     }
 
-    function generateAiFinancialReply(question) {
-      const q = String(question || '').toLowerCase();
+    function buildAiBotNode(nodeId) {
+      const uName = (currentUser && currentUser.name) ? currentUser.name : 'Kamu';
       const curYM = getTodayISO().slice(0, 7);
-      const mTxs = state.transactions.filter(t => t.date.startsWith(curYM));
+      const mTxs = (state.transactions || []).filter(t => (t.date || '').startsWith(curYM));
       const mIn = mTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
       const mOut = mTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
       const w = getWealthTotals();
-      const expPlan = state.categories.expense.reduce((s, c) => s + (Number(state.budgets[c]) || 0), 0);
+      const expPlan = (state.categories?.expense || []).reduce((s, c) => s + (Number(state.budgets?.[c]) || 0), 0);
       const leftBudget = Math.max(0, expPlan - mOut);
 
       const catMap = {};
       mTxs.filter(t => t.type === 'expense').forEach(t => { catMap[t.category] = (catMap[t.category] || 0) + t.amount; });
-      const topCat = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
+      const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      const topCat = topCats[0];
 
-      if (q.includes('roast')) {
-        if (!mOut) return 'Bulan ini belum ada pengeluaran tercatat nih. Entah kamu super hemat atau lupa nyatet jajan! 👀 Coba ketik misalnya "kopi 25k" biar aku catetin.';
-        const topLine = topCat ? `Juara bocor halus bulan ini jatuh ke **${topCat[0]}** sebesar ${formatRp(topCat[1])} (${Math.round((topCat[1] / mOut) * 100)}% dari total pengeluaran!).` : '';
-        return `🔥 Mode Roasting Aktif! Total pengeluaranmu bulan ini sudah ${formatRp(mOut)}. ${topLine} ${mIn > 0 && mOut > mIn * 0.8 ? 'Porsi belanja sudah di atas 80% pemasukan — rem dikit sebelum tanggal tua melanda!' : 'Lumayan terkendali sih, tapi tetap jaga rasio tabungan minimal 20% ya!'}`;
+      const nowD = new Date();
+      const daysLeft = Math.max(1, new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate() - nowD.getDate() + 1);
+      const perDay = Math.round(leftBudget / daysLeft);
+
+      const ROOT_OPTS = [
+        { label: '💰 Cek Kondisi & Saldo', nodeId: 'menu_saldo' },
+        { label: '📉 Budget & Pengeluaran', nodeId: 'menu_budget' },
+        { label: '🛡️ Dana Darurat, Goals & Utang', nodeId: 'menu_proteksi' },
+        { label: '📈 Portofolio Investasi', nodeId: 'menu_investasi' },
+        { label: '📝 Catat Transaksi Cepat', nodeId: 'menu_catat' },
+        { label: '❓ Panduan & Bantuan Admin', nodeId: 'menu_bantuan' }
+      ];
+
+      switch (nodeId) {
+        case 'root':
+          return {
+            text: `Halo **${uName}**! 👋 Aku Asisten Virtual SakuRapi. Pilih topik di bawah ini untuk cek kondisi keuanganmu secara instan, atau ketik transaksi langsung (misal: *"kopi 25k bri"*).`,
+            options: ROOT_OPTS
+          };
+
+        case 'menu_saldo':
+          return {
+            text: `**💰 Cek Kondisi & Saldo**
+Pilih informasi keuangan yang ingin kamu lihat:`,
+            options: [
+              { label: '💳 Rincian Saldo Dompet', nodeId: 'res_dompet' },
+              { label: '📊 Analisa Arus Kas Bulan Ini', nodeId: 'res_arus_kas' },
+              { label: '💎 Total Kekayaan Bersih (Net Worth)', nodeId: 'res_networth' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_dompet': {
+          const accLines = (state.accounts || []).map(a => `• **${a.name}** (${a.type}): ${formatRp(getAccountBalance(a.id))}`).join('\n');
+          return {
+            text: `**💳 Rincian Saldo Dompet Saat Ini:**\n${accLines || 'Belum ada dompet.'}\n\nTotal Kas Likuid: **${formatRp(w.liquid)}**`,
+            options: [
+              { label: '📊 Analisa Arus Kas Bulan Ini', nodeId: 'res_arus_kas' },
+              { label: '💎 Total Net Worth', nodeId: 'res_networth' },
+              { label: '🔗 Kelola Dompet / Rekonsiliasi', navPage: 'aset' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_arus_kas': {
+          const surplus = mIn - mOut;
+          const ratio = mIn > 0 ? Math.round((surplus / mIn) * 100) : 0;
+          const topStr = topCat ? `Pengeluaran terbesar: **${topCat[0]}** (${formatRp(topCat[1])}).` : 'Belum ada pengeluaran bulan ini.';
+          return {
+            text: `**📊 Analisa Arus Kas (${curYM}):**\n• Pemasukan: **${formatRp(mIn)}**\n• Pengeluaran: **${formatRp(mOut)}**\n• Selisih: **${formatRp(surplus)}** (rasio ${ratio}%)\n\n${topStr}`,
+            options: [
+              { label: '🔥 Roasting Pengeluaranku', nodeId: 'res_roast' },
+              { label: '🧾 Cek Sisa Budget & Jatah Harian', nodeId: 'res_sisa_budget' },
+              { label: '🔎 3 Kategori Terboros', nodeId: 'res_top_cat' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_networth':
+          return {
+            text: `**💎 Ringkasan Kekayaan Bersih (Net Worth):**\n• Kas Likuid: **${formatRp(w.liquid)}**\n• Aset Non-Likuid: **${formatRp(w.nonLiquid)}**\n• Investasi: **${formatRp(w.invMarket)}**\n• Total Utang: **-${formatRp(w.totalDebt)}**\n\nTotal Net Worth: **${formatRp(w.netWorth)}**`,
+            options: [
+              { label: '📈 Cek Portofolio Investasi', nodeId: 'res_porto' },
+              { label: '🛡️ Cek Dana Darurat', nodeId: 'res_ef' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'menu_budget':
+          return {
+            text: `**📉 Budget & Pengeluaran**\nMau cek batas aman belanja atau evaluasi pengeluaran bulan ini?`,
+            options: [
+              { label: '🧾 Sisa Budget & Jatah Harian', nodeId: 'res_sisa_budget' },
+              { label: '🔎 3 Kategori Terboros', nodeId: 'res_top_cat' },
+              { label: '🔥 Roasting Pengeluaranku', nodeId: 'res_roast' },
+              { label: '💡 Tips Atur Budget 50/30/20', nodeId: 'res_tips_budget' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_sisa_budget':
+          if (expPlan <= 0) {
+            return {
+              text: `Kamu belum mengatur target anggaran (budget) per kategori bulan ini (saat ini masih **Rp 0**). Atur dulu batas pengeluaranmu agar aku bisa menghitung jatah aman harianmu!`,
+              options: [
+                { label: '🔗 Atur Budget Sekarang', navPage: 'budget' },
+                { label: '💡 Tips Atur Budget 50/30/20', nodeId: 'res_tips_budget' },
+                { label: '🏠 Menu Utama', nodeId: 'root' }
+              ]
+            };
+          }
+          return {
+            text: `**🧾 Sisa Budget Bulan Ini (${curYM}):**\n• Total Anggaran: **${formatRp(expPlan)}**\n• Sudah Terpakai: **${formatRp(mOut)}**\n• Sisa Budget: **${formatRp(leftBudget)}**\n\nUntuk **${daysLeft} hari** tersisa bulan ini, batas aman belanjamu sekitar **${formatRp(perDay)}/hari**.`,
+            options: [
+              { label: '🔎 3 Kategori Terboros', nodeId: 'res_top_cat' },
+              { label: '🔗 Buka Halaman Budget', navPage: 'budget' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_top_cat': {
+          if (!topCats.length) {
+            return {
+              text: `Bulan ini belum ada catatan pengeluaran sama sekali. Mulai catat pengeluaran pertamamu biar kita bisa pantau polanya!`,
+              options: [
+                { label: '📝 Catat Transaksi Cepat', nodeId: 'menu_catat' },
+                { label: '🏠 Menu Utama', nodeId: 'root' }
+              ]
+            };
+          }
+          const topList = topCats.slice(0, 3).map(([cat, amt], i) => `${i + 1}. **${cat}** — ${formatRp(amt)} (${mOut > 0 ? Math.round((amt / mOut) * 100) : 0}%)`).join('\n');
+          return {
+            text: `**🔎 3 Kategori Pengeluaran Terbesar (${curYM}):**\n${topList}`,
+            options: [
+              { label: '🔥 Roasting Pengeluaranku', nodeId: 'res_roast' },
+              { label: '🧾 Sisa Budget & Jatah Harian', nodeId: 'res_sisa_budget' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_roast': {
+          if (!mOut) {
+            return {
+              text: `Bulan ini pengeluaranmu masih **Rp 0** nih. Entah kamu super hemat, puasa jajan, atau lupa nyatet transaksi! 👀`,
+              options: [
+                { label: '📝 Catat Transaksi Cepat', nodeId: 'menu_catat' },
+                { label: '🏠 Menu Utama', nodeId: 'root' }
+              ]
+            };
+          }
+          const topLine = topCat ? `Juara bocor halus bulan ini jatuh ke **${topCat[0]}** sebesar **${formatRp(topCat[1])}** (${Math.round((topCat[1] / mOut) * 100)}% dari total pengeluaran).` : '';
+          const advice = (mIn > 0 && mOut > mIn * 0.8) ? 'Porsi belanja sudah tembus di atas 80% pemasukan — rem dulu jajan impulsifnya sebelum tanggal tua!' : 'Masih cukup terkendali, tapi tetap sisihkan minimal 20% pemasukan ke tabungan/investasi ya!';
+          return {
+            text: `**🔥 Mode Roasting Aktif!**\nTotal pengeluaranmu bulan ini sudah **${formatRp(mOut)}**. ${topLine}\n\n${advice}`,
+            options: [
+              { label: '💡 Tips Atur Budget 50/30/20', nodeId: 'res_tips_budget' },
+              { label: '🧾 Cek Sisa Budget', nodeId: 'res_sisa_budget' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_tips_budget':
+          return {
+            text: `**💡 Rumus Praktis 50 / 30 / 20:**\n• **50% Kebutuhan Pokok:** makan, transport, tagihan, cicilan wajib.\n• **30% Keinginan:** nongkrong, kopi, hiburan, belanja.\n• **20% Masa Depan:** Dana Darurat, investasi, & pelunasan utang.\n\n${mIn > 0 ? `Dengan pemasukan bulan ini **${formatRp(mIn)}**, porsi ideal tabungan/investasimu minimal **${formatRp(Math.round(mIn * 0.2))}**.` : 'Masukkan pemasukan bulan ini untuk melihat hitungan otomatisnya!'}`,
+            options: [
+              { label: '🔗 Atur di Halaman Budget', navPage: 'budget' },
+              { label: '🛡️ Cek Dana Darurat', nodeId: 'res_ef' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'menu_proteksi':
+          return {
+            text: `**🛡️ Dana Darurat, Goals & Utang**\nPilih aspek perlindungan dan target jangka panjang yang mau dicek:`,
+            options: [
+              { label: '🛡️ Status Dana Darurat', nodeId: 'res_ef' },
+              { label: '🎯 Progres Goals Saya', nodeId: 'res_goals' },
+              { label: '💳 Strategi Lunasi Utang', nodeId: 'res_utang' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_ef': {
+          const ef = state.emergencyFund || {};
+          const mult = (ef.stability === 'unstable' ? 9 : 6) + Math.min(6, (Number(ef.dependents) || 0) * 2);
+          const mExp = Number(ef.monthlyExp) || 0;
+          const saved = Number(ef.savedAmt) || 0;
+          const target = mExp * mult;
+          const gap = Math.max(0, target - saved);
+          const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+          return {
+            text: mExp <= 0
+              ? `Kamu belum mengisi estimasi pengeluaran bulanan di menu **Dana Darurat** (masih Rp 0). Isi dulu nominal pengeluaran bulananmu agar target ideal otomatis terhitung!`
+              : `**🛡️ Status Dana Darurat (${mult}x Pengeluaran):**\n• Terkumpul: **${formatRp(saved)}** (${pct}%)\n• Target Ideal: **${formatRp(target)}**\n• Kekurangan: **${formatRp(gap)}**`,
+            options: [
+              { label: '🔗 Buka Halaman Dana Darurat', navPage: 'darurat' },
+              { label: '🎯 Progres Goals Saya', nodeId: 'res_goals' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_goals': {
+          const gs = state.invGoals || [];
+          if (!gs.length) {
+            return {
+              text: `Kamu belum menambahkan target tabungan / **Goals** (misalnya Dana Menikah, DP Rumah, atau Liburan). Yuk buat goal pertamamu!`,
+              options: [
+                { label: '🔗 Buat Goal Baru', navPage: 'goals' },
+                { label: '🏠 Menu Utama', nodeId: 'root' }
+              ]
+            };
+          }
+          const gLines = gs.slice(0, 4).map(g => {
+            const p = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+            return `• **${g.name}**: ${formatRp(g.current)} / ${formatRp(g.target)} (${p}%)`;
+          }).join('\n');
+          return {
+            text: `**🎯 Progres Goals Kamu:**\n${gLines}`,
+            options: [
+              { label: '🔗 Simulasi & Kelola Goals', navPage: 'goals' },
+              { label: '🛡️ Status Dana Darurat', nodeId: 'res_ef' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_utang': {
+          const ds = state.debts || [];
+          if (!ds.length || w.totalDebt <= 0) {
+            return {
+              text: `Keren! Saat ini kamu **bebas dari utang aktif** (Rp 0). Fokuskan surplus bulananmu untuk memperkuat Dana Darurat dan Investasi!`,
+              options: [
+                { label: '📈 Cek Portofolio Investasi', nodeId: 'res_porto' },
+                { label: '🏠 Menu Utama', nodeId: 'root' }
+              ]
+            };
+          }
+          return {
+            text: `**💳 Ringkasan & Strategi Utang:**\nTotal sisa pokok utang aktif: **${formatRp(w.totalDebt)}** di ${ds.length} cicilan.\n\n• **Snowball:** Lunasi utang terkecil dulu agar cepat lega secara psikologis.\n• **Avalanche:** Lunasi bunga tertinggi dulu agar hemat total bunga paling maksimal.`,
+            options: [
+              { label: '🔗 Simulasi Pelunasan di Halaman Utang', navPage: 'utang' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'menu_investasi':
+          return {
+            text: `**📈 Portofolio Investasi**\nPilih informasi investasi yang ingin kamu cek:`,
+            options: [
+              { label: '💼 Ringkasan Portofolio & Untung/Rugi', nodeId: 'res_porto' },
+              { label: '🚀 Saran Alokasi Aset Aman', nodeId: 'res_alokasi_inv' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_porto': {
+          const invs = state.investments || [];
+          if (!invs.length) {
+            return {
+              text: `Portofolio investasimu masih kosong (**Rp 0**). Kamu bisa catat Reksadana, Emas, SBN, Saham, atau Kripto dengan harga pasar live di halaman Investasi!`,
+              options: [
+                { label: '🚀 Saran Alokasi Aset', nodeId: 'res_alokasi_inv' },
+                { label: '🔗 Buka Halaman Investasi', navPage: 'investasi' },
+                { label: '🏠 Menu Utama', nodeId: 'root' }
+              ]
+            };
+          }
+          const pl = w.invMarket - w.invModal;
+          const plPct = w.invModal > 0 ? ((pl / w.invModal) * 100).toFixed(1) : '0.0';
+          return {
+            text: `**💼 Ringkasan Portofolio (${invs.length} Instrumen):**\n• Total Modal: **${formatRp(w.invModal)}**\n• Nilai Pasar: **${formatRp(w.invMarket)}**\n• Untung / Rugi: **${pl >= 0 ? '+' : ''}${formatRp(pl)} (${plPct}%)**`,
+            options: [
+              { label: '🔗 Detail & Sync Harga Live', navPage: 'investasi' },
+              { label: '🚀 Saran Alokasi Aset', nodeId: 'res_alokasi_inv' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+        }
+
+        case 'res_alokasi_inv':
+          return {
+            text: `**🚀 Urutan Prioritas Alokasi Aset:**\n1. Pastikan **Dana Darurat** minimal 3–6x pengeluaran aman dulu.\n2. Tempatkan dana jangka pendek (<2 thn) di **Reksadana Pasar Uang / Deposito**.\n3. Dana jangka menengah-panjang di **SBN/ORI, Emas, atau Reksadana Saham/Indeks**.\n4. Hindari aset berisiko tinggi memakai uang kebutuhan harian.`,
+            options: [
+              { label: '🛡️ Cek Status Dana Darurat', nodeId: 'res_ef' },
+              { label: '🔗 Buka Halaman Investasi', navPage: 'investasi' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'menu_catat':
+          return {
+            text: `**📝 Catat Transaksi Cepat**\nKlik salah satu template cepat di bawah untuk langsung membuat draf transaksi, atau ketik manual di kolom bawah:`,
+            options: [
+              { label: '🍜 Makan / Jajan 25rb', promptText: 'makan siang 25k' },
+              { label: '☕ Kopi / Minum 20rb', promptText: 'kopi 20k' },
+              { label: '⛽ Bensin / Transport 50rb', promptText: 'bensin 50k' },
+              { label: '✍️ Panduan Format Ketik Sendiri', nodeId: 'res_cara_ketik' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_cara_ketik':
+          return {
+            text: `**✍️ Format Ketik Transaksi Otomatis:**\nCukup ketik **[nama transaksi] [nominal] [dompet]**, contohnya:\n• *"mie ayam 25k cash"*\n• *"bensin pertamax 50rb bri"*\n• *"gaji bulanan 5jt bri"*\n\nAku akan otomatis membuatkan drafnya dan kamu tinggal klik **Setujui**!`,
+            options: [
+              { label: '📝 Coba Template Cepat', nodeId: 'menu_catat' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'menu_bantuan':
+          return {
+            text: `**❓ Panduan Fitur & Bantuan SakuRapi**\nPilih topik yang ingin kamu ketahui:`,
+            options: [
+              { label: '📸 Cara Scan Struk Belanja', nodeId: 'res_help_scan' },
+              { label: '📊 Cara Export Laporan Excel', nodeId: 'res_help_excel' },
+              { label: '☁️ Sinkronisasi Cloud & Keamanan', nodeId: 'res_help_cloud' },
+              { label: '💬 Hubungi Admin WhatsApp', action: 'open_wa_admin' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_help_scan':
+          return {
+            text: `**📸 Cara Scan Struk Otomatis:**\nBuka menu **Scan Struk** dari halaman Beranda atau tombol **+** → foto langsung struk kasir atau unggah gambar dari galeri → SakuRapi akan membaca total nominal secara otomatis lalu tinggal klik simpan.`,
+            options: [
+              { label: '🔗 Buka Halaman Scan Struk', navPage: 'scan' },
+              { label: '❓ Kembali ke Panduan', nodeId: 'menu_bantuan' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_help_excel':
+          return {
+            text: `**📊 Cara Export Laporan Excel (.xlsx):**\nBuka menu **Laporan** → pilih bulan yang diinginkan → klik tombol **Export Excel**. File siap unduh akan berisi rekap arus kas, kategori pengeluaran, saldo dompet, hingga portofolio aset secara rapi.`,
+            options: [
+              { label: '🔗 Buka Halaman Laporan', navPage: 'laporan' },
+              { label: '❓ Kembali ke Panduan', nodeId: 'menu_bantuan' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        case 'res_help_cloud':
+          return {
+            text: `**☁️ Sinkronisasi Cloud & Privasi:**\nSemua catatan keuanganmu tersimpan per-akun di **Firebase Cloud Firestore** sehingga tetap aman walau berganti HP/browser. Gunakan tombol **ikon Mata (Privasi)** di Beranda kapan saja untuk menyembunyikan angka saldo di tempat umum.`,
+            options: [
+              { label: '💬 Hubungi Admin WhatsApp', action: 'open_wa_admin' },
+              { label: '🏠 Menu Utama', nodeId: 'root' }
+            ]
+          };
+
+        default:
+          return buildAiBotNode('root');
       }
-      if (q.includes('budget') || q.includes('sisa')) {
-        const nowD = new Date();
-        const daysLeft = Math.max(1, new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate() - nowD.getDate() + 1);
-        const perDay = Math.round(leftBudget / daysLeft);
-        return `Sisa total budget pengeluaran bulan ini adalah ${formatRp(leftBudget)} (terpakai ${formatRp(mOut)} dari ${formatRp(expPlan)}). Untuk ${daysLeft} hari tersisa, batas aman harianmu sekitar ${formatRp(perDay)}/hari.`;
-      }
-      if (q.includes('utang') || q.includes('cicilan')) {
-        return w.totalDebt > 0
-          ? `Total sisa utang aktifmu saat ini ${formatRp(w.totalDebt)} di ${state.debts.length} fasilitas. Cek tab Utang untuk perbandingan skema Snowball vs Avalanche!`
-          : 'Keren! Saat ini kamu bebas dari utang aktif. Fokus alokasikan surplus ke Dana Darurat & Investasi.';
-      }
-      // Default comprehensive analysis
-      const ratio = mIn > 0 ? Math.round(((mIn - mOut) / mIn) * 100) : 0;
-      const topStr = topCat ? `Pengeluaran terbesar bulan ini di ${topCat[0]} (${formatRp(topCat[1])}).` : 'Belum ada pengeluaran tercatat bulan ini.';
-      return `Ringkasan kondisimu saat ini: Net Worth ${formatRp(w.netWorth)}, Pemasukan bulan ini ${formatRp(mIn)}, Pengeluaran ${formatRp(mOut)} (rasio surplus ${ratio}%). ${topStr} Ketik langsung transaksi seperti "mie ayam 25k bri" kalau mau aku buatkan draf otomatis!`;
+    }
+
+    function generateAiFinancialReply(question) {
+      const q = String(question || '').toLowerCase();
+      if (q.includes('roast')) return buildAiBotNode('res_roast');
+      if (q.includes('budget') || q.includes('sisa')) return buildAiBotNode('res_sisa_budget');
+      if (q.includes('utang') || q.includes('cicilan')) return buildAiBotNode('res_utang');
+      if (q.includes('darurat')) return buildAiBotNode('res_ef');
+      if (q.includes('goal') || q.includes('target')) return buildAiBotNode('res_goals');
+      if (q.includes('invest') || q.includes('porto')) return buildAiBotNode('res_porto');
+      if (q.includes('saldo') || q.includes('dompet')) return buildAiBotNode('res_dompet');
+      if (q.includes('menu') || q.includes('halo') || q.includes('hai') || q.includes('help') || q.includes('bantuan')) return buildAiBotNode('root');
+      return buildAiBotNode('res_arus_kas');
+    }
+
+    function formatAiBubbleHtml(txt) {
+      return escapeHtml(txt || '')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
     }
 
     function renderAiAdvisorPage() {
       const box = document.getElementById('aiChatMessages');
       if (!box) return;
       if (!state.aiChat || !state.aiChat.length) {
-        const uName = (currentUser && currentUser.name) ? currentUser.name : 'Kamu';
+        const welcome = buildAiBotNode('root');
         state.aiChat = [{
           id: 'ai_welcome',
           role: 'assistant',
-          text: `Halo ${uName}! Aku AI Advisor SakuRapi. Ketik transaksi singkat (contoh: "mie ayam 25k bri") atau tanya kondisi keuanganmu hari ini! 🚀`
+          text: welcome.text,
+          options: welcome.options
         }];
       }
 
-      box.innerHTML = state.aiChat.map(msg => {
+      const lastIdx = state.aiChat.length - 1;
+      box.innerHTML = state.aiChat.map((msg, idx) => {
         if (msg.role === 'user') {
           return `
             <div class="flex justify-end items-end gap-2">
@@ -5393,7 +5747,7 @@
             <div class="flex items-start gap-2.5">
               <div class="budggt-icon-circle w-8 h-8 shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></div>
               <div class="max-w-[88%] space-y-2">
-                <div class="px-4 py-2.5 rounded-3xl rounded-tl-md bg-slate-100 text-slate-800 text-sm">${escapeHtml(msg.text)}</div>
+                <div class="px-4 py-2.5 rounded-3xl rounded-tl-md bg-slate-100 text-slate-800 text-sm">${formatAiBubbleHtml(msg.text)}</div>
                 ${p ? `
                   <div class="budggt-card overflow-hidden border border-slate-200">
                     <div class="px-4 py-2.5 bg-slate-50 flex items-center justify-between text-xs font-bold">
@@ -5440,14 +5794,61 @@
               </div>
             </div>`;
         }
+        const showOpts = Array.isArray(msg.options) && msg.options.length && idx === lastIdx;
         return `
           <div class="flex items-start gap-2.5">
             <div class="budggt-icon-circle w-8 h-8 shrink-0"><i data-lucide="bot" class="w-4 h-4"></i></div>
-            <div class="max-w-[85%] px-4 py-3 rounded-3xl rounded-tl-md bg-slate-100 text-slate-800 text-sm leading-relaxed">${escapeHtml(msg.text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+            <div class="max-w-[88%] space-y-2">
+              <div class="px-4 py-3 rounded-3xl rounded-tl-md bg-slate-100 text-slate-800 text-sm leading-relaxed">${formatAiBubbleHtml(msg.text)}</div>
+              ${showOpts ? `
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  ${msg.options.map(opt => `
+                    <button type="button"
+                      data-ai-opt-node="${escapeHtml(opt.nodeId || '')}"
+                      data-ai-opt-nav="${escapeHtml(opt.navPage || '')}"
+                      data-ai-opt-prompt="${escapeHtml(opt.promptText || '')}"
+                      data-ai-opt-action="${escapeHtml(opt.action || '')}"
+                      data-ai-opt-label="${escapeHtml(opt.label || '')}"
+                      class="ai-bot-opt px-3 py-1.5 rounded-2xl text-xs font-bold border transition shadow-2xs ${opt.nodeId === 'root' ? 'bg-[#FCEAE6] border-[#431C42]/20 text-[#431C42] hover:opacity-90' : 'bg-white border-slate-200 text-slate-700 hover:border-[#431C42]/40 hover:bg-[#FCEAE6]/30'}">${escapeHtml(opt.label)}</button>
+                  `).join('')}
+                </div>` : ''}
+            </div>
           </div>`;
       }).join('');
       box.scrollTop = box.scrollHeight;
       if (window.lucide) lucide.createIcons();
+    }
+
+    function triggerAiBotOption({ label, nodeId, navPage, promptText, action }) {
+      if (navPage) {
+        switchPage(navPage);
+        return;
+      }
+      if (action === 'open_wa_admin') {
+        const ph = normalizeWaNumber(adminCfg.phone);
+        const msg = encodeURIComponent(`Halo Admin SakuRapi, saya ${currentUser ? currentUser.name : 'Pengguna'} butuh bantuan terkait aplikasi SakuRapi.`);
+        window.open(`https://wa.me/${ph}?text=${msg}`, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      if (promptText) {
+        document.getElementById('aiChatInput').value = promptText;
+        document.getElementById('aiChatForm').dispatchEvent(new Event('submit', { cancelable: true }));
+        return;
+      }
+      if (!Array.isArray(state.aiChat)) state.aiChat = [];
+      if (label) {
+        state.aiChat.push({ id: 'u_' + Date.now(), role: 'user', text: label });
+      }
+      const reply = buildAiBotNode(nodeId || 'root');
+      state.aiChat.push({
+        id: 'a_' + Date.now() + '_bot',
+        role: 'assistant',
+        text: reply.text,
+        options: reply.options
+      });
+      if (state.aiChat.length > 36) state.aiChat = state.aiChat.slice(-36);
+      saveState();
+      renderAiAdvisorPage();
     }
 
     function approvePendingTx(pendId) {
@@ -7416,6 +7817,8 @@
         if (!window.SakuCloud || !window.SakuCloud.ready) return;
         window.SakuCloud.onAuthChange(async cloudUser => {
           if (authInProgress) return;
+          const chkEl = document.getElementById('checkoutModal');
+          if (chkEl && !chkEl.classList.contains('hidden')) return;
           if (cloudUser && (!currentUser || currentUser.uid !== cloudUser.uid)) {
             await loginAsUser(cloudUser, false);
           }
@@ -7462,6 +7865,26 @@
           document.getElementById('addSubcatName').value = '';
           document.getElementById('addSubcatPlan').value = '0';
           document.getElementById('addSubcatModal').classList.remove('hidden');
+          return;
+        }
+        // AI Bot Guided Option Buttons & Quick Menu Chips
+        const botOpt = e.target.closest('.ai-bot-opt');
+        if (botOpt) {
+          triggerAiBotOption({
+            label: botOpt.dataset.aiOptLabel,
+            nodeId: botOpt.dataset.aiOptNode,
+            navPage: botOpt.dataset.aiOptNav,
+            promptText: botOpt.dataset.aiOptPrompt,
+            action: botOpt.dataset.aiOptAction
+          });
+          return;
+        }
+        const botQuick = e.target.closest('.ai-bot-quick');
+        if (botQuick) {
+          triggerAiBotOption({
+            label: botQuick.textContent.trim(),
+            nodeId: botQuick.dataset.aiNode
+          });
           return;
         }
         // AI Advisor Quick Chips
@@ -7643,7 +8066,8 @@
           state.pendingTx.unshift(parsed);
           state.aiChat.push({ id: 'a_' + Date.now(), role: 'assistant', text: 'Nih aku buatin draf transaksinya ya 👇', pendingId: parsed.id, status: 'pending' });
         } else {
-          state.aiChat.push({ id: 'a_' + Date.now(), role: 'assistant', text: generateAiFinancialReply(txt) });
+          const rep = generateAiFinancialReply(txt);
+          state.aiChat.push({ id: 'a_' + Date.now(), role: 'assistant', text: rep.text || String(rep), options: rep.options || [] });
         }
         if (state.aiChat.length > 30) state.aiChat = state.aiChat.slice(-30);
         saveState();
@@ -7653,31 +8077,6 @@
       const btnClrAi = document.getElementById('btnClearAiChat');
       if (btnClrAi) btnClrAi.addEventListener('click', () => { state.aiChat = []; saveState(); renderAiAdvisorPage(); });
 
-      // Color Accent Theme Switcher (Burgundy vs Bamboo)
-      const COLOR_KEY = 'sakurapi_color_theme_v1';
-      function applyColorTheme(col) {
-        const isBamboo = col === 'bamboo';
-        document.body.classList.toggle('theme-bamboo', isBamboo);
-        const bBurg = document.getElementById('btnColorBurgundy');
-        const bBam = document.getElementById('btnColorBamboo');
-        if (bBurg && bBam) {
-          bBurg.className = !isBamboo
-            ? 'px-3 py-2 rounded-xl text-xs font-bold border-2 border-[#431C42] bg-[#FCEAE6] text-[#431C42] flex items-center justify-center gap-1.5'
-            : 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-1.5';
-          bBam.className = isBamboo
-            ? 'px-3 py-2 rounded-xl text-xs font-bold border-2 border-[#1B4332] bg-[#E8F5EE] text-[#1B4332] flex items-center justify-center gap-1.5'
-            : 'px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 flex items-center justify-center gap-1.5';
-        }
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme && !document.body.classList.contains('dark-mode')) {
-          metaTheme.setAttribute('content', isBamboo ? '#1B4332' : '#431C42');
-        }
-      }
-      const btnCBurg = document.getElementById('btnColorBurgundy');
-      const btnCBam = document.getElementById('btnColorBamboo');
-      if (btnCBurg) btnCBurg.addEventListener('click', () => { try { localStorage.setItem(COLOR_KEY, 'burgundy'); } catch (e) {} applyColorTheme('burgundy'); showToast('Tema Burgundy aktif!'); });
-      if (btnCBam) btnCBam.addEventListener('click', () => { try { localStorage.setItem(COLOR_KEY, 'bamboo'); } catch (e) {} applyColorTheme('bamboo'); showToast('Tema Bamboo aktif!'); });
-      try { if (localStorage.getItem(COLOR_KEY) === 'bamboo') applyColorTheme('bamboo'); } catch (e) {}
 
 
       // Back-to-previous-page buttons & browser hardware/swipe back
@@ -8065,6 +8464,7 @@
         gatewayEnv: 'Sandbox',
         qrisMerchant: 'SAKURAPI INDONESIA',
         gatewayKey: '',
+        emailWebhookUrl: '',
         emailJsService: '',
         emailJsTemplate: '',
         emailJsKey: '',
@@ -8261,6 +8661,8 @@
         document.getElementById('admInstagram').value = adminCfg.instagram || '';
         document.getElementById('admFacebook').value = adminCfg.facebook || '';
         document.getElementById('admThreads').value = adminCfg.threads || '';
+        const eWh = document.getElementById('admEmailWebhookUrl');
+        if (eWh) eWh.value = adminCfg.emailWebhookUrl || '';
         const ejsS = document.getElementById('admEmailJsService');
         const ejsT = document.getElementById('admEmailJsTemplate');
         const ejsK = document.getElementById('admEmailJsKey');
@@ -8322,8 +8724,27 @@
         return `mailto:${u.email}?subject=${subject}&body=${body}`;
       }
 
-      async function sendAccountActivatedEmail(u, sourceLabel = 'Manual ACC Admin') {
+      async function sendAccountActivatedEmail(u, sourceLabel = 'ACC Admin') {
         if (!u || !u.email) return { sent: false, reason: 'no_email' };
+        const untilStr = u.activeUntil || getOneYearLaterISO();
+        const subjectText = 'Akun SakuRapi All-Access Anda Sudah AKTIF!';
+        const bodyText = `Halo Kak ${u.name || 'Pengguna'},\n\nAkun SakuRapi All-Access Anda (${u.email}) kini sudah AKTIF melalui ${sourceLabel} dan berlaku sampai ${untilStr}.\n\nSilakan login kembali ke aplikasi SakuRapi menggunakan email dan kata sandi Anda.\n\nSalam hangat,\nTim SakuRapi`;
+
+        // Priority 1: Google Apps Script Webhook (gratis unlimited via Gmail)
+        const hookUrl = (adminCfg.emailWebhookUrl || '').trim();
+        if (hookUrl) {
+          try {
+            await fetch(hookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ to_email: u.email, to_name: u.name || 'Pengguna', subject: subjectText, message: bodyText, active_until: untilStr })
+            });
+            return { sent: true, via: 'apps_script' };
+          } catch (e) {}
+        }
+
+        // Priority 2: EmailJS
         const svc = (adminCfg.emailJsService || '').trim();
         const tpl = (adminCfg.emailJsTemplate || '').trim();
         const key = (adminCfg.emailJsKey || '').trim();
@@ -8339,14 +8760,14 @@
               template_params: {
                 to_email: u.email,
                 to_name: u.name || 'Pengguna SakuRapi',
-                active_until: u.activeUntil || getOneYearLaterISO(),
+                active_until: untilStr,
                 payment_source: sourceLabel,
                 app_name: 'SakuRapi',
-                message: `Akun SakuRapi All-Access Anda (${u.email}) telah AKTIF (${sourceLabel}) dan berlaku sampai ${u.activeUntil || getOneYearLaterISO()}. Silakan login untuk mulai menggunakan seluruh fitur SakuRapi.`
+                message: bodyText
               }
             })
           });
-          return { sent: resp.ok, status: resp.status };
+          return { sent: resp.ok, via: 'emailjs', status: resp.status };
         } catch (err) {
           return { sent: false, reason: 'network_error' };
         }
@@ -8465,8 +8886,7 @@ service cloud.firestore {
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 ${st !== 'active'
                   ? `<button type="button" data-adm-acc-user="${escapeHtml(u.key)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition">✓ ACC Sekarang</button>`
-                  : `<button type="button" data-adm-wa-user="${escapeHtml(u.key)}" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition">💬 WA Aktif</button>
-                     <button type="button" data-adm-mail-user="${escapeHtml(u.key)}" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold shadow-xs transition">📧 Email Aktif</button>`
+                  : `<button type="button" data-adm-wa-user="${escapeHtml(u.key)}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-xs transition">💬 Kirim WA Aktif</button>`
                 }
                 <button type="button" data-adm-edit-user="${escapeHtml(u.key)}" class="px-3 py-1.5 rounded-xl bg-[#FCEAE6] hover:bg-[#f5dad3] text-[#431C42] text-[11px] font-bold transition">Edit</button>
                 <button type="button" data-adm-del-user="${escapeHtml(u.key)}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition">Hapus</button>
@@ -8552,9 +8972,9 @@ service cloud.firestore {
             await window.SakuCloud.updateUserProfile(u.uid, { paymentStatus: 'active', activeUntil: nextUntil });
             const mailRes = await sendAccountActivatedEmail({ ...u, activeUntil: nextUntil }, 'ACC Manual Admin');
             if (mailRes.sent) {
-              showToast(`✓ Akun ${u.name} AKTIF & Notif Email otomatis terkirim!`);
+              showToast(`✓ Akun ${u.name} AKTIF & Email otomatis terkirim!`);
             } else {
-              showToast(`✓ Akun ${u.name} AKTIF di Firebase! Klik "💬 WA Aktif" atau "📧 Email Aktif" untuk info client.`);
+              showToast(`✓ Akun ${u.name} AKTIF! Isi Webhook/EmailJS di Tab Kontak agar email terkirim otomatis.`);
             }
           } catch (err) {
             showToast('Gagal ACC ke Firebase Cloud (cek Firestore Rules).', 'error');
@@ -8576,20 +8996,7 @@ service cloud.firestore {
           window.open(url, '_blank', 'noopener,noreferrer');
           return;
         }
-        const mailBtn = e.target.closest('[data-adm-mail-user]');
-        if (mailBtn) {
-          const u = admUsersCache.find(x => x.key === mailBtn.dataset.admMailUser);
-          if (!u) return;
-          const res = await sendAccountActivatedEmail(u, 'Notifikasi Admin SakuRapi');
-          if (res.sent) {
-            showToast(`📧 Email notifikasi akun aktif terkirim ke ${u.email}!`);
-          } else {
-            const mUrl = buildClientActiveMailtoUrl(u);
-            if (mUrl) window.location.href = mUrl;
-            showToast('Membuka aplikasi email (isi EmailJS di Tab Kontak agar terkirim otomatis).', 'info');
-          }
-          return;
-        }
+        // (Email otomatis dikirim saat aktivasi akun)
         const edBtn = e.target.closest('[data-adm-edit-user]');
         if (edBtn) {
           const u = admUsersCache.find(x => x.key === edBtn.dataset.admEditUser);
@@ -8651,8 +9058,14 @@ service cloud.firestore {
           const u = admUsersCache.find(x => x.key === key);
           if (u && u.uid && window.SakuCloud && window.SakuCloud.updateUserProfile) {
             try {
+              const wasPending = u.paymentStatus !== 'active';
               await window.SakuCloud.updateUserProfile(u.uid, { name, phone, paymentStatus, activeUntil, note });
-              showToast(`Akun Cloud ${name} berhasil diperbarui!`);
+              if (wasPending && paymentStatus === 'active') {
+                const mRes = await sendAccountActivatedEmail({ name, email, activeUntil }, 'ACC Admin');
+                showToast(mRes.sent ? `✓ Akun ${name} AKTIF & Email otomatis terkirim!` : `✓ Akun Cloud ${name} kini AKTIF!`);
+              } else {
+                showToast(`Akun Cloud ${name} berhasil diperbarui!`);
+              }
             } catch (err) {
               showToast('Gagal menyimpan ke Cloud (cek Firestore Rules).', 'error');
               return;
@@ -8738,6 +9151,7 @@ service cloud.firestore {
         adminCfg.instagram = document.getElementById('admInstagram').value.trim();
         adminCfg.facebook = document.getElementById('admFacebook').value.trim();
         adminCfg.threads = document.getElementById('admThreads').value.trim();
+        adminCfg.emailWebhookUrl = (document.getElementById('admEmailWebhookUrl')?.value || '').trim();
         adminCfg.emailJsService = (document.getElementById('admEmailJsService')?.value || '').trim();
         adminCfg.emailJsTemplate = (document.getElementById('admEmailJsTemplate')?.value || '').trim();
         adminCfg.emailJsKey = (document.getElementById('admEmailJsKey')?.value || '').trim();
@@ -8926,6 +9340,21 @@ service cloud.firestore {
         showToast('Kode Webhook berhasil disalin!');
       });
 
+      const btnTestEm = document.getElementById('btnTestAutoEmail');
+      if (btnTestEm) btnTestEm.addEventListener('click', async () => {
+        adminCfg.emailWebhookUrl = (document.getElementById('admEmailWebhookUrl')?.value || '').trim();
+        adminCfg.emailJsService = (document.getElementById('admEmailJsService')?.value || '').trim();
+        adminCfg.emailJsTemplate = (document.getElementById('admEmailJsTemplate')?.value || '').trim();
+        adminCfg.emailJsKey = (document.getElementById('admEmailJsKey')?.value || '').trim();
+        const target = (document.getElementById('admEmail')?.value || '').trim();
+        if (!target) { showToast('Isi Email Resmi Admin terlebih dahulu untuk tujuan tes.', 'error'); return; }
+        btnTestEm.disabled = true; btnTestEm.textContent = 'Mengirim...';
+        const res = await sendAccountActivatedEmail({ name: 'Admin SakuRapi', email: target, activeUntil: getOneYearLaterISO() }, 'Tes Sistem Email Otomatis');
+        btnTestEm.disabled = false; btnTestEm.textContent = '🧪 Tes Email';
+        if (res.sent) showToast(`📧 Email tes berhasil dikirim otomatis ke ${target}!`);
+        else showToast('Lengkapi Google Apps Script URL atau EmailJS terlebih dahulu.', 'error');
+      });
+
       document.getElementById('checkoutBodyContainer').addEventListener('click', async e => {
         const tabBtn = e.target.closest('[data-chk-tab]');
         if (tabBtn) {
@@ -8969,33 +9398,48 @@ service cloud.firestore {
             : `VA ${checkoutState.vaBank} (${adminCfg.gatewayProvider || 'Midtrans'})`;
           const nextUntil = getOneYearLaterISO();
           const u = pendingNewlyRegisteredUser;
-          if (u && u.uid && window.SakuCloud && window.SakuCloud.updateUserProfile) {
+          if (u && u.email && u.tempPass && window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.login) {
+            authInProgress = true;
             try {
-              await window.SakuCloud.updateUserProfile(u.uid, {
+              const loggedIn = await window.SakuCloud.login(u.email, u.tempPass);
+              await window.SakuCloud.updateUserProfile(loggedIn.uid, {
                 paymentStatus: 'active',
                 activeUntil: nextUntil,
                 note: `Aktif Otomatis via ${methodLabel}`
               });
               await sendAccountActivatedEmail({ ...u, activeUntil: nextUntil }, `Pembayaran Otomatis ${methodLabel}`);
-              if (u.email && u.tempPass && window.SakuCloud.login) {
-                const loggedIn = await window.SakuCloud.login(u.email, u.tempPass);
-                pendingNewlyRegisteredUser = null;
-                document.getElementById('checkoutModal').classList.add('hidden');
-                await loginAsUser(loggedIn, true);
-                showToast('🎉 Pembayaran otomatis berhasil! Akun Anda kini AKTIF.');
-                return;
-              }
+              pendingNewlyRegisteredUser = null;
+              document.getElementById('checkoutModal').classList.add('hidden');
+              await loginAsUser(loggedIn, true);
+              showToast('🎉 Pembayaran otomatis berhasil! Akun Anda kini AKTIF & email notif terkirim.');
+              return;
             } catch (err) {
-              showToast('Gagal verifikasi otomatis ke Cloud. Coba lagi.', 'error');
+              showToast('Gagal verifikasi otomatis ke Cloud. Pastikan koneksi stabil & coba lagi.', 'error');
               btnV.disabled = false;
               btnV.textContent = '⚡ Konfirmasi Pembayaran & Aktifkan Akun Otomatis →';
               return;
+            } finally {
+              authInProgress = false;
             }
+          } else if (u && u.email) {
+            const users = getUsers();
+            const idx = users.findIndex(x => (x.email || '').toLowerCase() === u.email.toLowerCase());
+            if (idx >= 0) {
+              users[idx].paymentStatus = 'active';
+              users[idx].activeUntil = nextUntil;
+              users[idx].note = `Aktif Otomatis via ${methodLabel}`;
+              saveUsers(users);
+            }
+            await sendAccountActivatedEmail({ ...u, activeUntil: nextUntil }, `Pembayaran Otomatis ${methodLabel}`);
+            pendingNewlyRegisteredUser = null;
+            document.getElementById('checkoutModal').classList.add('hidden');
+            await loginAsUser({ ...u, paymentStatus: 'active', activeUntil: nextUntil }, true);
+            showToast('🎉 Pembayaran otomatis berhasil! Akun Anda kini AKTIF.');
+            return;
           }
           document.getElementById('checkoutModal').classList.add('hidden');
           pendingNewlyRegisteredUser = null;
           openLandingAuthModal('login');
-          showToast('🎉 Akun Anda aktif! Silakan login.');
         }
       });
 
@@ -9016,8 +9460,7 @@ service cloud.firestore {
         if (dText) dText.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
         if (mText) mText.textContent = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        const isBam = document.body.classList.contains('theme-bamboo');
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#120F16' : (isBam ? '#1B4332' : '#431C42'));
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#120F16' : '#431C42');
         if (typeof Chart !== 'undefined') {
           Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
           Chart.defaults.borderColor = isDark ? '#1e293b' : '#f1f5f9';
@@ -9038,7 +9481,7 @@ service cloud.firestore {
       } catch (e) {}
 
       const savedSess = getActiveSession();
-      if (savedSess && savedSess.email) {
+      if (savedSess && savedSess.email && savedSess.paymentStatus === 'active' && !savedSess.isCloud) {
         currentUser = savedSess;
         state = loadStateForEmail(savedSess.email, false);
       } else {
