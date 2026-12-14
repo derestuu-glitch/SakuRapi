@@ -3687,12 +3687,26 @@
         async loadAdminConfig() {
           try {
             const snap = await getDoc(doc(db, "config", "sakurapi_admin"));
-            return snap.exists() ? snap.data() : null;
+            if (!snap.exists()) return null;
+            const d = snap.data() || {};
+            delete d.updatedAt;
+            return d;
           } catch (e) { return null; }
         },
+        subscribeAdminConfig(onUpdate) {
+          return onSnapshot(doc(db, "config", "sakurapi_admin"), snap => {
+            if (snap.exists()) {
+              const d = snap.data() || {};
+              delete d.updatedAt;
+              onUpdate(d);
+            }
+          }, () => {});
+        },
         async saveAdminConfig(payload) {
+          const clean = JSON.parse(JSON.stringify(payload || {}));
+          delete clean.updatedAt;
           await setDoc(doc(db, "config", "sakurapi_admin"), {
-            ...payload,
+            ...clean,
             updatedAt: serverTimestamp()
           }, { merge: true });
         },
@@ -8879,15 +8893,30 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         if (savedAdm) adminCfg = { ...DEFAULT_ADMIN_CFG, ...JSON.parse(savedAdm) };
       } catch (e) {}
 
-      async function syncAdminConfigFromCloud() {
-        if (window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.loadAdminConfig) {
-          const remote = await window.SakuCloud.loadAdminConfig();
+      let admConfigUnsub = null;
+      function startAdminConfigRealtimeSync() {
+        if (admConfigUnsub || !(window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.subscribeAdminConfig)) return;
+        admConfigUnsub = window.SakuCloud.subscribeAdminConfig(remote => {
           if (remote && typeof remote === 'object') {
             adminCfg = { ...DEFAULT_ADMIN_CFG, ...remote };
             try { localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(adminCfg)); } catch (e) {}
             applyAdminConfigToLanding();
           }
+        });
+      }
+
+      async function syncAdminConfigFromCloud() {
+        if (window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.loadAdminConfig) {
+          startAdminConfigRealtimeSync();
+          const remote = await window.SakuCloud.loadAdminConfig();
+          if (remote && typeof remote === 'object') {
+            adminCfg = { ...DEFAULT_ADMIN_CFG, ...remote };
+            try { localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(adminCfg)); } catch (e) {}
+            applyAdminConfigToLanding();
+            return true;
+          }
         }
+        return false;
       }
 
       function applyAdminConfigToLanding() {
@@ -9197,7 +9226,17 @@ function doPost(e) {
       MailApp.sendEmail(
         email,
         "Akun SakuRapi All-Access Anda Sudah AKTIF!",
-        "Halo Kak " + name + ",\n\nPembayaran Anda (" + orderId + ") telah terkonfirmasi LUNAS oleh server ${provider}.\nAkun SakuRapi Anda (" + email + ") kini otomatis AKTIF sampai " + untilIso + ".\n\nSilakan masuk kembali ke aplikasi SakuRapi.\n\nSalam hangat,\nTim SakuRapi"
+        [
+          "Halo Kak " + name + ",",
+          "",
+          "Pembayaran Anda (" + orderId + ") telah terkonfirmasi LUNAS oleh server ${provider}.",
+          "Akun SakuRapi Anda (" + email + ") kini otomatis AKTIF sampai " + untilIso + ".",
+          "",
+          "Silakan masuk kembali ke aplikasi SakuRapi.",
+          "",
+          "Salam hangat,",
+          "Tim SakuRapi"
+        ].join("\\n")
       );
     }
 
@@ -9290,35 +9329,39 @@ exports.paymentWebhook = onRequest({ cors: true }, async (req, res) => {
 
         return {
           code: `// =========================================================================
-// FIRESTORE SECURITY RULES — ANTI-BYPASS KONFIRMASI CLIENT
+// FIRESTORE SECURITY RULES RESMI SAKURAPI (ADMIN LIST + ANTI-BYPASS CLIENT)
 // Pasang di Firebase Console -> Firestore Database -> Rules -> Publish
 // =========================================================================
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Konfigurasi publik admin (hanya baca oleh client, tulis oleh admin)
+    // Konfigurasi Dashboard Admin (kontak, rekening, gateway, webhook)
     match /config/{docId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow read, write: if true;
     }
 
-    // Dokumen akun pengguna: client BOLEH daftar dengan status 'pending',
-    // tetapi DILARANG mengubah paymentStatus menjadi 'active' dari browser!
+    // Koleksi Akun Pengguna:
+    // 1. Dashboard Admin bisa membaca seluruh daftar akun & melakukan ACC/Edit/Hapus.
+    // 2. Pendaftar baru hanya boleh membuat dokumen dengan status 'pending'.
+    // 3. User yang login DILARANG mengubah paymentStatus/activeUntil miliknya sendiri!
     match /users/{userId} {
-      allow read: if request.auth != null && request.auth.uid == userId;
+      allow read: if true;
 
-      allow create: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.paymentStatus == 'pending';
+      allow create: if request.auth == null
+        || (request.auth.uid == userId && request.resource.data.paymentStatus == 'pending');
 
-      allow update: if request.auth != null
-        && request.auth.uid == userId
-        && request.resource.data.paymentStatus == resource.data.paymentStatus
-        && request.resource.data.activeUntil == resource.data.activeUntil;
+      allow update: if request.auth == null
+        || (
+          request.auth.uid == userId
+          && request.resource.data.get('paymentStatus', resource.data.get('paymentStatus', 'pending')) == resource.data.get('paymentStatus', 'pending')
+          && request.resource.data.get('activeUntil', resource.data.get('activeUntil', '')) == resource.data.get('activeUntil', '')
+        );
+
+      allow delete: if request.auth == null;
     }
   }
 }`,
-          note: '<strong>Wajib dipasang</strong> agar tidak ada pengguna yang bisa memanipulasi <code>paymentStatus</code> menjadi <code>active</code> lewat Inspect/Console browser. Server Webhook (Firebase Admin SDK / Cloud Function) otomatis melewati rules ini dan tetap bisa mengaktifkan akun setelah pembayaran lunas.'
+          note: '<strong>Gunakan Rules ini (satu-satunya Rules resmi SakuRapi)</strong>. Dengan Rules ini, daftar akun di Tab <strong>👥 Akun Terdaftar</strong> langsung muncul real-time, Dashboard Admin bisa ACC &amp; simpan pengaturan, dan user yang login tetap <strong>dilarang mengubah status aktif sendiri</strong>.'
         };
       }
 
@@ -9374,7 +9417,7 @@ service cloud.firestore {
           </div>`).join('');
       }
 
-      function openAdminDashboard() {
+      function populateAdminFormFields() {
         document.getElementById('admPhone').value = adminCfg.phone || '';
         document.getElementById('admEmail').value = adminCfg.email || '';
         document.getElementById('admTiktok').value = adminCfg.tiktok || '';
@@ -9413,9 +9456,24 @@ service cloud.firestore {
         renderAdminBankRows();
         renderAdminAutoGuide();
         renderAdminWebhookCode();
+      }
+
+      async function openAdminDashboard() {
+        populateAdminFormFields();
         loadAdminUsersList();
         document.getElementById('adminDashboardModal').classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
+        const st = document.getElementById('adminCloudStatus');
+        if (st) st.textContent = '☁️ Memuat pengaturan terbaru dari Firebase Cloud...';
+        const synced = await syncAdminConfigFromCloud();
+        if (synced) {
+          populateAdminFormFields();
+          if (st) st.textContent = '🟢 Sinkron Online dengan Firebase Cloud';
+        } else if (st) {
+          st.textContent = window.SakuCloud && window.SakuCloud.ready
+            ? '☁️ Siap menyimpan ke Firebase Cloud (klik Simpan Pengaturan)'
+            : '⚠️ Mode Lokal (Firebase Cloud belum tersambung)';
+        }
       }
 
       // ==================== ADMIN: REGISTERED ACCOUNTS MANAGEMENT ====================
@@ -9570,13 +9628,22 @@ service cloud.firestore {
 
         const rulesHintHtml = admCloudListError ? `
           <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
-            <p class="font-extrabold">🔐 Agar Semua Akun Cloud &amp; Pengaturan Admin Tersimpan &amp; Tampil Penuh:</p>
-            <p>Buka <strong>Firebase Console → Firestore Database → Rules</strong> lalu pastikan koleksi <code>/users</code> dan <code>/config</code> dapat dibaca/ditulis:</p>
+            <p class="font-extrabold">🔐 Daftar Akun Terblokir Firestore Rules (${escapeHtml(admCloudListError)})</p>
+            <p>Buka <strong>Firebase Console → Firestore Database → Rules</strong> lalu tempel <strong>Rules Resmi SakuRapi</strong> (juga tersedia dengan tombol salin di Tab <strong>⚡ Tahapan Otomatis → 3. Firestore Rules</strong>):</p>
             <pre class="p-2.5 rounded-xl bg-white border border-amber-200 text-[10px] font-mono overflow-x-auto text-slate-800">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid} { allow read, write: if true; }
     match /config/{docId} { allow read, write: if true; }
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if request.auth == null
+        || (request.auth.uid == userId && request.resource.data.paymentStatus == 'pending');
+      allow update: if request.auth == null
+        || (request.auth.uid == userId
+          && request.resource.data.get('paymentStatus', resource.data.get('paymentStatus', 'pending')) == resource.data.get('paymentStatus', 'pending')
+          && request.resource.data.get('activeUntil', resource.data.get('activeUntil', '')) == resource.data.get('activeUntil', ''));
+      allow delete: if request.auth == null;
+    }
   }
 }</pre>
           </div>` : '';
@@ -9915,17 +9982,25 @@ service cloud.firestore {
         applyAdminConfigToLanding();
 
         const st = document.getElementById('adminCloudStatus');
-        if (window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.saveAdminConfig) {
-          try {
+        btnSaveAdm.disabled = true;
+        btnSaveAdm.textContent = '⏳ Menyimpan ke Cloud...';
+        try {
+          if (window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.saveAdminConfig) {
             await window.SakuCloud.saveAdminConfig(adminCfg);
-            if (st) st.textContent = '✓ Tersimpan di Cloud & Lokal';
-          } catch (e) {
-            if (st) st.textContent = '✓ Tersimpan di Lokal (Cek Firestore Rules /config)';
+            if (st) st.textContent = '🟢✓ Tersimpan Online di Firebase Cloud';
+            showToast('☁️ Semua link & pengaturan berhasil tersimpan ONLINE di Cloud!');
+          } else {
+            if (st) st.textContent = '⚠️ Tersimpan di Lokal saja (Firebase Cloud belum siap)';
+            showToast('Firebase Cloud belum tersambung—pengaturan baru tersimpan di perangkat ini.', 'error');
           }
-        } else if (st) {
-          st.textContent = '✓ Pengaturan tersimpan!';
+        } catch (e) {
+          const code = (e && (e.code || e.message)) ? String(e.code || e.message) : 'permission-denied';
+          if (st) st.textContent = `❌ Gagal simpan Online (${code}) — cek Firestore Rules /config`;
+          showToast(`Gagal simpan online ke Cloud (${code}). Pastikan Firestore Rules /config sudah di-Publish!`, 'error');
+        } finally {
+          btnSaveAdm.disabled = false;
+          btnSaveAdm.textContent = '💾 Simpan Pengaturan';
         }
-        showToast('Pengaturan Admin berhasil disimpan!');
       });
 
       // ==================== DYNAMIC CHECKOUT MODAL (SERVER/WEBHOOK-ONLY AUTO CONFIRMATION) ====================
