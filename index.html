@@ -99,6 +99,18 @@
     }
     .page-section { display: none; }
     .page-section.active { display: block; animation: fadeIn 0.18s ease-out; }
+    #page-ai.active {
+      display: flex !important;
+      flex-direction: column;
+      height: calc(100dvh - 156px);
+      min-height: 440px;
+      overflow: hidden;
+    }
+    @media (min-width: 1024px) {
+      #page-ai.active {
+        height: calc(100dvh - 56px);
+      }
+    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -1201,12 +1213,18 @@
               </div>
               <details class="text-[11px] text-slate-500">
                 <summary class="cursor-pointer font-bold text-[#431C42]">Lihat 5 baris kode Google Apps Script (kirim otomatis via Gmail gratis)</summary>
-                <pre class="mt-2 p-2.5 rounded-xl bg-slate-900 text-emerald-300 text-[10px] font-mono overflow-x-auto">function doPost(e) {
+                <div class="mt-2 p-2.5 rounded-xl bg-slate-900 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold text-[#FCEAE6]">Kode Email Otomatis (Apps Script)</span>
+                    <button type="button" id="btnCopyEmailScript" class="px-2.5 py-1 rounded-lg bg-[#FCEAE6] hover:bg-white text-[#431C42] text-[10px] font-extrabold transition">📋 Salin Kode</button>
+                  </div>
+                  <pre id="admEmailScriptSnippet" class="text-emerald-300 text-[10px] font-mono overflow-x-auto">function doPost(e) {
   var d = JSON.parse(e.postData.contents);
   MailApp.sendEmail(d.to_email, d.subject, d.message);
   return ContentService.createTextOutput("OK");
 }</pre>
-                <p class="mt-1 text-[10px] text-slate-400">Buka <strong>script.google.com</strong> → New Project → tempel kode di atas → Deploy → Web App (Who has access: Anyone) → tempel URL-nya di kolom Opsi 1.</p>
+                </div>
+                <p class="mt-1 text-[10px] text-slate-400">Buka <strong>script.google.com</strong> → New Project → klik <strong>Salin Kode</strong> &amp; tempel → Deploy → Web App (Who has access: Anyone) → tempel URL-nya di kolom Opsi 1.</p>
               </details>
             </div>
 
@@ -1269,9 +1287,15 @@
               <div id="admBankList" class="space-y-2.5"></div>
             </div>
 
-            <!-- Pengaturan Gateway Otomatis (VA & QRIS) -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
-              <h4 class="text-sm font-extrabold text-[#1E1B24]">Konfigurasi Pembayaran Otomatis (VA &amp; QRIS)</h4>
+            <!-- Pengaturan Gateway Otomatis (VA & QRIS — Konfirmasi Server/Webhook) -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-sm font-extrabold text-[#1E1B24]">Konfigurasi Pembayaran Otomatis (Verifikasi Server / Webhook)</h4>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Client tidak dapat mengaktifkan akun sendiri. Akun hanya aktif otomatis setelah Payment Gateway mengirim konfirmasi lunas ke server Webhook Anda.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold shrink-0">🔒 Anti-Bypass</span>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Provider Payment Gateway</label>
@@ -1280,6 +1304,8 @@
                     <option value="Xendit">Xendit (QRIS + VA Otomatis)</option>
                     <option value="Tripay">Tripay (QRIS + VA Lengkap)</option>
                     <option value="Duitku">Duitku (QRIS + VA)</option>
+                    <option value="Mayar">Mayar (Payment Link &amp; Webhook)</option>
+                    <option value="Custom">Gateway Lain / Custom Webhook</option>
                   </select>
                 </div>
                 <div>
@@ -1295,10 +1321,39 @@
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Client Key / Merchant Code</label>
-                  <input id="admGatewayKey" type="text" placeholder="SB-Mid-client-xxxxx atau T12345" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl" />
+                  <input id="admGatewayKey" type="text" placeholder="SB-Mid-client-xxxxx atau T12345" class="w-full px-3.5 py-2 text-sm font-mono border border-slate-200 rounded-xl" />
                 </div>
               </div>
-              <div class="pt-1">
+
+              <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Link Halaman Bayar / Payment Link / Create-Invoice URL <span class="text-[#431C42] font-bold">(Wajib untuk Mode Otomatis)</span></label>
+                  <input id="admGatewayCheckoutUrl" type="url" placeholder="https://app.midtrans.com/payment-links/... atau URL API create-invoice" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
+                  <p class="text-[10px] text-slate-400 mt-1">Saat client klik <strong>Bayar Sekarang</strong>, aplikasi otomatis mengirim <code>uid</code>, <code>email</code>, <code>order_id</code>, dan <code>amount</code> ke tautan ini.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">URL Webhook Server Anda (Cloud Function / Apps Script)</label>
+                    <input id="admPaymentWebhookUrl" type="url" placeholder="https://.../paymentWebhook atau .../exec" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Webhook Secret / Callback Token</label>
+                    <input id="admWebhookSecret" type="text" placeholder="Misal: sakurapi_secret_2026" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">URL Cek Status Server (Opsional — Read-Only Verification)</label>
+                  <input id="admGatewayStatusUrl" type="url" placeholder="https://.../checkPaymentStatus (opsional)" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
+                  <p class="text-[10px] text-slate-400 mt-1">Jika kosong, tombol <strong>Cek Status Pembayaran</strong> di layar client langsung membaca status terbaru dari Firestore secara real-time.</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Embed / Widget Pembayaran dari Gateway (Opsional — Tinggal Tempel)</label>
+                  <textarea id="admGatewayCustomEmbed" rows="3" placeholder="Tempel kode tombol bayar / iframe / QRIS resmi dari Midtrans, Mayar, Tripay, atau Xendit di sini jika ada (tanpa perlu edit file HTML)..." class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl"></textarea>
+                  <p class="text-[10px] text-slate-400 mt-1">Kode yang ditempel di sini otomatis tampil di dalam modal pembayaran client saat mode Otomatis aktif.</p>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Paket All-Access Semua Fitur (Rp / tahun)</label>
                 <input id="admPriceAllAccess" type="text" inputmode="numeric" placeholder="99.000" class="rp-input w-full px-3.5 py-2.5 text-sm font-bold border border-slate-200 rounded-xl" />
                 <p class="text-[10px] text-slate-400 mt-1">Satu paket tunggal untuk membuka seluruh fitur SakuRapi (default Rp 99.000).</p>
@@ -1349,33 +1404,39 @@
             <div id="admUsersList" class="space-y-2.5"></div>
           </div>
 
-          <!-- TAB 4: PANDUAN TAHAPAN MENGAKTIFKAN PEMBAYARAN OTOMATIS -->
+          <!-- TAB 4: PANDUAN TAHAPAN MENGAKTIFKAN PEMBAYARAN OTOMATIS (SERVER WEBHOOK) -->
           <div id="admin-panel-panduan" class="admin-panel hidden space-y-3.5">
             <div class="p-4 rounded-2xl bg-[#FCEAE6] border border-[#F3D2CA] text-xs text-[#431C42] space-y-1">
-              <p class="font-extrabold text-sm">⚡ Panduan Mengaktifkan Pembayaran Otomatis (VA &amp; QRIS)</p>
-              <p>Ikuti 5 tahapan di bawah ini secara berurutan agar pembayaran Virtual Account &amp; QRIS terverifikasi otomatis tanpa ACC manual WhatsApp.</p>
+              <p class="font-extrabold text-sm">⚡ Panduan Lengkap Dari Nol (8 Langkah: Midtrans API Key, Payment Link, Webhook &amp; Live)</p>
+              <p>Ikuti 8 langkah berurutan di bawah ini (centang tiap langkah yang selesai). Semua pengkodean sudah tersedia di kotak generator bawah dan bisa langsung disalin dengan 1 klik, serta seluruh URL/Key cukup diinput melalui Dashboard Admin.</p>
             </div>
+
+            <!-- Checklist 6 Tahapan Lengkap -->
             <div id="admAutoGuideSteps" class="space-y-2.5"></div>
-            <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-extrabold text-[#FCEAE6]">🧩 Contoh Kode Webhook Firebase Cloud Function (Aktif Otomatis Setelah Bayar)</p>
-                <button type="button" id="btnCopyWebhookCode" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold">Salin Kode</button>
+
+            <!-- Generator Kode Otomatis (Terisi Otomatis dari Input Dashboard Admin) -->
+            <div class="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-[#FCEAE6]">🧩 Generator Kode Siap Pakai (Terisi Otomatis dari Pengaturan Admin)</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5">Ubah Provider, Webhook Secret, atau URL Email di Tab 1 &amp; 2 → kode di bawah otomatis menyesuaikan.</p>
+                </div>
+                <button type="button" id="btnCopyWebhookCode" class="px-3 py-1.5 rounded-lg bg-[#FCEAE6] hover:bg-white text-[#431C42] text-[11px] font-extrabold transition">📋 Salin Kode</button>
               </div>
-              <pre id="admWebhookSnippet" class="text-[10px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">exports.paymentWebhook = onRequest(async (req, res) =&gt; {
-  const { order_id, transaction_status, custom_field1 } = req.body; // custom_field1 = uid
-  if (transaction_status === 'settlement' || transaction_status === 'PAID') {
-    const until = new Date(); until.setFullYear(until.getFullYear() + 1);
-    await admin.firestore().doc(`users/${custom_field1}`).set({
-      paymentStatus: 'active',
-      activeUntil: until.toISOString().slice(0, 10),
-      note: `Aktif Otomatis (${order_id})`
-    }, { merge: true });
-  }
-  res.status(200).send('OK');
-});</pre>
-              <p class="text-[10px] text-slate-400">Salin URL Cloud Function hasil deploy ke menu <strong>Payment Notification URL</strong> di dashboard Midtrans/Xendit/Tripay agar status <code>paymentStatus</code> di Firestore langsung berubah menjadi <code>active</code> otomatis begitu pembayaran masuk.</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-code-tab="apps_script" class="adm-code-tab px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#431C42] text-white border border-white/20">1. Google Apps Script (Gratis)</button>
+                <button type="button" data-code-tab="cloud_fn" class="adm-code-tab px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">2. Firebase Cloud Function</button>
+                <button type="button" data-code-tab="firestore_rules" class="adm-code-tab px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">3. Firestore Rules (Anti-Bypass)</button>
+              </div>
+              <pre id="admWebhookSnippet" class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[10px] font-mono text-emerald-300 overflow-x-auto max-h-72 leading-relaxed select-text"></pre>
+              <p id="admCodeTabNote" class="text-[10px] text-slate-400 leading-relaxed"></p>
             </div>
-            <button type="button" id="btnAdmSwitchToAuto" class="w-full py-3 rounded-2xl bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold transition">⚡ Aktifkan Mode Pembayaran Otomatis (VA &amp; QRIS) Sekarang</button>
+
+            <!-- Tes Koneksi Webhook & Aktivasi Cepat -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="btnTestPaymentWebhook" class="w-full py-3 rounded-2xl bg-white hover:bg-slate-50 border-2 border-[#431C42]/25 text-[#431C42] text-xs font-extrabold transition">🧪 Tes Koneksi URL Webhook</button>
+              <button type="button" id="btnAdmSwitchToAuto" class="w-full py-3 rounded-2xl bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold transition">⚡ Aktifkan Mode Pembayaran Otomatis</button>
+            </div>
           </div>
         </div>
 
@@ -1546,7 +1607,7 @@
     </div>
   </div>
 
-  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+  <div id="appShell" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
 
     <!-- Desktop Sidebar (Gemini-style Collapsible Icon Rail in Budggt Palette) -->
     <aside id="desktopSidebar" class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30 overflow-hidden no-scrollbar">
@@ -1561,7 +1622,7 @@
         </button>
       </div>
 
-      <nav class="flex-1 px-2.5 py-2 space-y-2 overflow-y-auto no-scrollbar">
+      <nav class="flex-1 px-2.5 py-2 space-y-2 overflow-y-auto overscroll-contain no-scrollbar">
         <div class="space-y-0.5">
           <p class="sb-text px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utama</p>
           <button data-page="beranda" title="Dashboard" class="sb-item nav-item active w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
@@ -1690,7 +1751,7 @@
     </header>
 
     <!-- Main Content -->
-    <main id="mainWorkspace" class="flex-1 lg:pl-60 pb-32 lg:pb-10 transition-all duration-200">
+    <main id="mainWorkspace" class="flex-1 min-w-0 lg:h-full lg:overflow-y-auto overscroll-contain lg:pl-60 pb-32 lg:pb-10 transition-all duration-200">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
         <!-- Desktop Back-to-Previous-Page Pill Bar -->
         <div id="desktopBackBar" class="hidden lg:flex items-center mb-4">
@@ -2262,44 +2323,54 @@
           </div>
         </section>
 
-        <!-- ==================== 2E. AI ADVISOR (BUDGGT SMART CHAT-TO-TRANSACTION) ==================== -->
-        <section id="page-ai" class="page-section space-y-4">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <button data-page="beranda" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50">
+        <!-- ==================== 2E. AI ADVISOR (INTEGRATED CS BOT + FIXED TYPING BAR) ==================== -->
+        <section id="page-ai" class="page-section">
+          <!-- Fixed Top Header -->
+          <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" data-page="beranda" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 shrink-0 transition" title="Kembali">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
               </button>
-              <button id="btnOpenAiHistory" type="button" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 transition" title="Riwayat Chat">
+              <button id="btnOpenAiHistory" type="button" class="w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 shrink-0 transition" title="Riwayat Chat">
                 <i data-lucide="history" class="w-4 h-4"></i>
               </button>
-              <div class="flex items-center gap-1.5">
-                <i data-lucide="sparkles" class="w-5 h-5 text-brand"></i>
-                <h2 class="text-xl font-extrabold text-slate-900">AI Advisor</h2>
+              <div class="min-w-0 pl-0.5">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-brand shrink-0"></i>
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">AI Advisor</h2>
+                </div>
+                <p class="text-[10px] font-semibold text-emerald-600 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+                  <span>Aktif · Terintegrasi Real-Time</span>
+                </p>
               </div>
             </div>
-            <button id="btnClearAiChat" class="px-3 py-1.5 text-xs font-semibold text-slate-500 bg-white border border-slate-200 rounded-full hover:bg-slate-50">+ Chat Baru</button>
+            <button id="btnClearAiChat" type="button" class="px-3 py-1.5 text-xs font-bold text-brand bg-brand-soft border border-[#431C42]/15 rounded-full hover:opacity-90 shrink-0 transition">+ Chat Baru</button>
           </div>
 
-          <!-- Quick Bot Menu Chips -->
-          <div class="tab-pill-scroll flex items-center gap-2 pb-1">
-            <button type="button" data-ai-node="root" class="ai-bot-quick px-3.5 py-2 text-xs font-bold rounded-full bg-[#FCEAE6] border border-[#431C42]/20 text-[#431C42] hover:opacity-90">🏠 Menu Utama</button>
-            <button type="button" data-ai-node="menu_saldo" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">💰 Cek Kondisi &amp; Saldo</button>
-            <button type="button" data-ai-node="menu_budget" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">📉 Budget &amp; Pengeluaran</button>
-            <button type="button" data-ai-node="menu_catat" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">📝 Catat Cepat</button>
-            <button type="button" data-ai-node="menu_bantuan" class="ai-bot-quick px-3.5 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">❓ Panduan SakuRapi</button>
+          <!-- Fixed Quick Bot Menu Chips -->
+          <div class="shrink-0 tab-pill-scroll flex items-center gap-2 py-2.5">
+            <button type="button" data-ai-node="root" class="ai-bot-quick px-3 py-1.5 text-xs font-bold rounded-full bg-[#FCEAE6] border border-[#431C42]/20 text-[#431C42] hover:opacity-90 shrink-0">🏠 Menu</button>
+            <button type="button" data-ai-node="menu_saldo" class="ai-bot-quick px-3 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">💰 Saldo</button>
+            <button type="button" data-ai-node="menu_budget" class="ai-bot-quick px-3 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">📉 Budget</button>
+            <button type="button" data-ai-node="menu_proteksi" class="ai-bot-quick px-3 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">🛡️ Proteksi</button>
+            <button type="button" data-ai-node="menu_catat" class="ai-bot-quick px-3 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">📝 Catat</button>
+            <button type="button" data-ai-node="menu_bantuan" class="ai-bot-quick px-3 py-1.5 text-xs font-semibold rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0">❓ Panduan</button>
           </div>
 
-          <!-- Chat Thread -->
-          <div id="aiChatMessages" class="space-y-4 min-h-[340px] max-h-[58vh] overflow-y-auto pr-1 pb-2"></div>
+          <!-- Independently Scrollable Chat Thread -->
+          <div id="aiChatMessages" class="flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3.5 pr-1 py-2"></div>
 
-          <!-- Chat Input Bar -->
-          <form id="aiChatForm" class="budggt-card p-2 flex items-center gap-2">
-            <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ketik misal 'kopi 25k bri' atau tanya soal uangmu..." class="flex-1 px-3.5 py-2.5 text-sm bg-transparent border-0 focus:outline-none" />
-            <button type="submit" class="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center shrink-0 hover:opacity-95 transition">
-              <i data-lucide="arrow-up" class="w-5 h-5"></i>
-            </button>
-          </form>
-          <p class="text-[11px] text-slate-400 text-center">Saran AI dihitung langsung dari data real-time SakuRapi milikmu.</p>
+          <!-- Pinned Typing Bar (Never Moves on Scroll) -->
+          <div class="shrink-0 pt-2.5 border-t border-slate-200/70 space-y-1.5">
+            <form id="aiChatForm" class="budggt-card p-1.5 pl-3.5 flex items-center gap-2 shadow-sm">
+              <input id="aiChatInput" type="text" autocomplete="off" placeholder="Ketik 'kopi 25k bri' atau pilih menu di atas..." class="flex-1 py-2 text-sm bg-transparent border-0 focus:outline-none min-w-0" />
+              <button type="submit" class="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center shrink-0 hover:opacity-95 shadow-xs transition" title="Kirim">
+                <i data-lucide="arrow-up" class="w-5 h-5"></i>
+              </button>
+            </form>
+            <p class="text-[10px] text-slate-400 text-center">Terintegrasi langsung dengan saldo, budget, goals &amp; transaksi SakuRapi milikmu.</p>
+          </div>
         </section>
 
         <!-- ==================== 3. SCAN STRUK ==================== -->
@@ -3678,6 +3749,14 @@
           await signOut(secAuth);
           return { uid, name, email: email.toLowerCase() };
         },
+        subscribeUserDoc(uid, onUpdate, onError) {
+          if (!uid) return () => {};
+          return onSnapshot(doc(db, "users", uid), snap => {
+            onUpdate(snap.exists() ? snap.data() : null);
+          }, err => {
+            if (onError) onError(err);
+          });
+        },
         subscribeAllUsers(onUpdate, onError) {
           return onSnapshot(collection(db, "users"), snap => {
             const list = [];
@@ -4186,6 +4265,7 @@
       if (!s.categoryGroups || typeof s.categoryGroups !== 'object') s.categoryGroups = {};
       if (!s.walletCheckedAt || typeof s.walletCheckedAt !== 'object') s.walletCheckedAt = {};
       if (!Array.isArray(s.aiChat)) s.aiChat = [];
+      if (!Array.isArray(s.aiChatSessions)) s.aiChatSessions = [];
       return s;
     }
 
@@ -4208,7 +4288,8 @@
         pendingTx: [],
         categoryGroups: {},
         walletCheckedAt: {},
-        aiChat: []
+        aiChat: [],
+        aiChatSessions: []
       };
     }
 
@@ -4610,7 +4691,7 @@
       if (page !== 'scan') stopCamera();
       updateBackButtonsUI();
       renderCurrentPage();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' }); const mw = document.getElementById('mainWorkspace'); if (mw) mw.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function updateInboxBadges() {
@@ -5575,9 +5656,11 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           };
 
         case 'res_dompet': {
-          const accLines = (state.accounts || []).map(a => `• **${a.name}** (${a.type}): ${formatRp(getAccountBalance(a.id))}`).join('\n');
+          const accs = getAccountBalances();
+          const accLines = accs.map(a => `• **${a.name}** (${a.type}): **${formatRp(a.balance)}**`).join('\n');
+          const efLine = w.efBal > 0 ? `\n• **Dana Darurat Tersimpan**: **${formatRp(w.efBal)}**` : '';
           return {
-            text: `**💳 Rincian Saldo Dompet Saat Ini:**\n${accLines || 'Belum ada dompet.'}\n\nTotal Kas Likuid: **${formatRp(w.liquid)}**`,
+            text: `**💳 Rincian Saldo Dompet Saat Ini:**\n${accLines || 'Belum ada dompet.'}${efLine}\n\nTotal Kas Likuid: **${formatRp(w.liquidTotal)}**`,
             options: [
               { label: '📊 Analisa Arus Kas Bulan Ini', nodeId: 'res_arus_kas' },
               { label: '💎 Total Net Worth', nodeId: 'res_networth' },
@@ -5604,7 +5687,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
 
         case 'res_networth':
           return {
-            text: `**💎 Ringkasan Kekayaan Bersih (Net Worth):**\n• Kas Likuid: **${formatRp(w.liquid)}**\n• Aset Non-Likuid: **${formatRp(w.nonLiquid)}**\n• Investasi: **${formatRp(w.invMarket)}**\n• Total Utang: **-${formatRp(w.totalDebt)}**\n\nTotal Net Worth: **${formatRp(w.netWorth)}**`,
+            text: `**💎 Ringkasan Kekayaan Bersih (Net Worth):**\n• Kas Likuid: **${formatRp(w.liquidTotal)}**\n• Aset Non-Likuid: **${formatRp(w.nonLiquidTotal)}**\n• Investasi & Goals: **${formatRp(w.investTotal)}**\n• Total Utang: **-${formatRp(w.totalDebt)}**\n\nTotal Net Worth: **${formatRp(w.netWorth)}**`,
             options: [
               { label: '📈 Cek Portofolio Investasi', nodeId: 'res_porto' },
               { label: '🛡️ Cek Dana Darurat', nodeId: 'res_ef' },
@@ -5739,12 +5822,15 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
               ]
             };
           }
-          const gLines = gs.slice(0, 4).map(g => {
-            const p = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
-            return `• **${g.name}**: ${formatRp(g.current)} / ${formatRp(g.target)} (${p}%)`;
+          const gLines = gs.slice(0, 5).map(g => {
+            const linkedVal = (state.investments || []).filter(inv => inv.goalId === g.id).reduce((s, inv) => s + (Number(inv.market) || 0), 0);
+            const totalCur = (Number(g.current) || 0) + linkedVal;
+            const tgt = Number(g.target) || 0;
+            const p = tgt > 0 ? Math.min(100, Math.round((totalCur / tgt) * 100)) : 0;
+            return `• **${g.name}**: **${formatRp(totalCur)}** / ${formatRp(tgt)} (**${p}%**)`;
           }).join('\n');
           return {
-            text: `**🎯 Progres Goals Kamu:**\n${gLines}`,
+            text: `**🎯 Progres Goals Kamu (${gs.length} Target):**\n${gLines}`,
             options: [
               { label: '🔗 Simulasi & Kelola Goals', navPage: 'goals' },
               { label: '🛡️ Status Dana Darurat', nodeId: 'res_ef' },
@@ -5795,10 +5881,12 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
               ]
             };
           }
-          const pl = w.invMarket - w.invModal;
-          const plPct = w.invModal > 0 ? ((pl / w.invModal) * 100).toFixed(1) : '0.0';
+          const invModal = invs.reduce((s, x) => s + (Number(x.modal) || 0), 0);
+          const invMarket = w.portoTotal;
+          const pl = invMarket - invModal;
+          const plPct = invModal > 0 ? ((pl / invModal) * 100).toFixed(1) : '0.0';
           return {
-            text: `**💼 Ringkasan Portofolio (${invs.length} Instrumen):**\n• Total Modal: **${formatRp(w.invModal)}**\n• Nilai Pasar: **${formatRp(w.invMarket)}**\n• Untung / Rugi: **${pl >= 0 ? '+' : ''}${formatRp(pl)} (${plPct}%)**`,
+            text: `**💼 Ringkasan Portofolio (${invs.length} Instrumen):**\n• Total Modal: **${formatRp(invModal)}**\n• Nilai Pasar: **${formatRp(invMarket)}**\n• Untung / Rugi: **${pl >= 0 ? '+' : ''}${formatRp(pl)} (${plPct}%)**`,
             options: [
               { label: '🔗 Detail & Sync Harga Live', navPage: 'investasi' },
               { label: '🚀 Saran Alokasi Aset', nodeId: 'res_alokasi_inv' },
@@ -6003,7 +6091,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
             </div>
           </div>`;
       }).join('');
-      box.scrollTop = box.scrollHeight;
+      requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
       if (window.lucide) lucide.createIcons();
     }
 
@@ -6054,7 +6142,21 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         amount: p.amount
       });
       state.pendingTx.splice(idx, 1);
-      (state.aiChat || []).forEach(m => { if (m.pendingId === pendId) m.status = 'approved'; });
+      let fromAi = false;
+      (state.aiChat || []).forEach(m => { if (m.pendingId === pendId) { m.status = 'approved'; fromAi = true; } });
+      if (fromAi) {
+        state.aiChat.push({
+          id: 'a_' + Date.now() + '_ok',
+          role: 'assistant',
+          text: `✓ Siap! **${p.desc}** (${formatRp(p.amount)}) sudah masuk ke catatan & saldo dompetmu otomatis terbarui. Mau cek apa lagi?`,
+          options: [
+            { label: '💳 Cek Saldo Dompet', nodeId: 'res_dompet' },
+            { label: '🧾 Sisa Budget', nodeId: 'res_sisa_budget' },
+            { label: '📝 Catat Lagi', nodeId: 'menu_catat' },
+            { label: '🏠 Menu Utama', nodeId: 'root' }
+          ]
+        });
+      }
       saveState();
       updateInboxBadges();
       renderCurrentPage();
@@ -6065,7 +6167,20 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
     function discardPendingTx(pendId) {
       const idx = (state.pendingTx || []).findIndex(x => x.id === pendId);
       if (idx !== -1) state.pendingTx.splice(idx, 1);
-      (state.aiChat || []).forEach(m => { if (m.pendingId === pendId) m.status = 'discarded'; });
+      let fromAi = false;
+      (state.aiChat || []).forEach(m => { if (m.pendingId === pendId) { m.status = 'discarded'; fromAi = true; } });
+      if (fromAi) {
+        state.aiChat.push({
+          id: 'a_' + Date.now() + '_no',
+          role: 'assistant',
+          text: `Oke, draf transaksi tadi dibatalkan. Pilih menu di bawah kalau ada yang ingin kamu cek:`,
+          options: [
+            { label: '📝 Catat Transaksi Cepat', nodeId: 'menu_catat' },
+            { label: '💰 Cek Kondisi & Saldo', nodeId: 'menu_saldo' },
+            { label: '🏠 Menu Utama', nodeId: 'root' }
+          ]
+        });
+      }
       saveState();
       updateInboxBadges();
       renderCurrentPage();
@@ -7961,6 +8076,37 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
       document.getElementById('btnMenuEdukasi').addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); switchPage('edukasi'); });
       document.getElementById('btnMenuPanduan').addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); switchPage('panduan'); });
 
+      // Cursor-targeted scroll: wherever the mouse cursor hovers, scroll that exact vertical/horizontal container
+      document.addEventListener('wheel', e => {
+        if (e.ctrlKey || e.metaKey) return;
+        const path = e.composedPath ? e.composedPath() : [];
+        // 1. Horizontal pill bars (.tab-pill-scroll) when scrolling vertically with mouse wheel
+        const hEl = e.target && e.target.closest ? e.target.closest('.tab-pill-scroll') : null;
+        if (hEl && hEl.scrollWidth > hEl.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          const atLeft = hEl.scrollLeft <= 0 && e.deltaY < 0;
+          const atRight = hEl.scrollLeft + hEl.clientWidth >= hEl.scrollWidth - 1 && e.deltaY > 0;
+          if (!atLeft && !atRight) {
+            hEl.scrollLeft += e.deltaY;
+            e.preventDefault();
+            return;
+          }
+        }
+        // 2. Find nearest vertically scrollable container under cursor
+        for (const node of path) {
+          if (!node || node.nodeType !== 1) continue;
+          const st = window.getComputedStyle(node);
+          const ovY = st.overflowY;
+          if ((ovY === 'auto' || ovY === 'scroll') && node.scrollHeight > node.clientHeight + 2) {
+            const canUp = node.scrollTop > 0 && e.deltaY < 0;
+            const canDown = node.scrollTop + node.clientHeight < node.scrollHeight - 1 && e.deltaY > 0;
+            if (canUp || canDown) {
+              // Let browser handle native scroll on this exact target without leaking to outer panes
+              return;
+            }
+          }
+        }
+      }, { passive: false });
+
       // Block pinch-to-zoom & lock text selection/copying on non-input elements
       ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
         document.addEventListener(ev, e => e.preventDefault(), { passive: false });
@@ -7971,20 +8117,54 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         if (['INPUT', 'TEXTAREA', 'SELECT', 'OPTION'].includes(tag)) return true;
         return Boolean(el.closest && el.closest('input, textarea, select, [contenteditable="true"]'));
       }
+      window.__sakuAllowCopy = false;
       ['selectstart', 'contextmenu', 'dragstart', 'copy', 'cut'].forEach(ev => {
         document.addEventListener(ev, e => {
+          if (window.__sakuAllowCopy) return;
           if (!isEditableTarget(e.target)) {
             e.preventDefault();
           }
         }, { capture: true });
       });
       document.addEventListener('selectionchange', () => {
+        if (window.__sakuAllowCopy) return;
         if (isEditableTarget(document.activeElement)) return;
         const sel = window.getSelection ? window.getSelection() : null;
         if (sel && !sel.isCollapsed) {
           try { sel.removeAllRanges(); } catch (err) {}
         }
       });
+
+      async function copyTextReliably(text) {
+        const val = String(text || '');
+        if (!val) return false;
+        window.__sakuAllowCopy = true;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+              await navigator.clipboard.writeText(val);
+              return true;
+            } catch (clipErr) {
+              // Fallback to execCommand below when Clipboard API is blocked (iframe/WebView/HTTP)
+            }
+          }
+          const ta = document.createElement('textarea');
+          ta.value = val;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('style', 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;opacity:0;z-index:99999;user-select:text !important;-webkit-user-select:text !important;');
+          document.body.appendChild(ta);
+          ta.removeAttribute('readonly');
+          ta.focus({ preventScroll: true });
+          ta.select();
+          ta.setSelectionRange(0, val.length);
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          ta.remove();
+          return ok;
+        } finally {
+          setTimeout(() => { window.__sakuAllowCopy = false; }, 120);
+        }
+      }
       document.getElementById('userProfileTile').addEventListener('click', e => {
         if (e.target.closest('#btnLogoutDesktop')) return;
         openSettingsModal();
@@ -8283,7 +8463,13 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         renderAiAdvisorPage();
       });
       const btnClrAi = document.getElementById('btnClearAiChat');
-      if (btnClrAi) btnClrAi.addEventListener('click', () => { state.aiChat = []; saveState(); renderAiAdvisorPage(); });
+      if (btnClrAi) btnClrAi.addEventListener('click', () => {
+        if (typeof archiveCurrentAiChat === 'function') archiveCurrentAiChat();
+        state.aiChat = [];
+        saveState();
+        renderAiAdvisorPage();
+        showToast('Chat baru dimulai (percakapan sebelumnya disimpan ke Riwayat).', 'info');
+      });
 
 
 
@@ -8672,6 +8858,11 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         gatewayEnv: 'Sandbox',
         qrisMerchant: 'SAKURAPI INDONESIA',
         gatewayKey: '',
+        gatewayCheckoutUrl: '',
+        paymentWebhookUrl: '',
+        gatewayStatusUrl: '',
+        webhookSecret: '',
+        gatewayCustomEmbed: '',
         emailWebhookUrl: '',
         emailJsService: '',
         emailJsTemplate: '',
@@ -8679,7 +8870,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         bankAccounts: [
           { id: 'bnk_1', bank: 'Bank BRI', number: '0000-01-000000-50-0', holder: 'Admin SakuRapi' }
         ],
-        autoStepsDone: [false, false, false, false, false]
+        autoStepsDone: [false, false, false, false, false, false, false, false]
       };
 
       let adminCfg = JSON.parse(JSON.stringify(DEFAULT_ADMIN_CFG));
@@ -8825,12 +9016,326 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
       });
 
       const AUTO_PAY_STEPS = [
-        { title: 'Tahap 1 · Daftar Akun Payment Gateway', desc: 'Buat akun resmi di Midtrans, Xendit, Tripay, atau Duitku. Lengkapi verifikasi KTP/NPWP dan rekening pencairan dana.' },
-        { title: 'Tahap 2 · Aktifkan Kanal QRIS & Virtual Account', desc: 'Di dashboard gateway, ajukan aktivasi metode pembayaran QRIS (GoPay/OVO/DANA/BCA/BRI) dan Virtual Account (BCA, BRI, Mandiri, BNI).' },
-        { title: 'Tahap 3 · Ambil Client Key & Server Key', desc: 'Salin Client Key / Merchant Code dari menu Access Keys lalu tempel di Tab "Rekening & Sistem Bayar" (uji di Sandbox dulu sebelum Production).' },
-        { title: 'Tahap 4 · Pasang Webhook Notifikasi Otomatis', desc: 'Pasang Firebase Cloud Function / Cloudflare Worker untuk menerima callback status "settlement / PAID" dari gateway agar akun pengguna di Firestore otomatis aktif tanpa ACC manual.' },
-        { title: 'Tahap 5 · Uji Pembayaran & Alihkan ke Mode Otomatis', desc: 'Lakukan 1 transaksi uji coba di simulator gateway. Jika status berhasil masuk, tekan tombol di bawah untuk mengaktifkan mode Otomatis (VA & QRIS).' }
+        {
+          title: 'Langkah 1 · Daftar Akun Midtrans & Verifikasi Bisnis (Dari Nol)',
+          desc: 'Membuat akun resmi Midtrans (atau Xendit/Tripay/Duitku/Mayar) agar QRIS & Virtual Account resmi aktif.',
+          substeps: [
+            'Buka <code>dashboard.midtrans.com/register</code> → isi Nama Bisnis (misal <strong>SakuRapi</strong>), Email aktif, No. HP, dan Kata Sandi → klik <strong>Register</strong> lalu verifikasi email.',
+            'Setelah masuk Dashboard Midtrans, perhatikan tombol pindah mode di pojok kiri atas: <strong>Sandbox</strong> (untuk uji coba gratis tanpa uang asli) dan <strong>Production</strong> (untuk transaksi uang asli). Mulai dari mode <strong>Sandbox</strong> terlebih dahulu.',
+            'Untuk mengaktifkan <strong>Production</strong>, buka menu <strong>Settings → Business Registration / Aktivasi Akun</strong>, unggah foto KTP, NPWP (jika ada), dan nomor rekening bank pencairan dana. Tunggu persetujuan Midtrans (biasanya 1–3 hari kerja).'
+          ]
+        },
+        {
+          title: 'Langkah 2 · Cara Mengambil / Generate API Key (Merchant ID, Client Key, Server Key)',
+          desc: 'API Key dipakai untuk menghubungkan SakuRapi dengan akun Midtrans Anda.',
+          substeps: [
+            'Di Dashboard Midtrans (pastikan berada di mode <strong>Sandbox</strong> dulu saat tes, nanti ulangi di <strong>Production</strong> saat live), klik menu <strong>Settings</strong> di sidebar kiri.',
+            'Pilih submenu <strong>Access Keys</strong>.',
+            'Di halaman Access Keys, Anda akan melihat 3 kode penting: <strong>Merchant ID</strong> (contoh: <code>G123456789</code>), <strong>Client Key</strong> (contoh: <code>SB-Mid-client-xxxx</code>), dan <strong>Server Key</strong> (contoh: <code>SB-Mid-server-xxxx</code>).',
+            'Salin <strong>Client Key</strong> untuk dimasukkan ke Dashboard Admin SakuRapi. <em>(Penting: Server Key bersifat rahasia, jangan pernah dibagikan ke publik—hanya dipakai di server/Cloud Function jika diperlukan).</em>'
+          ]
+        },
+        {
+          title: 'Langkah 3 · Aktifkan Kanal QRIS & Virtual Account + Cara Membuat Payment Link',
+          desc: 'Membuat tautan pembayaran resmi agar user bisa langsung bayar via QRIS, GoPay, OVO, DANA, atau VA Bank.',
+          substeps: [
+            'Buka menu <strong>Settings → Snap Preferences / Payment Channels</strong> di Midtrans, lalu pastikan kanal <strong>QRIS (GoPay/ShopeePay/DANA/OVO/Bank)</strong> dan <strong>Bank Transfer / Virtual Account (BCA, BRI, Mandiri, BNI)</strong> dalam status <strong>Aktif (ON)</strong>.',
+            'Selanjutnya, klik menu <strong>Payment Links</strong> di sidebar kiri Midtrans → klik tombol <strong>+ Create Payment Link</strong>.',
+            'Isi detail produk: <strong>Payment Link Name</strong> = <code>SakuRapi All-Access (1 Tahun)</code>, <strong>Amount / Harga</strong> = <code>99000</code> (sesuai harga paket Anda).',
+            'Atur <strong>Usage Limit</strong> = <strong>Unlimited / Tidak Terbatas</strong> (agar bisa dipakai berkali-kali oleh banyak pendaftar) dan masa berlaku sesuai kebutuhan.',
+            'Di bagian <strong>Customer Details</strong>, centang agar pelanggan wajib mengisi Email/Nama, lalu klik <strong>Create / Buat Payment Link</strong>.',
+            'Salin URL Payment Link yang dihasilkan (contoh: <code>https://app.sandbox.midtrans.com/payment-links/173...</code>).'
+          ]
+        },
+        {
+          title: 'Langkah 4 · Input Semua Data ke Tab "💳 Rekening & Sistem Bayar" (Dashboard Admin)',
+          desc: 'Tinggal input lewat Dashboard Admin SakuRapi tanpa perlu mengedit kode HTML aplikasi.',
+          substeps: [
+            'Di Dashboard Admin ini, klik Tab <strong>💳 Rekening &amp; Sistem Bayar</strong>.',
+            'Pada kotak <strong>Konfigurasi Pembayaran Otomatis</strong>, pilih Provider = <strong>Midtrans</strong> dan Environment = <strong>Sandbox</strong> (ganti ke <strong>Production</strong> nanti saat siap live).',
+            'Isi <strong>Nama Merchant QRIS</strong> (misal <code>SAKURAPI INDONESIA</code>) dan tempel <strong>Client Key</strong> dari Langkah 2.',
+            'Tempel URL Payment Link dari Langkah 3 ke kolom <strong>Link Halaman Bayar / Payment Link</strong>.',
+            'Buat kode rahasia bebas di kolom <strong>Webhook Secret / Callback Token</strong> (contoh: <code>sakurapi_secret_2026</code>).',
+            '<em>(Opsional)</em> Jika Anda punya kode embed tombol/iframe dari gateway lain (misal Mayar/Tripay), tempel di kolom <strong>Kode Embed / Widget Pembayaran</strong>.',
+            'Klik tombol <strong>💾 Simpan Pengaturan</strong> di pojok kanan bawah.'
+          ]
+        },
+        {
+          title: 'Langkah 5 · Deploy Server Webhook Otomatis (Gratis via Google Apps Script)',
+          desc: 'Server ini yang menerima sinyal "LUNAS" dari Midtrans dan otomatis mengubah status akun user di Firestore menjadi Aktif.',
+          substeps: [
+            'Gulir ke kotak hitam <strong>Generator Kode Siap Pakai</strong> di bawah halaman ini → klik tab <strong>1. Google Apps Script (Gratis)</strong> → tekan tombol <strong>📋 Salin Kode</strong> (Provider, Project ID <code>sakurapi-pro</code>, dan Webhook Secret Anda sudah terisi otomatis).',
+            'Buka tab browser baru ke <code>script.google.com</code> (login pakai akun Google yang sama dengan pemilik project Firebase Anda) → klik <strong>Project Baru (New Project)</strong>.',
+            'Hapus seluruh tulisan <code>function myFunction() {}</code> yang ada, lalu <strong>Tempel (Paste)</strong> kode yang baru disalin → tekan <strong>Ctrl+S / Ikon Simpan</strong> dan beri nama project <code>SakuRapi Webhook</code>.',
+            'Klik tombol biru <strong>Deploy</strong> di kanan atas → pilih <strong>New deployment (Deployment baru)</strong> → klik ikon gerigi → pilih <strong>Web app (Aplikasi web)</strong>.',
+            'Isi pengaturan: <em>Execute as (Jalankan sebagai)</em> = <strong>Me (Saya)</strong>, dan <em>Who has access (Yang memiliki akses)</em> = <strong>Anyone (Siapa saja)</strong> → klik <strong>Deploy</strong>.',
+            'Jika muncul pop-up <em>Authorize access</em>: klik <strong>Authorize</strong> → pilih akun Google Anda → klik <strong>Advanced (Lanjutan)</strong> → klik <strong>Go to SakuRapi Webhook (unsafe)</strong> → klik <strong>Allow (Izinkan)</strong>.',
+            'Salin <strong>Web app URL</strong> yang berakhiran <code>/exec</code> (contoh: <code>https://script.google.com/macros/s/AKfycb.../exec</code>). <em>(Alternatif trafik tinggi: gunakan Tab kode 2 Firebase Cloud Function).</em>'
+          ]
+        },
+        {
+          title: 'Langkah 6 · Pasang URL Webhook di Midtrans & di Dashboard Admin SakuRapi',
+          desc: 'Menghubungkan Midtrans ke server Webhook agar setiap pembayaran lunas langsung dilaporkan otomatis.',
+          substeps: [
+            'Kembali ke Dashboard Midtrans → buka menu <strong>Settings → Configuration</strong>.',
+            'Cari kolom <strong>Payment Notification URL</strong> (dan <strong>Recurring Notification URL</strong> jika ada).',
+            'Tempel URL Web App dari Langkah 5 lalu tambahkan parameter secret di ujungnya: <code>https://script.google.com/macros/s/AKfycb.../exec?secret=sakurapi_secret_2026</code> (sesuaikan dengan Webhook Secret yang Anda buat di Langkah 4).',
+            'Scroll ke bawah di Midtrans lalu klik <strong>Update / Simpan</strong>.',
+            'Kembali ke Dashboard Admin SakuRapi → Tab <strong>💳 Rekening &amp; Sistem Bayar</strong> → tempel URL Webhook yang sama ke kolom <strong>URL Webhook Server Anda</strong> → klik <strong>💾 Simpan Pengaturan</strong>.'
+          ]
+        },
+        {
+          title: 'Langkah 7 · Aktifkan Email Otomatis & Kunci Keamanan Database (Firestore Rules)',
+          desc: 'Agar user menerima email aktivasi otomatis dan mustahil mengakali status aktif sendiri dari browser.',
+          substeps: [
+            '<strong>Email Otomatis (Tab 1):</strong> Buka Tab <strong>📱 Kontak &amp; Sosmed</strong> → lipatan <em>"Lihat 5 baris kode Google Apps Script"</em> → klik <strong>📋 Salin Kode</strong> → deploy sebagai Web App (Access: Anyone) di <code>script.google.com</code> → tempel URL-nya ke kolom <strong>Google Apps Script Webhook URL</strong> → klik <strong>🧪 Tes Email</strong> untuk memastikan email masuk.',
+            '<strong>Kunci Anti-Bypass (Firestore Rules):</strong> Di kotak hitam bawah Tab ini, klik tab <strong>3. Firestore Rules (Anti-Bypass)</strong> → klik <strong>📋 Salin Kode</strong>.',
+            'Buka <code>console.firebase.google.com</code> → pilih project <strong>sakurapi-pro</strong> → menu <strong>Firestore Database</strong> → klik tab <strong>Rules</strong> → ganti seluruh isinya dengan kode yang disalin → klik <strong>Publish</strong>.'
+          ]
+        },
+        {
+          title: 'Langkah 8 · Uji Coba di Simulator Midtrans & Pindah ke Mode Production (Live)',
+          desc: 'Pastikan seluruh sistem berjalan otomatis 100% sebelum menerima pembayaran nyata dari pelanggan.',
+          substeps: [
+            'Tekan tombol <strong>🧪 Tes Koneksi URL Webhook</strong> di bawah ini dan pastikan muncul notifikasi server aktif/merespons.',
+            'Coba daftar 1 akun percobaan di halaman utama SakuRapi → pada modal pembayaran, klik tombol <strong>💳 Bayar via Midtrans</strong> untuk mendapatkan QRIS / Nomor VA Sandbox.',
+            'Buka <code>simulator.sandbox.midtrans.com</code> → pilih metode yang tadi dipilih (misal <strong>QRIS</strong> atau <strong>BCA Virtual Account</strong>) → tempel nomor VA / URL QRIS → klik <strong>Inquire → Pay</strong> untuk menyimulasikan pembayaran lunas.',
+            'Tunggu 3–10 detik: periksa layar SakuRapi Anda (akan otomatis terbuka & masuk), cek Tab <strong>👥 Akun Terdaftar</strong> (status otomatis berubah menjadi <strong>Aktif</strong>), dan cek kotak masuk email akun uji coba.',
+            'Jika uji coba sukses: pindah mode Midtrans di pojok kiri atas ke <strong>Production</strong> → salin ulang <strong>Client Key Production</strong>, buat <strong>Payment Link Production</strong>, tempel <strong>Payment Notification URL</strong> di Settings Production Midtrans → perbarui di Tab 2 Admin (ubah Environment ke <strong>Production</strong>) → klik <strong>⚡ Aktifkan Mode Pembayaran Otomatis</strong> di bawah!'
+          ]
+        }
       ];
+
+      let activeAdmCodeTab = 'apps_script';
+
+      function getGeneratedAdminCode(tab) {
+        const provider = adminCfg.gatewayProvider || 'Midtrans';
+        const secret = (adminCfg.webhookSecret || 'GANTI_WEBHOOK_SECRET_ANDA').trim();
+        const emailHook = (adminCfg.emailWebhookUrl || '').trim();
+        const projectId = 'sakurapi-pro';
+
+        if (tab === 'apps_script') {
+          return {
+            code: `// =========================================================================
+// SAKURAPI AUTO-PAYMENT WEBHOOK (GOOGLE APPS SCRIPT — GRATIS TANPA BLAZE)
+// Provider Terpilih : ${provider}
+// Project Firebase  : ${projectId}
+// =========================================================================
+// CARA PASANG:
+// 1. Buka https://script.google.com -> New Project -> tempel semua kode ini.
+// 2. Klik Deploy -> New deployment -> Web app -> Execute as: Me -> Access: Anyone.
+// 3. Salin URL .../exec ke Dashboard ${provider} (Webhook URL) & Tab 2 Admin SakuRapi.
+
+var WEBHOOK_SECRET = "${secret}";
+var FIREBASE_PROJECT_ID = "${projectId}";
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({
+    ok: true,
+    service: "SakuRapi Payment Webhook",
+    provider: "${provider}",
+    timestamp: new Date().toISOString()
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse((e.postData && e.postData.contents) || "{}");
+
+    // 1. Validasi token/secret jika dikirim lewat query ?secret=... atau body
+    var reqSecret = (e.parameter && e.parameter.secret) || payload.webhook_secret || payload.callback_token || "";
+    if (WEBHOOK_SECRET && WEBHOOK_SECRET !== "GANTI_WEBHOOK_SECRET_ANDA" && reqSecret && reqSecret !== WEBHOOK_SECRET) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Invalid secret" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. Deteksi status LUNAS lintas gateway (Midtrans, Xendit, Tripay, Duitku, Mayar)
+    var st = String(payload.transaction_status || payload.status || payload.payment_status || "").toUpperCase();
+    var isPaid = ["SETTLEMENT", "CAPTURE", "PAID", "SUCCESS", "COMPLETED", "00"].indexOf(st) !== -1;
+    if (!isPaid) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, ignored: true, status: st }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 3. Ambil UID, Email, Nama, dan Order ID dari metadata gateway
+    var uid = payload.custom_field1 || (payload.metadata && payload.metadata.uid) || payload.uid || "";
+    var email = payload.customer_email || (payload.customer && payload.customer.email) || payload.email || "";
+    var name = payload.customer_name || (payload.customer && payload.customer.name) || "Pengguna SakuRapi";
+    var orderId = payload.order_id || payload.external_id || payload.merchant_ref || payload.id || ("PAY-" + Date.now());
+
+    if (!uid) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "UID user tidak ditemukan di payload" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 4. Update status akun di Firestore menjadi ACTIVE (1 tahun dari hari ini)
+    var until = new Date();
+    until.setFullYear(until.getFullYear() + 1);
+    var untilIso = until.toISOString().slice(0, 10);
+
+    var fsUrl = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT_ID +
+      "/databases/(default)/documents/users/" + encodeURIComponent(uid) +
+      "?updateMask.fieldPaths=paymentStatus&updateMask.fieldPaths=activeUntil&updateMask.fieldPaths=note&updateMask.fieldPaths=paidOrderId";
+
+    UrlFetchApp.fetch(fsUrl, {
+      method: "patch",
+      contentType: "application/json",
+      headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+      payload: JSON.stringify({
+        fields: {
+          paymentStatus: { stringValue: "active" },
+          activeUntil: { stringValue: untilIso },
+          paidOrderId: { stringValue: String(orderId) },
+          note: { stringValue: "Lunas Otomatis via ${provider} (" + orderId + ")" }
+        }
+      }),
+      muteHttpExceptions: true
+    });
+
+    // 5. Kirim Email Aktivasi Otomatis ke Client
+    if (email) {
+      MailApp.sendEmail(
+        email,
+        "Akun SakuRapi All-Access Anda Sudah AKTIF!",
+        "Halo Kak " + name + ",\n\nPembayaran Anda (" + orderId + ") telah terkonfirmasi LUNAS oleh server ${provider}.\nAkun SakuRapi Anda (" + email + ") kini otomatis AKTIF sampai " + untilIso + ".\n\nSilakan masuk kembali ke aplikasi SakuRapi.\n\nSalam hangat,\nTim SakuRapi"
+      );
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, activated: uid, activeUntil: untilIso }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`,
+            note: 'Cocok jika belum upgrade Firebase ke Blaze Plan. Deploy sebagai Web App di <strong>script.google.com</strong> (Access: Anyone), lalu tempel URL <code>.../exec?secret=' + escapeHtml(secret) + '</code> di dashboard ' + escapeHtml(provider) + ' dan di Tab 2 Dashboard Admin.'
+          };
+        }
+
+        if (tab === 'cloud_fn') {
+          return {
+            code: `// =========================================================================
+// SAKURAPI AUTO-PAYMENT WEBHOOK (FIREBASE CLOUD FUNCTION v2)
+// Provider: ${provider} | Project: ${projectId}
+// Jalankan: firebase deploy --only functions:paymentWebhook
+// =========================================================================
+const { onRequest } = require("firebase-functions/v2/https");
+const admin = require("firebase-admin");
+admin.initializeApp();
+
+const WEBHOOK_SECRET = "${secret}";
+const EMAIL_WEBHOOK_URL = "${emailHook}";
+
+exports.paymentWebhook = onRequest({ cors: true }, async (req, res) => {
+  if (req.method === "GET") {
+    return res.status(200).json({ ok: true, service: "SakuRapi paymentWebhook", provider: "${provider}" });
+  }
+
+  try {
+    const body = req.body || {};
+    const headerToken = req.headers["x-callback-token"] || req.headers["x-webhook-secret"] || req.query.secret || "";
+    if (WEBHOOK_SECRET && WEBHOOK_SECRET !== "GANTI_WEBHOOK_SECRET_ANDA" && headerToken && headerToken !== WEBHOOK_SECRET) {
+      return res.status(403).json({ ok: false, error: "Invalid webhook secret" });
+    }
+
+    // Cek status lunas dari Midtrans / Xendit / Tripay / Duitku / Mayar
+    const rawStatus = String(body.transaction_status || body.status || body.payment_status || "").toUpperCase();
+    const isPaid = ["SETTLEMENT", "CAPTURE", "PAID", "SUCCESS", "COMPLETED", "00"].includes(rawStatus);
+    if (!isPaid) return res.status(200).json({ ok: true, ignored: true, status: rawStatus });
+
+    const uid = body.custom_field1 || body.metadata?.uid || body.uid || "";
+    const orderId = body.order_id || body.external_id || body.merchant_ref || body.id || ("PAY-" + Date.now());
+    if (!uid) return res.status(400).json({ ok: false, error: "Missing uid" });
+
+    const until = new Date();
+    until.setFullYear(until.getFullYear() + 1);
+    const activeUntil = until.toISOString().slice(0, 10);
+
+    const userRef = admin.firestore().doc(\`users/\${uid}\`);
+    const snap = await userRef.get();
+    const uData = snap.exists ? (snap.data() || {}) : {};
+
+    await userRef.set({
+      paymentStatus: "active",
+      activeUntil,
+      paidOrderId: String(orderId),
+      note: \`Lunas Otomatis via ${provider} (\${orderId})\`,
+      activatedAt: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    // Trigger email aktivasi otomatis jika Webhook Email diisi di Admin Dashboard
+    const targetEmail = uData.email || body.customer_email || body.email || "";
+    if (EMAIL_WEBHOOK_URL && targetEmail) {
+      await fetch(EMAIL_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to_email: targetEmail,
+          to_name: uData.name || "Pengguna SakuRapi",
+          subject: "Akun SakuRapi All-Access Anda Sudah AKTIF!",
+          message: \`Halo Kak \${uData.name || "Pengguna"}, pembayaran Anda (\${orderId}) telah dikonfirmasi LUNAS oleh ${provider}. Akun Anda kini AKTIF sampai \${activeUntil}.\`,
+          active_until: activeUntil
+        })
+      }).catch(() => {});
+    }
+
+    return res.status(200).json({ ok: true, activated: uid, activeUntil });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});`,
+            note: 'Rekomendasi terbaik untuk trafik tinggi. Setelah <code>firebase deploy --only functions</code>, tempel URL Cloud Function ke dashboard <strong>' + escapeHtml(provider) + '</strong> dan kolom <strong>URL Webhook Server Anda</strong> di Tab 2.'
+          };
+        }
+
+        return {
+          code: `// =========================================================================
+// FIRESTORE SECURITY RULES — ANTI-BYPASS KONFIRMASI CLIENT
+// Pasang di Firebase Console -> Firestore Database -> Rules -> Publish
+// =========================================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Konfigurasi publik admin (hanya baca oleh client, tulis oleh admin)
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Dokumen akun pengguna: client BOLEH daftar dengan status 'pending',
+    // tetapi DILARANG mengubah paymentStatus menjadi 'active' dari browser!
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.paymentStatus == 'pending';
+
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.paymentStatus == resource.data.paymentStatus
+        && request.resource.data.activeUntil == resource.data.activeUntil;
+    }
+  }
+}`,
+          note: '<strong>Wajib dipasang</strong> agar tidak ada pengguna yang bisa memanipulasi <code>paymentStatus</code> menjadi <code>active</code> lewat Inspect/Console browser. Server Webhook (Firebase Admin SDK / Cloud Function) otomatis melewati rules ini dan tetap bisa mengaktifkan akun setelah pembayaran lunas.'
+        };
+      }
+
+      function renderAdminWebhookCode() {
+        const pre = document.getElementById('admWebhookSnippet');
+        const note = document.getElementById('admCodeTabNote');
+        if (!pre) return;
+        const out = getGeneratedAdminCode(activeAdmCodeTab);
+        pre.textContent = out.code;
+        if (note) note.innerHTML = out.note;
+        document.querySelectorAll('.adm-code-tab').forEach(btn => {
+          const isAct = btn.dataset.codeTab === activeAdmCodeTab;
+          btn.className = isAct
+            ? 'adm-code-tab px-3 py-1.5 rounded-xl text-[11px] font-bold bg-[#431C42] text-white border border-white/20'
+            : 'adm-code-tab px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700';
+        });
+      }
 
       function renderAdminBankRows() {
         const list = document.getElementById('admBankList');
@@ -8849,15 +9354,24 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
       function renderAdminAutoGuide() {
         const box = document.getElementById('admAutoGuideSteps');
         if (!box) return;
-        if (!Array.isArray(adminCfg.autoStepsDone)) adminCfg.autoStepsDone = [false, false, false, false, false];
+        if (!Array.isArray(adminCfg.autoStepsDone) || adminCfg.autoStepsDone.length < AUTO_PAY_STEPS.length) {
+          const prev = Array.isArray(adminCfg.autoStepsDone) ? adminCfg.autoStepsDone : [];
+          adminCfg.autoStepsDone = AUTO_PAY_STEPS.map((_, i) => Boolean(prev[i]));
+        }
         box.innerHTML = AUTO_PAY_STEPS.map((st, idx) => `
-          <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/80 cursor-pointer hover:border-[#431C42]/40 transition">
-            <input type="checkbox" data-adm-step="${idx}" class="mt-1 w-4 h-4 accent-[#431C42] rounded" ${adminCfg.autoStepsDone[idx] ? 'checked' : ''} />
-            <div class="space-y-0.5">
-              <p class="text-xs font-extrabold text-[#1E1B24]">${st.title}</p>
-              <p class="text-[11px] text-slate-500 leading-relaxed">${st.desc}</p>
-            </div>
-          </label>`).join('');
+          <div class="p-3.5 rounded-2xl bg-white border ${adminCfg.autoStepsDone[idx] ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200/80'} space-y-2 transition">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" data-adm-step="${idx}" class="mt-0.5 w-4 h-4 accent-[#431C42] rounded shrink-0" ${adminCfg.autoStepsDone[idx] ? 'checked' : ''} />
+              <div class="space-y-0.5 flex-1">
+                <p class="text-xs font-extrabold text-[#1E1B24]">${st.title}</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">${st.desc}</p>
+              </div>
+            </label>
+            ${Array.isArray(st.substeps) && st.substeps.length ? `
+              <ol class="pl-7 space-y-1.5 list-decimal text-[11px] text-slate-600 leading-relaxed marker:font-bold marker:text-[#431C42]">
+                ${st.substeps.map(s => `<li>${s}</li>`).join('')}
+              </ol>` : ''}
+          </div>`).join('');
       }
 
       function openAdminDashboard() {
@@ -8885,9 +9399,20 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         document.getElementById('admGatewayEnv').value = adminCfg.gatewayEnv || 'Sandbox';
         document.getElementById('admQrisMerchant').value = adminCfg.qrisMerchant || 'SAKURAPI INDONESIA';
         document.getElementById('admGatewayKey').value = adminCfg.gatewayKey || '';
+        const gwChk = document.getElementById('admGatewayCheckoutUrl');
+        const gwWh = document.getElementById('admPaymentWebhookUrl');
+        const gwSt = document.getElementById('admGatewayStatusUrl');
+        const gwSec = document.getElementById('admWebhookSecret');
+        const gwEmb = document.getElementById('admGatewayCustomEmbed');
+        if (gwChk) gwChk.value = adminCfg.gatewayCheckoutUrl || '';
+        if (gwWh) gwWh.value = adminCfg.paymentWebhookUrl || '';
+        if (gwSt) gwSt.value = adminCfg.gatewayStatusUrl || '';
+        if (gwSec) gwSec.value = adminCfg.webhookSecret || '';
+        if (gwEmb) gwEmb.value = adminCfg.gatewayCustomEmbed || '';
         document.getElementById('admPriceAllAccess').value = formatRpInput(adminCfg.priceAllAccess || 99000);
         renderAdminBankRows();
         renderAdminAutoGuide();
+        renderAdminWebhookCode();
         loadAdminUsersList();
         document.getElementById('adminDashboardModal').classList.remove('hidden');
         if (window.lucide) lucide.createIcons();
@@ -9338,8 +9863,12 @@ service cloud.firestore {
       document.getElementById('admAutoGuideSteps').addEventListener('change', e => {
         const cb = e.target.closest('[data-adm-step]');
         if (!cb) return;
-        if (!Array.isArray(adminCfg.autoStepsDone)) adminCfg.autoStepsDone = [false, false, false, false, false];
+        if (!Array.isArray(adminCfg.autoStepsDone) || adminCfg.autoStepsDone.length < AUTO_PAY_STEPS.length) {
+          const prev = Array.isArray(adminCfg.autoStepsDone) ? adminCfg.autoStepsDone : [];
+          adminCfg.autoStepsDone = AUTO_PAY_STEPS.map((_, i) => Boolean(prev[i]));
+        }
         adminCfg.autoStepsDone[Number(cb.dataset.admStep)] = cb.checked;
+        renderAdminAutoGuide();
       });
 
       const btnSwAuto = document.getElementById('btnAdmSwitchToAuto');
@@ -9374,7 +9903,13 @@ service cloud.firestore {
         adminCfg.gatewayEnv = document.getElementById('admGatewayEnv').value;
         adminCfg.qrisMerchant = document.getElementById('admQrisMerchant').value.trim() || 'SAKURAPI INDONESIA';
         adminCfg.gatewayKey = document.getElementById('admGatewayKey').value.trim();
+        adminCfg.gatewayCheckoutUrl = (document.getElementById('admGatewayCheckoutUrl')?.value || '').trim();
+        adminCfg.paymentWebhookUrl = (document.getElementById('admPaymentWebhookUrl')?.value || '').trim();
+        adminCfg.gatewayStatusUrl = (document.getElementById('admGatewayStatusUrl')?.value || '').trim();
+        adminCfg.webhookSecret = (document.getElementById('admWebhookSecret')?.value || '').trim();
+        adminCfg.gatewayCustomEmbed = (document.getElementById('admGatewayCustomEmbed')?.value || '').trim();
         adminCfg.priceAllAccess = parseRpInput(document.getElementById('admPriceAllAccess').value) || 99000;
+        renderAdminWebhookCode();
 
         try { localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(adminCfg)); } catch (e) {}
         applyAdminConfigToLanding();
@@ -9393,18 +9928,79 @@ service cloud.firestore {
         showToast('Pengaturan Admin berhasil disimpan!');
       });
 
-      // ==================== DYNAMIC CHECKOUT MODAL (MENGIKUTI PILIHAN PEMBAYARAN YANG DIAKTIFKAN ADMIN) ====================
+      // ==================== DYNAMIC CHECKOUT MODAL (SERVER/WEBHOOK-ONLY AUTO CONFIRMATION) ====================
       let checkoutState = {
         accountInfo: null,
         activeTab: 'manual_wa',
         autoChannel: 'qris',
         vaBank: 'BCA',
-        vaSeed: String(Date.now()).slice(-10)
+        vaSeed: String(Date.now()).slice(-10),
+        orderId: ''
       };
+      let checkoutStatusUnsub = null;
 
-      function getVaNumberForBank(bank, seed) {
-        const prefixes = { BCA: '8808', BRI: '2621', Mandiri: '8902', BNI: '8277' };
-        return (prefixes[bank] || '8808') + seed;
+      function stopCheckoutStatusListener() {
+        if (typeof checkoutStatusUnsub === 'function') {
+          try { checkoutStatusUnsub(); } catch (e) {}
+          checkoutStatusUnsub = null;
+        }
+      }
+
+      async function handleServerConfirmedActivation() {
+        stopCheckoutStatusListener();
+        const modal = document.getElementById('checkoutModal');
+        if (modal) modal.classList.add('hidden');
+        const u = pendingNewlyRegisteredUser;
+        if (u && u.email && u.tempPass && window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.login) {
+          authInProgress = true;
+          try {
+            const loggedIn = await window.SakuCloud.login(u.email, u.tempPass);
+            pendingNewlyRegisteredUser = null;
+            await loginAsUser(loggedIn, true);
+            showToast('🎉 Pembayaran terkonfirmasi oleh server! Akun SakuRapi Anda kini AKTIF.');
+            return;
+          } catch (err) {
+            pendingNewlyRegisteredUser = null;
+            openLandingAuthModal('login');
+            showToast('🎉 Pembayaran terkonfirmasi! Silakan login dengan email dan sandi Anda.');
+            return;
+          } finally {
+            authInProgress = false;
+          }
+        }
+        pendingNewlyRegisteredUser = null;
+        openLandingAuthModal('login');
+        showToast('🎉 Pembayaran terkonfirmasi oleh server! Silakan login ke akun Anda.');
+      }
+
+      function startCheckoutStatusListener(accountInfo) {
+        stopCheckoutStatusListener();
+        if (!accountInfo || !accountInfo.uid) return;
+        if (window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.subscribeUserDoc) {
+          checkoutStatusUnsub = window.SakuCloud.subscribeUserDoc(accountInfo.uid, async (docData) => {
+            if (docData && docData.paymentStatus === 'active') {
+              await handleServerConfirmedActivation();
+            }
+          });
+        }
+      }
+
+      function buildGatewayPaymentUrl(accountInfo, price) {
+        const base = (adminCfg.gatewayCheckoutUrl || '').trim();
+        if (!base) return '';
+        try {
+          const url = new URL(base);
+          if (checkoutState.orderId) url.searchParams.set('order_id', checkoutState.orderId);
+          if (accountInfo && accountInfo.uid) url.searchParams.set('uid', accountInfo.uid);
+          if (accountInfo && accountInfo.email) url.searchParams.set('email', accountInfo.email);
+          if (accountInfo && accountInfo.name) url.searchParams.set('name', accountInfo.name);
+          if (accountInfo && accountInfo.phone) url.searchParams.set('phone', accountInfo.phone);
+          url.searchParams.set('amount', String(price));
+          url.searchParams.set('channel', checkoutState.autoChannel === 'va' ? `VA_${checkoutState.vaBank}` : 'QRIS');
+          return url.toString();
+        } catch (e) {
+          return base;
+        }
       }
 
       function renderCheckoutBody() {
@@ -9435,51 +10031,68 @@ service cloud.firestore {
           if (checkoutState.autoChannel === 'qris' && !allowQris && allowVa) checkoutState.autoChannel = 'va';
           if (checkoutState.autoChannel === 'va' && !allowVa && allowQris) checkoutState.autoChannel = 'qris';
 
+          const providerName = adminCfg.gatewayProvider || 'Midtrans';
+          const payUrl = buildGatewayPaymentUrl(accountInfo, price);
+          const customEmbed = (adminCfg.gatewayCustomEmbed || '').trim();
+          const hasGatewayReady = Boolean(payUrl || customEmbed);
+
           const channelTabs = (allowQris && allowVa) ? `
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-chk-auto-ch="qris" class="p-2.5 rounded-2xl border-2 text-xs font-extrabold transition ${checkoutState.autoChannel === 'qris' ? 'border-[#431C42] bg-[#FCEAE6]/50 text-[#431C42]' : 'border-slate-200 text-slate-600'}">📱 QRIS Instan</button>
               <button type="button" data-chk-auto-ch="va" class="p-2.5 rounded-2xl border-2 text-xs font-extrabold transition ${checkoutState.autoChannel === 'va' ? 'border-[#431C42] bg-[#FCEAE6]/50 text-[#431C42]' : 'border-slate-200 text-slate-600'}">🏦 Virtual Account</button>
             </div>` : '';
 
-          const vaNum = getVaNumberForBank(checkoutState.vaBank, checkoutState.vaSeed);
-          const autoContent = checkoutState.autoChannel === 'qris' ? `
-            <div class="rounded-2xl bg-[#FAF8FA] border border-[#EFEAF0] p-4 text-center space-y-2.5">
-              <p class="text-xs font-extrabold text-[#431C42]">QRIS · ${escapeHtml(adminCfg.qrisMerchant || 'SAKURAPI INDONESIA')}</p>
-              <div class="w-36 h-36 mx-auto bg-white p-2.5 rounded-2xl border border-slate-200 grid grid-cols-5 gap-1">
-                <div class="bg-[#1E1B24] rounded-xs col-span-2 row-span-2"></div><div class="bg-slate-200 rounded-xs"></div><div class="bg-[#1E1B24] rounded-xs col-span-2 row-span-2"></div>
-                <div class="bg-[#1E1B24] rounded-xs"></div><div class="bg-[#431C42] rounded-xs col-span-2"></div><div class="bg-slate-200 rounded-xs"></div><div class="bg-[#1E1B24] rounded-xs"></div>
-                <div class="bg-[#1E1B24] rounded-xs col-span-2 row-span-2"></div><div class="bg-[#431C42] rounded-xs"></div><div class="bg-slate-200 rounded-xs"></div><div class="bg-[#1E1B24] rounded-xs"></div>
-                <div class="bg-[#1E1B24] rounded-xs"></div><div class="bg-[#1E1B24] rounded-xs col-span-2"></div>
-              </div>
-              <p class="text-[11px] text-slate-500">Scan QRIS pakai GoPay, OVO, DANA, ShopeePay, atau Mobile Banking</p>
-            </div>` : `
-            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+          const vaBankPicker = checkoutState.autoChannel === 'va' ? `
+            <div class="space-y-1.5">
               <p class="text-[11px] font-bold text-slate-600">Pilih Bank Virtual Account:</p>
               <div class="grid grid-cols-4 gap-1.5">
                 ${['BCA', 'BRI', 'Mandiri', 'BNI'].map(bk => `
                   <button type="button" data-chk-va-bank="${bk}" class="py-1.5 rounded-xl text-[11px] font-extrabold border transition ${checkoutState.vaBank === bk ? 'bg-[#431C42] text-white border-[#431C42]' : 'bg-white text-slate-600 border-slate-200'}">${bk}</button>
                 `).join('')}
               </div>
-              <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-[10px] font-bold text-slate-400">Nomor VA ${escapeHtml(checkoutState.vaBank)}</p>
-                  <p class="font-mono text-sm font-extrabold text-[#1E1B24]">${vaNum}</p>
-                </div>
-                <button type="button" data-copy-text="${vaNum}" class="px-3 py-1.5 rounded-xl bg-[#FCEAE6] text-[#431C42] text-[11px] font-bold">Salin VA</button>
+            </div>` : '';
+
+          const gatewayActionBox = hasGatewayReady ? `
+            <div class="rounded-2xl bg-[#FAF8FA] border border-[#EFEAF0] p-4 space-y-3">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 font-semibold">Order ID Tagihan</span>
+                <span class="font-mono font-extrabold text-[#431C42]">${escapeHtml(checkoutState.orderId)}</span>
               </div>
-              <p class="text-[11px] text-slate-500">Nominal <strong>${formatRpRaw(price)}</strong> akan terdeteksi otomatis setelah transfer berhasil.</p>
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500 font-semibold">Merchant / Metode</span>
+                <span class="font-bold text-[#1E1B24]">${escapeHtml(adminCfg.qrisMerchant || 'SAKURAPI INDONESIA')} · ${checkoutState.autoChannel === 'va' ? 'VA ' + escapeHtml(checkoutState.vaBank) : 'QRIS'}</span>
+              </div>
+              ${vaBankPicker}
+              ${payUrl ? `
+                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-full bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md transition">
+                  <span>💳 Bayar ${formatRpRaw(price)} via ${escapeHtml(providerName)} →</span>
+                </a>` : ''}
+              ${customEmbed ? `<div id="checkoutCustomEmbedBox" class="pt-1">${customEmbed}</div>` : ''}
+            </div>` : `
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-xs text-amber-900">
+              <p class="font-extrabold">⚙️ Gateway Pembayaran Otomatis Belum Dihubungkan</p>
+              <p class="text-[11px] leading-relaxed">Admin belum memasukkan <strong>Payment Link / URL Checkout</strong> atau <strong>Kode Embed Gateway</strong> di Dashboard Admin → Tab <em>Rekening &amp; Sistem Bayar</em>.</p>
+              <p class="text-[11px] text-amber-700">Untuk keamanan, client tidak dapat mengaktifkan akun sendiri sebelum pembayaran benar-benar terkonfirmasi oleh server ${escapeHtml(providerName)}.</p>
             </div>`;
 
           body.innerHTML = `
             ${accBanner}
             ${modePickerHtml}
             <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center justify-between">
-              <span>⚡ Pembayaran Otomatis (${escapeHtml(adminCfg.gatewayProvider || 'Midtrans')})</span>
+              <span>⚡ Pembayaran Otomatis (${escapeHtml(providerName)})</span>
               <span class="px-2 py-0.5 rounded-full bg-white text-[10px]">${escapeHtml(adminCfg.gatewayEnv || 'Sandbox')}</span>
             </div>
             ${channelTabs}
-            ${autoContent}
-            <button type="button" id="btnCheckoutVerifyAuto" class="w-full py-3.5 rounded-full bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold shadow-md transition">⚡ Konfirmasi Pembayaran &amp; Aktifkan Akun Otomatis →</button>`;
+            ${gatewayActionBox}
+            <div id="checkoutLiveWaitBox" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-[#431C42]">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span>Menunggu Konfirmasi Otomatis dari Server ${escapeHtml(providerName)}...</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">Selesaikan pembayaran pada halaman resmi ${escapeHtml(providerName)}. Begitu server gateway mengirim sinyal <strong>Lunas</strong> ke Webhook, akun Anda otomatis aktif &amp; masuk tanpa perlu konfirmasi manual.</p>
+            </div>
+            <button type="button" id="btnCheckoutCheckStatus" class="w-full py-3 rounded-full bg-white hover:bg-slate-50 border-2 border-[#431C42] text-[#431C42] text-xs font-extrabold transition">🔄 Cek Status Pembayaran dari Server</button>
+            <button type="button" id="btnCheckoutClosePending" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Tutup &amp; Login Nanti Setelah Lunas</button>`;
         } else {
           const banks = adminCfg.bankAccounts || [];
           const waPhone = (adminCfg.phone || '6281234567890').replace(/[^\d]/g, '');
@@ -9520,11 +10133,14 @@ service cloud.firestore {
         checkoutState.activeTab = mode === 'manual_wa' ? 'manual_wa' : 'auto_va_qris';
         checkoutState.autoChannel = adminCfg.enableQris !== false ? 'qris' : 'va';
         checkoutState.vaSeed = String(Date.now()).slice(-10);
+        const uidShort = accountInfo && accountInfo.uid ? String(accountInfo.uid).slice(0, 6).toUpperCase() : 'USER';
+        checkoutState.orderId = `SR-${uidShort}-${String(Date.now()).slice(-6)}`;
 
         document.getElementById('checkoutPlanBadge').textContent = 'SAKURAPI ALL-ACCESS · SEMUA FITUR';
         document.getElementById('checkoutPriceText').textContent = `${formatRpRaw(price)} /tahun`;
         renderCheckoutBody();
         document.getElementById('checkoutModal').classList.remove('hidden');
+        startCheckoutStatusListener(accountInfo);
       }
 
       // Clicking Pricing CTA opens integrated Register (Step 1) -> Payment (Step 2)
@@ -9533,17 +10149,75 @@ service cloud.firestore {
       });
       const btnCloseChk = document.getElementById('btnCloseCheckoutModal');
       if (btnCloseChk) btnCloseChk.addEventListener('click', () => {
+        stopCheckoutStatusListener();
         document.getElementById('checkoutModal').classList.add('hidden');
         if (pendingNewlyRegisteredUser) {
-          showToast('Akun terdaftar (Menunggu ACC / Pembayaran). Silakan login setelah akun aktif.', 'info');
+          showToast('Akun terdaftar (Menunggu konfirmasi pembayaran dari server / Admin).', 'info');
         }
       });
 
+      document.querySelectorAll('.adm-code-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeAdmCodeTab = btn.dataset.codeTab || 'apps_script';
+          renderAdminWebhookCode();
+        });
+      });
+
+      ['admGatewayProvider', 'admWebhookSecret', 'admEmailWebhookUrl'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+          adminCfg.gatewayProvider = document.getElementById('admGatewayProvider')?.value || 'Midtrans';
+          adminCfg.webhookSecret = (document.getElementById('admWebhookSecret')?.value || '').trim();
+          adminCfg.emailWebhookUrl = (document.getElementById('admEmailWebhookUrl')?.value || '').trim();
+          renderAdminWebhookCode();
+        });
+      });
+
       const btnCopyWh = document.getElementById('btnCopyWebhookCode');
-      if (btnCopyWh) btnCopyWh.addEventListener('click', () => {
+      if (btnCopyWh) btnCopyWh.addEventListener('click', async () => {
         const txt = document.getElementById('admWebhookSnippet')?.textContent || '';
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
-        showToast('Kode Webhook berhasil disalin!');
+        const ok = await copyTextReliably(txt);
+        if (ok) {
+          btnCopyWh.textContent = '✓ Kode Tersalin!';
+          showToast('Kode siap pakai berhasil disalin ke clipboard!');
+          setTimeout(() => { btnCopyWh.textContent = '📋 Salin Kode'; }, 2000);
+        } else {
+          showToast('Gagal menyalin otomatis. Coba tekan sekali lagi.', 'error');
+        }
+      });
+
+      const btnCopyEmScript = document.getElementById('btnCopyEmailScript');
+      if (btnCopyEmScript) btnCopyEmScript.addEventListener('click', async () => {
+        const txt = document.getElementById('admEmailScriptSnippet')?.textContent || '';
+        const ok = await copyTextReliably(txt);
+        if (ok) {
+          btnCopyEmScript.textContent = '✓ Tersalin!';
+          showToast('Kode Apps Script Email berhasil disalin!');
+          setTimeout(() => { btnCopyEmScript.textContent = '📋 Salin Kode'; }, 2000);
+        } else {
+          showToast('Gagal menyalin otomatis. Coba tekan sekali lagi.', 'error');
+        }
+      });
+
+      const btnTestWh = document.getElementById('btnTestPaymentWebhook');
+      if (btnTestWh) btnTestWh.addEventListener('click', async () => {
+        const url = (document.getElementById('admPaymentWebhookUrl')?.value || adminCfg.paymentWebhookUrl || '').trim();
+        if (!url) {
+          showToast('Isi dulu "URL Webhook Server Anda" di Tab Rekening & Sistem Bayar.', 'error');
+          return;
+        }
+        btnTestWh.disabled = true;
+        btnTestWh.textContent = 'Menguji koneksi webhook...';
+        try {
+          const resp = await fetch(url, { method: 'GET' });
+          if (resp.ok) showToast('✅ Server Webhook aktif & merespons dengan baik!');
+          else showToast(`Webhook merespons status HTTP ${resp.status}. Pastikan akses Web App = Anyone.`, 'info');
+        } catch (err) {
+          showToast('Permintaan terkirim (CORS dibatasi browser). Pastikan URL Web App sudah aktif saat dibuka di tab baru.', 'info');
+        } finally {
+          btnTestWh.disabled = false;
+          btnTestWh.textContent = '🧪 Tes Koneksi URL Webhook';
+        }
       });
 
       const btnTestEm = document.getElementById('btnTestAutoEmail');
@@ -9583,69 +10257,48 @@ service cloud.firestore {
         const cp = e.target.closest('[data-copy-text]');
         if (cp) {
           const t = cp.dataset.copyText;
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => {});
-          else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-          showToast('Nomor berhasil disalin!');
+          const ok = await copyTextReliably(t);
+          if (ok) showToast('Nomor berhasil disalin!');
+          else showToast('Gagal menyalin otomatis. Coba tekan lagi.', 'error');
           return;
         }
         if (e.target.closest('#btnCheckoutClosePending')) {
+          stopCheckoutStatusListener();
           document.getElementById('checkoutModal').classList.add('hidden');
           pendingNewlyRegisteredUser = null;
           openLandingAuthModal('login');
-          showToast('Kirim bukti transfer ke WA Admin lalu tunggu ACC untuk login.', 'info');
+          showToast('Akun akan otomatis aktif begitu pembayaran dikonfirmasi oleh server / Admin.', 'info');
           return;
         }
-        if (e.target.closest('#btnCheckoutVerifyAuto')) {
-          const btnV = e.target.closest('#btnCheckoutVerifyAuto');
-          btnV.disabled = true;
-          btnV.textContent = 'Memverifikasi pembayaran otomatis...';
-          const methodLabel = checkoutState.autoChannel === 'qris'
-            ? `QRIS (${adminCfg.gatewayProvider || 'Midtrans'})`
-            : `VA ${checkoutState.vaBank} (${adminCfg.gatewayProvider || 'Midtrans'})`;
-          const nextUntil = getOneYearLaterISO();
-          const u = pendingNewlyRegisteredUser;
-          if (u && u.email && u.tempPass && window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.login) {
-            authInProgress = true;
-            try {
-              const loggedIn = await window.SakuCloud.login(u.email, u.tempPass);
-              await window.SakuCloud.updateUserProfile(loggedIn.uid, {
-                paymentStatus: 'active',
-                activeUntil: nextUntil,
-                note: `Aktif Otomatis via ${methodLabel}`
-              });
-              await sendAccountActivatedEmail({ ...u, activeUntil: nextUntil }, `Pembayaran Otomatis ${methodLabel}`);
-              pendingNewlyRegisteredUser = null;
-              document.getElementById('checkoutModal').classList.add('hidden');
-              await loginAsUser(loggedIn, true);
-              showToast('🎉 Pembayaran otomatis berhasil! Akun Anda kini AKTIF & email notif terkirim.');
-              return;
-            } catch (err) {
-              showToast('Gagal verifikasi otomatis ke Cloud. Pastikan koneksi stabil & coba lagi.', 'error');
-              btnV.disabled = false;
-              btnV.textContent = '⚡ Konfirmasi Pembayaran & Aktifkan Akun Otomatis →';
-              return;
-            } finally {
-              authInProgress = false;
+        if (e.target.closest('#btnCheckoutCheckStatus')) {
+          const btnCheck = e.target.closest('#btnCheckoutCheckStatus');
+          btnCheck.disabled = true;
+          btnCheck.textContent = 'Mengecek konfirmasi server...';
+          try {
+            const acc = checkoutState.accountInfo;
+            const statusUrl = (adminCfg.gatewayStatusUrl || '').trim();
+            if (statusUrl && acc) {
+              try {
+                const checkUrl = new URL(statusUrl);
+                if (checkoutState.orderId) checkUrl.searchParams.set('order_id', checkoutState.orderId);
+                if (acc.uid) checkUrl.searchParams.set('uid', acc.uid);
+                await fetch(checkUrl.toString(), { method: 'GET' });
+              } catch (err) {}
             }
-          } else if (u && u.email) {
-            const users = getUsers();
-            const idx = users.findIndex(x => (x.email || '').toLowerCase() === u.email.toLowerCase());
-            if (idx >= 0) {
-              users[idx].paymentStatus = 'active';
-              users[idx].activeUntil = nextUntil;
-              users[idx].note = `Aktif Otomatis via ${methodLabel}`;
-              saveUsers(users);
+            if (acc && acc.uid && window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.loadUserData) {
+              const latest = await window.SakuCloud.loadUserData(acc.uid);
+              if (latest && latest.paymentStatus === 'active') {
+                await handleServerConfirmedActivation();
+                return;
+              }
             }
-            await sendAccountActivatedEmail({ ...u, activeUntil: nextUntil }, `Pembayaran Otomatis ${methodLabel}`);
-            pendingNewlyRegisteredUser = null;
-            document.getElementById('checkoutModal').classList.add('hidden');
-            await loginAsUser({ ...u, paymentStatus: 'active', activeUntil: nextUntil }, true);
-            showToast('🎉 Pembayaran otomatis berhasil! Akun Anda kini AKTIF.');
-            return;
+            showToast(`Belum ada konfirmasi lunas dari server ${adminCfg.gatewayProvider || 'Payment Gateway'}. Jika baru saja membayar, tunggu 5-30 detik lalu cek lagi.`, 'info');
+          } catch (err) {
+            showToast('Gagal mengecek status ke server. Pastikan koneksi internet stabil.', 'error');
+          } finally {
+            btnCheck.disabled = false;
+            btnCheck.textContent = '🔄 Cek Status Pembayaran dari Server';
           }
-          document.getElementById('checkoutModal').classList.add('hidden');
-          pendingNewlyRegisteredUser = null;
-          openLandingAuthModal('login');
         }
       });
 
