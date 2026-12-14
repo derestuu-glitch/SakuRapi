@@ -9229,6 +9229,67 @@ function activateUserInFirestore(uid, orderId, email, name) {
 
 function doGet(e) {
   var params = (e && e.parameter) || {};
+
+  // Mode Buat Transaksi Snap Otomatis (?action=create_snap) — Langsung Muncul QRIS / VA Tanpa Isi Nama/HP/Email Lagi!
+  if (params.action === "create_snap") {
+    if (!MIDTRANS_SERVER_KEY) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "MIDTRANS_SERVER_KEY belum diisi di Kode.gs" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    try {
+      var snapApi = MIDTRANS_IS_PRODUCTION
+        ? "https://app.midtrans.com/snap/v1/transactions"
+        : "https://app.sandbox.midtrans.com/snap/v1/transactions";
+      var orderId = String(params.order_id || ("SR-" + Date.now())).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+      var grossAmount = Math.max(1000, parseInt(params.amount || "99000", 10) || 99000);
+      var cleanName = String(params.name || "Pengguna SakuRapi").replace(/[^a-zA-Z0-9 .'-]/g, "").trim().slice(0, 45) || "Pengguna SakuRapi";
+      var cleanEmail = String(params.email || "").trim();
+      if (cleanEmail.indexOf("@") === -1) cleanEmail = "user@sakurapi.id";
+      var cleanPhone = String(params.phone || "").replace(/[^0-9]/g, "");
+      if (cleanPhone.length < 8 || cleanPhone.length > 15) cleanPhone = "081234567890";
+      var ch = String(params.channel || "").toUpperCase();
+      var enabledPay = ["other_qris", "gopay", "shopeepay", "bca_va", "bri_va", "echannel", "bni_va"];
+      if (ch === "QRIS") enabledPay = ["other_qris", "gopay", "shopeepay"];
+      else if (ch === "VA_BCA") enabledPay = ["bca_va"];
+      else if (ch === "VA_BRI") enabledPay = ["bri_va"];
+      else if (ch === "VA_MANDIRI") enabledPay = ["echannel"];
+      else if (ch === "VA_BNI") enabledPay = ["bni_va"];
+
+      var snapBody = {
+        transaction_details: { order_id: orderId, gross_amount: grossAmount },
+        item_details: [{ id: "SAKURAPI_ALL_ACCESS", price: grossAmount, quantity: 1, name: "SakuRapi All-Access (1 Tahun)" }],
+        customer_details: { first_name: cleanName, email: cleanEmail, phone: cleanPhone },
+        custom_field1: String(params.uid || ""),
+        enabled_payments: enabledPay
+      };
+
+      var snapResp = UrlFetchApp.fetch(snapApi, {
+        method: "post",
+        contentType: "application/json",
+        headers: {
+          Authorization: "Basic " + Utilities.base64Encode(MIDTRANS_SERVER_KEY + ":"),
+          Accept: "application/json"
+        },
+        payload: JSON.stringify(snapBody),
+        muteHttpExceptions: true
+      });
+      var snapData = JSON.parse(snapResp.getContentText() || "{}");
+      if (snapData && snapData.redirect_url) {
+        return ContentService.createTextOutput(JSON.stringify({
+          ok: true,
+          token: snapData.token || "",
+          redirect_url: snapData.redirect_url,
+          order_id: orderId
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: snapData.error_messages || snapData }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
   // Mode Cek Status Pembayaran (?action=check_status&order_id=...&uid=...)
   if (params.action === "check_status" && params.order_id && MIDTRANS_SERVER_KEY) {
     try {
@@ -10189,6 +10250,10 @@ service cloud.firestore {
       function buildGatewayPaymentUrl(accountInfo, price) {
         const base = (adminCfg.gatewayCheckoutUrl || '').trim();
         if (!base) return '';
+        // Midtrans Static Payment Links menolak query param tambahan (memicu "invalid data in customer details")
+        if (/midtrans\.com\/payment-links/i.test(base)) {
+          return base;
+        }
         try {
           const url = new URL(base);
           if (checkoutState.orderId) url.searchParams.set('order_id', checkoutState.orderId);
@@ -10201,6 +10266,49 @@ service cloud.firestore {
           return url.toString();
         } catch (e) {
           return base;
+        }
+      }
+
+      let snapLoadSeq = 0;
+      async function loadDynamicMidtransSnapIfAvailable(accountInfo, price) {
+        const whUrl = (adminCfg.paymentWebhookUrl || '').trim();
+        const provider = adminCfg.gatewayProvider || 'Midtrans';
+        const customEmbed = (adminCfg.gatewayCustomEmbed || '').trim();
+        if (!whUrl || provider !== 'Midtrans' || customEmbed) return;
+        const seq = ++snapLoadSeq;
+        const iframe = document.getElementById('checkoutGatewayIframe');
+        const linkBtn = document.getElementById('btnOpenGatewayPay');
+        const statusNote = document.getElementById('checkoutIframeHint');
+        if (statusNote) statusNote.textContent = '⏳ Menghubungkan Midtrans Snap otomatis (tanpa isi ulang data diri)...';
+        try {
+          const u = new URL(whUrl);
+          u.searchParams.set('action', 'create_snap');
+          const uidShort = accountInfo && accountInfo.uid ? String(accountInfo.uid).slice(0, 6).toUpperCase() : 'USER';
+          const freshOrder = `SR-${uidShort}-${String(Date.now()).slice(-6)}`;
+          checkoutState.orderId = freshOrder;
+          const ordEl = document.getElementById('checkoutOrderIdText');
+          if (ordEl) ordEl.textContent = freshOrder;
+          u.searchParams.set('order_id', freshOrder);
+          if (accountInfo && accountInfo.uid) u.searchParams.set('uid', accountInfo.uid);
+          if (accountInfo && accountInfo.name) u.searchParams.set('name', accountInfo.name);
+          if (accountInfo && accountInfo.email) u.searchParams.set('email', accountInfo.email);
+          if (accountInfo && accountInfo.phone) u.searchParams.set('phone', accountInfo.phone);
+          u.searchParams.set('amount', String(price));
+          u.searchParams.set('channel', checkoutState.autoChannel === 'va' ? `VA_${checkoutState.vaBank}` : 'QRIS');
+
+          const resp = await fetch(u.toString(), { method: 'GET' });
+          const data = await resp.json();
+          if (seq !== snapLoadSeq) return;
+          if (data && data.ok && data.redirect_url) {
+            if (iframe) iframe.src = data.redirect_url;
+            if (linkBtn) linkBtn.href = data.redirect_url;
+            if (statusNote) statusNote.textContent = '✓ QRIS & Virtual Account siap dibayar langsung (data akun sudah terisi otomatis).';
+            return;
+          }
+          if (statusNote) statusNote.textContent = 'QRIS & Nomor VA tampil di atas. (Isi MIDTRANS_SERVER_KEY di Kode.gs agar melewati form nama/HP/email otomatis).';
+        } catch (err) {
+          if (seq !== snapLoadSeq) return;
+          if (statusNote) statusNote.textContent = 'QRIS & Nomor VA tampil di atas. Jika tidak termuat di browser Anda, gunakan tombol Buka di Tab Baru.';
         }
       }
 
@@ -10235,7 +10343,8 @@ service cloud.firestore {
           const providerName = adminCfg.gatewayProvider || 'Midtrans';
           const payUrl = buildGatewayPaymentUrl(accountInfo, price);
           const customEmbed = (adminCfg.gatewayCustomEmbed || '').trim();
-          const hasGatewayReady = Boolean(payUrl || customEmbed);
+          const hasSnapWebhook = Boolean((adminCfg.paymentWebhookUrl || '').trim() && providerName === 'Midtrans');
+          const hasGatewayReady = Boolean(payUrl || customEmbed || hasSnapWebhook);
 
           const channelTabs = (allowQris && allowVa) ? `
             <div class="grid grid-cols-2 gap-2">
@@ -10257,7 +10366,7 @@ service cloud.firestore {
             <div class="rounded-2xl bg-[#FAF8FA] border border-[#EFEAF0] p-4 space-y-3">
               <div class="flex items-center justify-between text-[11px]">
                 <span class="text-slate-500 font-semibold">Order ID Tagihan</span>
-                <span class="font-mono font-extrabold text-[#431C42]">${escapeHtml(checkoutState.orderId)}</span>
+                <span id="checkoutOrderIdText" class="font-mono font-extrabold text-[#431C42]">${escapeHtml(checkoutState.orderId)}</span>
               </div>
               <div class="flex items-center justify-between text-[11px]">
                 <span class="text-slate-500 font-semibold">Merchant / Metode</span>
@@ -10266,15 +10375,15 @@ service cloud.firestore {
               ${vaBankPicker}
               ${customEmbed ? `
                 <div id="checkoutCustomEmbedBox" class="rounded-2xl overflow-hidden border border-slate-200 bg-white">${customEmbed}</div>
-              ` : (payUrl && adminCfg.embedInlineMode !== false ? `
+              ` : ((payUrl || hasSnapWebhook) && adminCfg.embedInlineMode !== false ? `
                 <div class="space-y-1.5">
                   <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white">
-                    <iframe src="${escapeHtml(payUrl)}" class="w-full h-[440px] border-0 bg-white" allow="payment *; clipboard-write" loading="lazy" title="Pembayaran ${escapeHtml(providerName)}"></iframe>
+                    <iframe id="checkoutGatewayIframe" src="${escapeHtml(payUrl || 'about:blank')}" class="w-full h-[460px] border-0 bg-white" allow="payment *; clipboard-write" loading="lazy" title="Pembayaran ${escapeHtml(providerName)}"></iframe>
                   </div>
-                  <p class="text-[10px] text-slate-400 text-center">QRIS &amp; Nomor VA tampil langsung di atas. Jika tidak termuat di browser Anda, gunakan tombol di bawah:</p>
+                  <p id="checkoutIframeHint" class="text-[10px] text-slate-400 text-center">QRIS &amp; Nomor VA tampil langsung di atas. Jika tidak termuat di browser Anda, gunakan tombol di bawah:</p>
                 </div>` : '')}
-              ${payUrl ? `
-                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-full ${customEmbed || adminCfg.embedInlineMode !== false ? 'bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42]' : 'bg-[#431C42] hover:bg-[#2F112E] text-white shadow-md'} text-xs font-extrabold flex items-center justify-center gap-2 transition">
+              ${(payUrl || hasSnapWebhook) ? `
+                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl || '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-full ${customEmbed || adminCfg.embedInlineMode !== false ? 'bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42]' : 'bg-[#431C42] hover:bg-[#2F112E] text-white shadow-md'} text-xs font-extrabold flex items-center justify-center gap-2 transition">
                   <span>${customEmbed || adminCfg.embedInlineMode !== false ? '↗️ Buka Halaman Bayar di Tab Baru' : `💳 Bayar ${formatRpRaw(price)} via ${escapeHtml(providerName)} →`}</span>
                 </a>` : ''}
             </div>` : `
@@ -10302,6 +10411,9 @@ service cloud.firestore {
             </div>
             <button type="button" id="btnCheckoutCheckStatus" class="w-full py-3 rounded-full bg-white hover:bg-slate-50 border-2 border-[#431C42] text-[#431C42] text-xs font-extrabold transition">🔄 Cek Status Pembayaran dari Server</button>
             <button type="button" id="btnCheckoutClosePending" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Tutup &amp; Login Nanti Setelah Lunas</button>`;
+          if (hasSnapWebhook && !customEmbed && adminCfg.embedInlineMode !== false) {
+            loadDynamicMidtransSnapIfAvailable(accountInfo, price);
+          }
         } else {
           const banks = adminCfg.bankAccounts || [];
           const waPhone = (adminCfg.phone || '6281234567890').replace(/[^\d]/g, '');
