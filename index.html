@@ -1342,14 +1342,29 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">URL Cek Status Server (Opsional — Read-Only Verification)</label>
-                  <input id="admGatewayStatusUrl" type="url" placeholder="https://.../checkPaymentStatus (opsional)" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
-                  <p class="text-[10px] text-slate-400 mt-1">Jika kosong, tombol <strong>Cek Status Pembayaran</strong> di layar client langsung membaca status terbaru dari Firestore secara real-time.</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <label class="block text-xs font-semibold text-slate-600">URL Cek Status Server / Payment Status URL (Opsional)</label>
+                    <button type="button" id="btnCopyWebhookToStatusUrl" class="px-2.5 py-1 rounded-lg bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42] text-[10px] font-extrabold transition">✨ Pakai URL Webhook sebagai Link Status</button>
+                  </div>
+                  <input id="admGatewayStatusUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec (sama dengan URL Webhook)" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
+                  <p class="text-[10px] text-slate-400 mt-1">Bisa memakai <strong>URL Webhook yang sama</strong> (kode Apps Script/Cloud Function sudah mendukung <code>?action=check_status</code>). Jika kosong, aplikasi otomatis membaca status langsung dari Firestore secara real-time.</p>
                 </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Embed / Widget Pembayaran dari Gateway (Opsional — Tinggal Tempel)</label>
-                  <textarea id="admGatewayCustomEmbed" rows="3" placeholder="Tempel kode tombol bayar / iframe / QRIS resmi dari Midtrans, Mayar, Tripay, atau Xendit di sini jika ada (tanpa perlu edit file HTML)..." class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl"></textarea>
-                  <p class="text-[10px] text-slate-400 mt-1">Kode yang ditempel di sini otomatis tampil di dalam modal pembayaran client saat mode Otomatis aktif.</p>
+                <div class="p-3 rounded-xl bg-[#FAF8FA] border border-[#EFEAF0] space-y-2.5">
+                  <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input id="admEmbedInlineMode" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#431C42] rounded shrink-0" checked />
+                    <div class="text-xs">
+                      <p class="font-extrabold text-[#431C42]">🖼️ Tampilkan QRIS &amp; Nomor VA Langsung di Dalam Aplikasi (Mode Embed In-App)</p>
+                      <p class="text-[10px] text-slate-500 mt-0.5">Otomatis menampilkan halaman bayar (QRIS &amp; VA) langsung di dalam modal SakuRapi lewat iframe, disertai tombol cadangan buka di tab baru.</p>
+                    </div>
+                  </label>
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                      <label class="block text-xs font-semibold text-slate-600">Kode Embed / Iframe Pembayaran dari Gateway (Opsional — Tinggal Tempel)</label>
+                      <button type="button" id="btnAutoGenEmbedIframe" class="px-2.5 py-1 rounded-lg bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42] text-[10px] font-extrabold transition">✨ Buat Iframe Otomatis dari Link Bayar</button>
+                    </div>
+                    <textarea id="admGatewayCustomEmbed" rows="3" placeholder="Tempel kode <iframe> dari Mayar / Midtrans / Tripay / Xendit di sini, atau klik tombol Buat Iframe Otomatis di atas..." class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl bg-white"></textarea>
+                    <p class="text-[10px] text-slate-400 mt-1">Panduan lengkap cara mendapatkan link &amp; kode embed agar QRIS + nomor VA muncul langsung ada di Tab <strong>⚡ Tahapan Otomatis (Langkah 4)</strong>.</p>
+                  </div>
                 </div>
               </div>
 
@@ -1407,8 +1422,8 @@
           <!-- TAB 4: PANDUAN TAHAPAN MENGAKTIFKAN PEMBAYARAN OTOMATIS (SERVER WEBHOOK) -->
           <div id="admin-panel-panduan" class="admin-panel hidden space-y-3.5">
             <div class="p-4 rounded-2xl bg-[#FCEAE6] border border-[#F3D2CA] text-xs text-[#431C42] space-y-1">
-              <p class="font-extrabold text-sm">⚡ Panduan Lengkap Dari Nol (8 Langkah: Midtrans API Key, Payment Link, Webhook &amp; Live)</p>
-              <p>Ikuti 8 langkah berurutan di bawah ini (centang tiap langkah yang selesai). Semua pengkodean sudah tersedia di kotak generator bawah dan bisa langsung disalin dengan 1 klik, serta seluruh URL/Key cukup diinput melalui Dashboard Admin.</p>
+              <p class="font-extrabold text-sm">⚡ Panduan Lengkap Dari Nol (9 Langkah: Midtrans API Key, Link Embed QRIS/VA, Payment Link, Webhook &amp; Live)</p>
+              <p>Ikuti 9 langkah berurutan di bawah ini (centang tiap langkah yang selesai). Semua pengkodean sudah tersedia di kotak generator bawah dan bisa langsung disalin dengan 1 klik, serta seluruh URL/Key cukup diinput melalui Dashboard Admin.</p>
             </div>
 
             <!-- Checklist 6 Tahapan Lengkap -->
@@ -8876,6 +8891,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         paymentWebhookUrl: '',
         gatewayStatusUrl: '',
         webhookSecret: '',
+        embedInlineMode: true,
         gatewayCustomEmbed: '',
         emailWebhookUrl: '',
         emailJsService: '',
@@ -8884,7 +8900,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         bankAccounts: [
           { id: 'bnk_1', bank: 'Bank BRI', number: '0000-01-000000-50-0', holder: 'Admin SakuRapi' }
         ],
-        autoStepsDone: [false, false, false, false, false, false, false, false]
+        autoStepsDone: [false, false, false, false, false, false, false, false, false]
       };
 
       let adminCfg = JSON.parse(JSON.stringify(DEFAULT_ADMIN_CFG));
@@ -9077,7 +9093,17 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           ]
         },
         {
-          title: 'Langkah 4 · Input Semua Data ke Tab "💳 Rekening & Sistem Bayar" (Dashboard Admin)',
+          title: 'Langkah 4 · Cara Mendapatkan Link & Kode Embed agar QRIS + Nomor VA Muncul Langsung di Aplikasi',
+          desc: 'Pilih salah satu cara di bawah sesuai Payment Gateway yang Anda pakai agar QRIS & nomor VA langsung tampil di dalam modal SakuRapi.',
+          substeps: [
+            '<strong>A. Dari Mayar (Paling Mudah — Mendukung Embed Iframe Penuh):</strong> Masuk <code>mayar.id</code> → buat <strong>Produk Digital / SaaS</strong> (harga Rp 99.000) → aktifkan kanal QRIS &amp; VA → klik tombol <strong>Bagikan / Embed</strong> → pilih tab <strong>Embed (Iframe)</strong> → salin kode <code>&lt;iframe ...&gt;&lt;/iframe&gt;</code> → tempel langsung ke kolom <strong>Kode Embed / Iframe Pembayaran</strong> di Tab 2 Admin.',
+            '<strong>B. Dari Midtrans (Payment Link → Mode Embed In-App):</strong> Setelah membuat Payment Link di Langkah 3, salin URL <code>https://app.midtrans.com/payment-links/...</code> (atau <code>app.sandbox.midtrans.com/...</code>) → tempel di kolom <strong>Link Halaman Bayar</strong> pada Tab 2 Admin → centang <strong>🖼️ Tampilkan QRIS &amp; Nomor VA Langsung di Dalam Aplikasi</strong> (atau klik tombol <strong>✨ Buat Iframe Otomatis dari Link Bayar</strong>). <em>(Catatan: jika browser memblokir iframe Midtrans, tombol cadangan "Buka Halaman Bayar di Tab Baru" otomatis tampil tepat di bawahnya).</em>',
+            '<strong>C. Dari Xendit / Tripay / Duitku:</strong> Di dashboard <strong>Xendit</strong> (menu <em>Payment Links → + Create</em>) atau <strong>Tripay / Duitku</strong> (menu <em>Payment Link / Checkout URL</em>), aktifkan QRIS &amp; VA lalu salin URL checkout-nya → tempel di kolom <strong>Link Halaman Bayar</strong> Tab 2 Admin dan klik <strong>✨ Buat Iframe Otomatis</strong>.',
+            '<strong>D. Cara Cek Hasilnya:</strong> Klik <strong>💾 Simpan Pengaturan</strong> di pojok kanan bawah (pastikan muncul <strong>🟢✓ Tersimpan Online di Firebase Cloud</strong>), lalu coba klik <strong>Daftar</strong> di halaman utama—modal pembayaran otomatis menampilkan QRIS &amp; pilihan Virtual Account langsung di dalam aplikasi.'
+          ]
+        },
+        {
+          title: 'Langkah 5 · Input Semua Data ke Tab "💳 Rekening & Sistem Bayar" (Dashboard Admin)',
           desc: 'Tinggal input lewat Dashboard Admin SakuRapi tanpa perlu mengedit kode HTML aplikasi.',
           substeps: [
             'Di Dashboard Admin ini, klik Tab <strong>💳 Rekening &amp; Sistem Bayar</strong>.',
@@ -9090,7 +9116,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           ]
         },
         {
-          title: 'Langkah 5 · Deploy Server Webhook Otomatis (Gratis via Google Apps Script)',
+          title: 'Langkah 6 · Deploy Server Webhook Otomatis (Gratis via Google Apps Script)',
           desc: 'Server ini yang menerima sinyal "LUNAS" dari Midtrans dan otomatis mengubah status akun user di Firestore menjadi Aktif.',
           substeps: [
             'Gulir ke kotak hitam <strong>Generator Kode Siap Pakai</strong> di bawah halaman ini → klik tab <strong>1. Google Apps Script (Gratis)</strong> → tekan tombol <strong>📋 Salin Kode</strong> (Provider, Project ID <code>sakurapi-pro</code>, dan Webhook Secret Anda sudah terisi otomatis).',
@@ -9103,18 +9129,18 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           ]
         },
         {
-          title: 'Langkah 6 · Pasang URL Webhook di Midtrans & di Dashboard Admin SakuRapi',
-          desc: 'Menghubungkan Midtrans ke server Webhook agar setiap pembayaran lunas langsung dilaporkan otomatis.',
+          title: 'Langkah 7 · Pasang URL Webhook & Cara Mendapatkan Link Payment Status',
+          desc: 'Menghubungkan notifikasi lunas dari Midtrans sekaligus menyiapkan Link Cek Status Server (1 URL untuk 2 fungsi).',
           substeps: [
-            'Kembali ke Dashboard Midtrans → buka menu <strong>Settings → Configuration</strong>.',
-            'Cari kolom <strong>Payment Notification URL</strong> (dan <strong>Recurring Notification URL</strong> jika ada).',
-            'Tempel URL Web App dari Langkah 5 lalu tambahkan parameter secret di ujungnya: <code>https://script.google.com/macros/s/AKfycb.../exec?secret=sakurapi_secret_2026</code> (sesuaikan dengan Webhook Secret yang Anda buat di Langkah 4).',
-            'Scroll ke bawah di Midtrans lalu klik <strong>Update / Simpan</strong>.',
-            'Kembali ke Dashboard Admin SakuRapi → Tab <strong>💳 Rekening &amp; Sistem Bayar</strong> → tempel URL Webhook yang sama ke kolom <strong>URL Webhook Server Anda</strong> → klik <strong>💾 Simpan Pengaturan</strong>.'
+            '<strong>Pasang Webhook di Midtrans:</strong> Buka Dashboard Midtrans → menu <strong>Settings → Configuration</strong> → cari kolom <strong>Payment Notification URL</strong> → tempel URL Web App dari Langkah 6 ditambah secret: <code>https://script.google.com/macros/s/AKfycb.../exec?secret=sakurapi_secret_2026</code> → klik <strong>Update / Simpan</strong>.',
+            '<strong>Simpan URL Webhook di Admin:</strong> Kembali ke Tab <strong>💳 Rekening &amp; Sistem Bayar</strong> → tempel URL Web App Anda di kolom <strong>URL Webhook Server Anda</strong>.',
+            '<strong>Cara Mendapatkan Link Payment Status (Cek Status Server):</strong> Anda <em>tidak perlu</em> membuat server baru! Kode Apps Script pada Langkah 6 sudah memiliki fungsi cek status otomatis (<code>?action=check_status</code>) pada URL yang sama.',
+            'Agar Link Payment Status bisa mengecek langsung ke server Midtrans: buka kembali <code>Kode.gs</code> di <code>script.google.com</code> → isi variabel <code>MIDTRANS_SERVER_KEY</code> dengan <strong>Server Key</strong> dari Midtrans (<em>Settings → Access Keys</em>) → klik <strong>Deploy → Manage deployments → ikon Pensil → Version: New version → Deploy</strong>.',
+            'Kembali ke Tab <strong>💳 Rekening &amp; Sistem Bayar</strong> → tekan tombol <strong>✨ Pakai URL Webhook sebagai Link Status</strong> di samping kolom <strong>URL Cek Status Server</strong> → klik <strong>💾 Simpan Pengaturan</strong>. <em>(Catatan: jika kolom Link Payment Status dibiarkan kosong, tombol Cek Status client tetap aman membaca status lunas dari Firestore secara real-time).</em>'
           ]
         },
         {
-          title: 'Langkah 7 · Aktifkan Email Otomatis & Kunci Keamanan Database (Firestore Rules)',
+          title: 'Langkah 8 · Aktifkan Email Otomatis & Kunci Keamanan Database (Firestore Rules)',
           desc: 'Agar user menerima email aktivasi otomatis dan mustahil mengakali status aktif sendiri dari browser.',
           substeps: [
             '<strong>Email Otomatis (Tab 1):</strong> Buka Tab <strong>📱 Kontak &amp; Sosmed</strong> → lipatan <em>"Lihat 5 baris kode Google Apps Script"</em> → klik <strong>📋 Salin Kode</strong> → deploy sebagai Web App (Access: Anyone) di <code>script.google.com</code> → tempel URL-nya ke kolom <strong>Google Apps Script Webhook URL</strong> → klik <strong>🧪 Tes Email</strong> untuk memastikan email masuk.',
@@ -9123,7 +9149,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           ]
         },
         {
-          title: 'Langkah 8 · Uji Coba di Simulator Midtrans & Pindah ke Mode Production (Live)',
+          title: 'Langkah 9 · Uji Coba di Simulator Midtrans & Pindah ke Mode Production (Live)',
           desc: 'Pastikan seluruh sistem berjalan otomatis 100% sebelum menerima pembayaran nyata dari pelanggan.',
           substeps: [
             'Tekan tombol <strong>🧪 Tes Koneksi URL Webhook</strong> di bawah ini dan pastikan muncul notifikasi server aktif/merespons.',
@@ -9157,11 +9183,79 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
 
 var WEBHOOK_SECRET = "${secret}";
 var FIREBASE_PROJECT_ID = "${projectId}";
+var MIDTRANS_SERVER_KEY = ""; // Opsional: isi Server Key Midtrans (Settings -> Access Keys) agar link ini juga bisa cek status langsung ke Midtrans!
+var MIDTRANS_IS_PRODUCTION = ${adminCfg.gatewayEnv === 'Production' ? 'true' : 'false'};
+
+function activateUserInFirestore(uid, orderId, email, name) {
+  var until = new Date();
+  until.setFullYear(until.getFullYear() + 1);
+  var untilIso = until.toISOString().slice(0, 10);
+  var fsUrl = "https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT_ID +
+    "/databases/(default)/documents/users/" + encodeURIComponent(uid) +
+    "?updateMask.fieldPaths=paymentStatus&updateMask.fieldPaths=activeUntil&updateMask.fieldPaths=note&updateMask.fieldPaths=paidOrderId";
+  UrlFetchApp.fetch(fsUrl, {
+    method: "patch",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() },
+    payload: JSON.stringify({
+      fields: {
+        paymentStatus: { stringValue: "active" },
+        activeUntil: { stringValue: untilIso },
+        paidOrderId: { stringValue: String(orderId) },
+        note: { stringValue: "Lunas Otomatis via ${provider} (" + orderId + ")" }
+      }
+    }),
+    muteHttpExceptions: true
+  });
+  if (email) {
+    MailApp.sendEmail(
+      email,
+      "Akun SakuRapi All-Access Anda Sudah AKTIF!",
+      [
+        "Halo Kak " + (name || "Pengguna SakuRapi") + ",",
+        "",
+        "Pembayaran Anda (" + orderId + ") telah terkonfirmasi LUNAS oleh server ${provider}.",
+        "Akun SakuRapi Anda (" + email + ") kini otomatis AKTIF sampai " + untilIso + ".",
+        "",
+        "Silakan masuk kembali ke aplikasi SakuRapi.",
+        "",
+        "Salam hangat,",
+        "Tim SakuRapi"
+      ].join("\\n")
+    );
+  }
+  return untilIso;
+}
 
 function doGet(e) {
+  var params = (e && e.parameter) || {};
+  // Mode Cek Status Pembayaran (?action=check_status&order_id=...&uid=...)
+  if (params.action === "check_status" && params.order_id && MIDTRANS_SERVER_KEY) {
+    try {
+      var baseApi = MIDTRANS_IS_PRODUCTION ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
+      var authHeader = "Basic " + Utilities.base64Encode(MIDTRANS_SERVER_KEY + ":");
+      var resp = UrlFetchApp.fetch(baseApi + "/v2/" + encodeURIComponent(params.order_id) + "/status", {
+        method: "get",
+        headers: { Authorization: authHeader, Accept: "application/json" },
+        muteHttpExceptions: true
+      });
+      var data = JSON.parse(resp.getContentText() || "{}");
+      var st = String(data.transaction_status || "").toUpperCase();
+      if ((st === "SETTLEMENT" || st === "CAPTURE") && params.uid) {
+        var untilIso = activateUserInFirestore(params.uid, params.order_id, params.email || "", params.name || "");
+        return ContentService.createTextOutput(JSON.stringify({ ok: true, paid: true, status: st, activeUntil: untilIso }))
+          .setMimeType(ContentService.MimeType.JSON);
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, paid: false, status: st || "PENDING" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
   return ContentService.createTextOutput(JSON.stringify({
     ok: true,
-    service: "SakuRapi Payment Webhook",
+    service: "SakuRapi Payment Webhook & Status Checker",
     provider: "${provider}",
     timestamp: new Date().toISOString()
   })).setMimeType(ContentService.MimeType.JSON);
@@ -9447,11 +9541,13 @@ service cloud.firestore {
         const gwSt = document.getElementById('admGatewayStatusUrl');
         const gwSec = document.getElementById('admWebhookSecret');
         const gwEmb = document.getElementById('admGatewayCustomEmbed');
+        const gwInl = document.getElementById('admEmbedInlineMode');
         if (gwChk) gwChk.value = adminCfg.gatewayCheckoutUrl || '';
         if (gwWh) gwWh.value = adminCfg.paymentWebhookUrl || '';
         if (gwSt) gwSt.value = adminCfg.gatewayStatusUrl || '';
         if (gwSec) gwSec.value = adminCfg.webhookSecret || '';
         if (gwEmb) gwEmb.value = adminCfg.gatewayCustomEmbed || '';
+        if (gwInl) gwInl.checked = adminCfg.embedInlineMode !== false;
         document.getElementById('admPriceAllAccess').value = formatRpInput(adminCfg.priceAllAccess || 99000);
         renderAdminBankRows();
         renderAdminAutoGuide();
@@ -9938,6 +10034,34 @@ service cloud.firestore {
         renderAdminAutoGuide();
       });
 
+      const btnUseWhStatus = document.getElementById('btnCopyWebhookToStatusUrl');
+      if (btnUseWhStatus) btnUseWhStatus.addEventListener('click', () => {
+        const wh = (document.getElementById('admPaymentWebhookUrl')?.value || '').trim();
+        if (!wh) {
+          showToast('Isi dulu kolom "URL Webhook Server Anda" di atas!', 'error');
+          return;
+        }
+        const stEl = document.getElementById('admGatewayStatusUrl');
+        if (stEl) stEl.value = wh;
+        showToast('✨ URL Webhook disalin ke Link Payment Status! Klik Simpan Pengaturan.');
+      });
+
+      const btnGenIframe = document.getElementById('btnAutoGenEmbedIframe');
+      if (btnGenIframe) btnGenIframe.addEventListener('click', () => {
+        const url = (document.getElementById('admGatewayCheckoutUrl')?.value || '').trim();
+        if (!url) {
+          showToast('Tempel dulu Link Halaman Bayar / Payment Link di kolom atas!', 'error');
+          return;
+        }
+        const ta = document.getElementById('admGatewayCustomEmbed');
+        if (ta) {
+          ta.value = `<iframe src="${url}" class="w-full h-[460px] rounded-2xl border border-slate-200 bg-white" allow="payment *; clipboard-write" loading="lazy"></iframe>`;
+        }
+        const cbInl = document.getElementById('admEmbedInlineMode');
+        if (cbInl) cbInl.checked = true;
+        showToast('✨ Kode Iframe Embed otomatis dibuat! Klik Simpan Pengaturan untuk menyimpan online.');
+      });
+
       const btnSwAuto = document.getElementById('btnAdmSwitchToAuto');
       if (btnSwAuto) btnSwAuto.addEventListener('click', () => {
         document.querySelectorAll('input[name="admPaymentMode"]').forEach(r => { r.checked = r.value === 'auto_va_qris'; });
@@ -9974,6 +10098,8 @@ service cloud.firestore {
         adminCfg.paymentWebhookUrl = (document.getElementById('admPaymentWebhookUrl')?.value || '').trim();
         adminCfg.gatewayStatusUrl = (document.getElementById('admGatewayStatusUrl')?.value || '').trim();
         adminCfg.webhookSecret = (document.getElementById('admWebhookSecret')?.value || '').trim();
+        const gwInlSave = document.getElementById('admEmbedInlineMode');
+        adminCfg.embedInlineMode = gwInlSave ? gwInlSave.checked : true;
         adminCfg.gatewayCustomEmbed = (document.getElementById('admGatewayCustomEmbed')?.value || '').trim();
         adminCfg.priceAllAccess = parseRpInput(document.getElementById('admPriceAllAccess').value) || 99000;
         renderAdminWebhookCode();
@@ -10138,11 +10264,19 @@ service cloud.firestore {
                 <span class="font-bold text-[#1E1B24]">${escapeHtml(adminCfg.qrisMerchant || 'SAKURAPI INDONESIA')} · ${checkoutState.autoChannel === 'va' ? 'VA ' + escapeHtml(checkoutState.vaBank) : 'QRIS'}</span>
               </div>
               ${vaBankPicker}
+              ${customEmbed ? `
+                <div id="checkoutCustomEmbedBox" class="rounded-2xl overflow-hidden border border-slate-200 bg-white">${customEmbed}</div>
+              ` : (payUrl && adminCfg.embedInlineMode !== false ? `
+                <div class="space-y-1.5">
+                  <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white">
+                    <iframe src="${escapeHtml(payUrl)}" class="w-full h-[440px] border-0 bg-white" allow="payment *; clipboard-write" loading="lazy" title="Pembayaran ${escapeHtml(providerName)}"></iframe>
+                  </div>
+                  <p class="text-[10px] text-slate-400 text-center">QRIS &amp; Nomor VA tampil langsung di atas. Jika tidak termuat di browser Anda, gunakan tombol di bawah:</p>
+                </div>` : '')}
               ${payUrl ? `
-                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-full bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md transition">
-                  <span>💳 Bayar ${formatRpRaw(price)} via ${escapeHtml(providerName)} →</span>
+                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl)}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-full ${customEmbed || adminCfg.embedInlineMode !== false ? 'bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42]' : 'bg-[#431C42] hover:bg-[#2F112E] text-white shadow-md'} text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                  <span>${customEmbed || adminCfg.embedInlineMode !== false ? '↗️ Buka Halaman Bayar di Tab Baru' : `💳 Bayar ${formatRpRaw(price)} via ${escapeHtml(providerName)} →`}</span>
                 </a>` : ''}
-              ${customEmbed ? `<div id="checkoutCustomEmbedBox" class="pt-1">${customEmbed}</div>` : ''}
             </div>` : `
             <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-xs text-amber-900">
               <p class="font-extrabold">⚙️ Gateway Pembayaran Otomatis Belum Dihubungkan</p>
@@ -10238,10 +10372,11 @@ service cloud.firestore {
         });
       });
 
-      ['admGatewayProvider', 'admWebhookSecret', 'admEmailWebhookUrl'].forEach(id => {
+      ['admGatewayProvider', 'admGatewayEnv', 'admWebhookSecret', 'admEmailWebhookUrl'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', () => {
           adminCfg.gatewayProvider = document.getElementById('admGatewayProvider')?.value || 'Midtrans';
+          adminCfg.gatewayEnv = document.getElementById('admGatewayEnv')?.value || 'Sandbox';
           adminCfg.webhookSecret = (document.getElementById('admWebhookSecret')?.value || '').trim();
           adminCfg.emailWebhookUrl = (document.getElementById('admEmailWebhookUrl')?.value || '').trim();
           renderAdminWebhookCode();
@@ -10355,6 +10490,7 @@ service cloud.firestore {
             if (statusUrl && acc) {
               try {
                 const checkUrl = new URL(statusUrl);
+                checkUrl.searchParams.set('action', 'check_status');
                 if (checkoutState.orderId) checkUrl.searchParams.set('order_id', checkoutState.orderId);
                 if (acc.uid) checkUrl.searchParams.set('uid', acc.uid);
                 await fetch(checkUrl.toString(), { method: 'GET' });
