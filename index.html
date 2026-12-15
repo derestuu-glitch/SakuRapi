@@ -4624,21 +4624,12 @@
                 isNewAccount: false
               };
               window.__pendingPaymentAccount = pendingPayload;
-              const box = document.getElementById('authErrorBox');
-              if (box) {
-                box.innerHTML = `<p>⏳ Pembayaran akun Anda belum terkonfirmasi oleh sistem. Akun belum dapat masuk ke Beranda sebelum pembayaran Lunas.</p>
-                  <button type="button" id="btnErrGoToPayment" class="mt-1.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#431C42] text-white text-[11px] font-extrabold hover:bg-[#2F112E] transition">Buka Halaman Pembayaran →</button>`;
-                box.classList.remove('hidden');
-                const payBtn = box.querySelector('#btnErrGoToPayment');
-                if (payBtn) payBtn.addEventListener('click', async () => {
-                  const afm = document.getElementById('authFormModal');
-                  if (afm) afm.classList.add('hidden');
-                  pendingNewlyRegisteredUser = pendingPayload;
-                  await syncAdminConfigFromCloud();
-                  openCheckoutModal('ALL_ACCESS', pendingPayload);
-                });
+              if (typeof window.__redirectToPendingCheckout === 'function') {
+                await window.__redirectToPendingCheckout(pendingPayload);
+              } else {
+                showAuthError('⏳ Pembayaran akun Anda belum selesai. Silakan selesaikan pembayaran terlebih dahulu.');
+                showToast('Pembayaran akun Anda belum selesai.', 'info');
               }
-              showToast('Pembayaran belum terkonfirmasi oleh sistem.', 'error');
             }
             return;
           }
@@ -4682,7 +4673,18 @@
         if (user.paymentStatus !== 'active') {
           setActiveSession(null);
           updateAuthUI();
-          showAuthError('⏳ Pembayaran akun Anda belum terkonfirmasi oleh sistem.');
+          if (user.paymentStatus === 'suspended') {
+            showAuthError('Akun Anda sedang dinonaktifkan oleh Admin. Silakan hubungi WhatsApp Admin.');
+          } else if (typeof window.__redirectToPendingCheckout === 'function') {
+            await window.__redirectToPendingCheckout({
+              name: user.name || 'Pengguna SakuRapi',
+              email: user.email || '',
+              phone: user.phone || '',
+              isNewAccount: false
+            });
+          } else {
+            showAuthError('⏳ Pembayaran akun Anda belum terkonfirmasi oleh sistem.');
+          }
           return;
         }
         setActiveSession({ ...user, paymentStatus: 'active' });
@@ -8242,7 +8244,15 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           return;
         }
         if (found.paymentStatus === 'pending') {
-          showAuthError('⏳ Akun Anda masih menunggu ACC pembayaran dari Admin.');
+          document.getElementById('loginForm').reset();
+          if (typeof window.__redirectToPendingCheckout === 'function') {
+            await window.__redirectToPendingCheckout({
+              name: found.name,
+              email: found.email,
+              phone: found.phone || '',
+              isNewAccount: false
+            });
+          }
           return;
         }
         if (found.paymentStatus === 'suspended') {
@@ -11093,6 +11103,17 @@ service cloud.firestore {
         chkModal.scrollTop = 0;
         startCheckoutStatusListener(accountInfo);
       }
+
+      window.__redirectToPendingCheckout = async (pendingPayload) => {
+        pendingNewlyRegisteredUser = pendingPayload;
+        const afm = document.getElementById('authFormModal');
+        if (afm) afm.classList.add('hidden');
+        const rsm = document.getElementById('registerScreenModal');
+        if (rsm) rsm.classList.add('hidden');
+        try { await syncAdminConfigFromCloud(); } catch (e) {}
+        openCheckoutModal('ALL_ACCESS', pendingPayload);
+        showToast('Pembayaran akun Anda belum selesai. Anda diarahkan kembali ke halaman pembayaran.', 'info');
+      };
 
       // Clicking Pricing CTA opens integrated Register (Step 1) -> Payment (Step 2)
       document.querySelectorAll('[data-buy-plan]').forEach(btn => {
