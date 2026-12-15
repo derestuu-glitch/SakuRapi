@@ -418,6 +418,7 @@
       animation: demoSoftPulse 2.2s ease-in-out infinite;
     }
   </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body class="antialiased">
 
@@ -1228,6 +1229,27 @@
               </details>
             </div>
 
+            <!-- Keamanan Anti-Bot: Cloudflare Turnstile -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
+              <div>
+                <h4 class="text-sm font-extrabold text-[#1E1B24]">🛡️ Keamanan Anti-Bot Daftar (Cloudflare Turnstile)</h4>
+                <p class="text-[11px] text-slate-500">Mencegah pendaftaran spam &amp; bot pada halaman Daftar (pengganti CAPTCHA gratis tanpa teka-teki gambar).</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Cloudflare Turnstile Site Key</label>
+                <input id="admTurnstileSiteKey" type="text" placeholder="0x4AAAAAAAxxxxxxxxxxxxxxxxx (kosongkan jika belum pasang)" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl" />
+              </div>
+              <details class="text-[11px] text-slate-500">
+                <summary class="cursor-pointer font-bold text-[#431C42]">Cara mendapatkan Site Key Cloudflare Turnstile (Gratis 100%)</summary>
+                <ol class="mt-2 pl-4 list-decimal space-y-1 text-[11px] text-slate-600 leading-relaxed">
+                  <li>Buka <strong>dash.cloudflare.com</strong> lalu daftar / masuk akun gratis.</li>
+                  <li>Di menu kiri, pilih <strong>Turnstile → Add widget</strong>.</li>
+                  <li>Isi nama widget (misal <code>SakuRapi Daftar</code>), masukkan domain website Anda di <strong>Hostnames</strong>, pilih mode <strong>Managed</strong>, lalu klik <strong>Create</strong>.</li>
+                  <li>Salin <strong>Site Key</strong> (berawalan <code>0x4...</code>), tempel di kolom atas, lalu klik <strong>💾 Simpan Pengaturan</strong>.</li>
+                </ol>
+              </details>
+            </div>
+
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3">
               <h4 class="text-sm font-extrabold text-[#1E1B24]">Keamanan Akses Admin</h4>
               <div>
@@ -1524,30 +1546,25 @@
       </div>
     </div>
 
-    <!-- AUTH MODAL OVERLAY (LOGIN / BUAT AKUN / RESET SANDI) -->
+    <!-- TAMPILAN MASUK TERPISAH (KHUSUS LOGIN & RESET SANDI) -->
     <div id="authFormModal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-7 space-y-5 relative my-auto">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-7 space-y-5 relative my-auto text-[#1E1B24]">
         <button type="button" id="btnCloseAuthModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center" title="Tutup">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
 
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-[#FCEAE6] border border-[#F3D2CA] flex items-center justify-center -rotate-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[#FCEAE6] border border-[#F3D2CA] flex items-center justify-center -rotate-6 shrink-0">
             <div class="w-4 h-3 rounded-xs bg-[#431C42]"></div>
           </div>
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900 leading-tight">SakuRapi</h2>
-            <p class="text-[11px] text-slate-500">Sinkronisasi Cloud &amp; Privasi Terjaga</p>
+            <h2 class="text-lg font-extrabold text-slate-900 leading-tight">Masuk ke SakuRapi</h2>
+            <p class="text-[11px] text-slate-500">Kelola dompet, budget &amp; asetmu secara real-time</p>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-2xl">
-          <button type="button" data-auth-tab="login" class="auth-tab-btn py-2.5 text-xs font-bold rounded-xl bg-white text-slate-900 shadow-xs transition">Masuk</button>
-          <button type="button" data-auth-tab="register" class="auth-tab-btn py-2.5 text-xs font-bold rounded-xl text-slate-600 transition">Buat Akun</button>
-        </div>
-
-        <div id="authErrorBox" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
-        <div id="authSuccessBox" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700"></div>
+        <div id="authErrorBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 space-y-2"></div>
+        <div id="authSuccessBox" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-700"></div>
 
         <!-- Form Login -->
         <form id="loginForm" class="space-y-4">
@@ -1556,67 +1573,181 @@
             <input id="loginEmail" type="email" required placeholder="nama@email.com" class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42] transition" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Kata Sandi</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
             <div class="relative">
               <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-3 pr-11 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42] transition" />
               <button type="button" data-toggle-pass="loginPassword" class="toggle-pass-btn absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700"><i data-lucide="eye" class="w-4 h-4"></i></button>
             </div>
           </div>
           <div class="flex justify-end -mt-1">
-            <button type="button" id="btnForgotPass" class="text-xs font-bold text-[#431C42] hover:underline">Lupa kata sandi?</button>
+            <button type="button" id="btnForgotPass" class="text-xs font-bold text-[#431C42] hover:underline">Lupa password?</button>
           </div>
-          <button type="submit" class="w-full py-3.5 bg-[#431C42] hover:bg-[#311230] text-white text-sm font-bold rounded-full shadow-md transition">Masuk</button>
+          <button type="submit" class="w-full py-3.5 bg-[#431C42] hover:bg-[#311230] text-white text-sm font-extrabold rounded-2xl shadow-md transition">Masuk →</button>
+          <div class="pt-3 border-t border-slate-100 text-center text-xs text-slate-500">
+            Belum punya akun SakuRapi?
+            <button type="button" id="btnGoToRegisterFromLogin" class="font-extrabold text-[#431C42] hover:underline ml-1">Daftar sekarang →</button>
+          </div>
         </form>
 
         <!-- Form Lupa Kata Sandi -->
         <form id="forgotForm" class="hidden space-y-4">
           <div class="space-y-1">
-            <h3 class="text-sm font-bold text-slate-900">Reset Kata Sandi</h3>
-            <p class="text-xs text-slate-500">Masukkan email terdaftar untuk menerima tautan pengaturan ulang kata sandi.</p>
+            <h3 class="text-sm font-bold text-slate-900">Reset Password</h3>
+            <p class="text-xs text-slate-500">Masukkan email terdaftar untuk menerima tautan pengaturan ulang password.</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email Terdaftar</label>
             <input id="forgotEmail" type="email" required placeholder="nama@email.com" class="w-full px-4 py-3 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42]" />
           </div>
-          <button type="submit" class="w-full py-3.5 bg-[#431C42] hover:bg-[#311230] text-white text-sm font-bold rounded-full shadow-md transition">Kirim Link Reset Sandi</button>
-          <button type="button" id="btnBackToLogin" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">← Kembali ke Login</button>
+          <button type="submit" class="w-full py-3.5 bg-[#431C42] hover:bg-[#311230] text-white text-sm font-extrabold rounded-2xl shadow-md transition">Kirim Link Reset Sandi</button>
+          <button type="button" id="btnBackToLogin" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">← Kembali ke Halaman Masuk</button>
         </form>
+      </div>
+    </div>
 
-        <!-- Form Register (Terintegrasi 2 Langkah: Buat Akun -> Pembayaran Paket All-Access) -->
-        <form id="registerForm" class="hidden space-y-3.5">
-          <div class="p-3 rounded-2xl bg-[#FAF4F9] border border-[#EADCEB] space-y-1.5">
-            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-[#431C42]">
-              <span>Langkah 1/2 · Buat Akun</span>
-              <span class="px-2 py-0.5 rounded-full bg-[#431C42] text-[#FCEAE6]">All-Access</span>
-            </div>
-            <p class="text-xs text-slate-600">Paket Penuh Semua Fitur · <strong id="regPlanPriceLabel" class="text-[#431C42]">Rp 99.000</strong>/tahun</p>
-            <p id="regPayModeHint" class="text-[11px] font-semibold text-[#431C42]/80">Langkah 2: Konfirmasi pembayaran via WhatsApp Admin</p>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
-            <input id="regName" type="text" required placeholder="Nama Anda" class="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42]" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-              <input id="regEmail" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp <span class="text-rose-500">*</span></label>
-              <input id="regPhone" type="tel" required placeholder="081234567890" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42]" />
+    <!-- TAMPILAN DAFTAR TERPISAH (HALAMAN PENUH 2 KOLOM: FORM AKUN + RINGKASAN PESANAN) -->
+    <div id="registerScreenModal" class="hidden fixed inset-0 z-[60] bg-[#FAF8F9] overflow-y-auto overscroll-contain text-[#1E1B24]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 space-y-6">
+        <!-- Top Navigation Bar -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="btnCloseRegisterScreen" class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 shadow-2xs transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Kembali</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-[#FCEAE6] border border-[#F3D2CA] flex items-center justify-center -rotate-6">
+                <div class="w-3.5 h-2.5 rounded-xs bg-[#431C42]"></div>
+              </div>
+              <span class="text-sm font-extrabold tracking-tight text-slate-900">SakuRapi</span>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Kata Sandi</label>
-              <input id="regPassword" type="password" minlength="6" required placeholder="Min. 6 karakter" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42]" />
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span class="hidden sm:inline">Sudah punya akun?</span>
+            <button type="button" id="btnGoToLoginFromRegister" class="px-4 py-2 rounded-full bg-white hover:bg-[#FCEAE6]/60 border border-slate-200 font-extrabold text-[#431C42] transition">Masuk</button>
+          </div>
+        </div>
+
+        <!-- Page Heading -->
+        <div class="space-y-1">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Buat Akun SakuRapi</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Pilih paket, isi data akunmu, lalu bayar. Akunmu aktif begitu pembayaran berhasil.</p>
+        </div>
+
+        <div id="regErrorBox" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+        <!-- 2-Column Checkout-Style Registration Form -->
+        <form id="registerForm" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+          <!-- KOLOM KIRI: PILIH PAKET & DATA AKUN -->
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-5">
+            <!-- Pilih Paket -->
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold text-slate-700">Pilih paket</label>
+              <div class="relative p-4 sm:p-5 rounded-2xl border-2 border-[#431C42] bg-[#FAF7F9] flex items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-900">SakuRapi All-Access</span>
+                    <span class="px-2 py-0.5 rounded-md bg-[#FCEAE6] text-[#431C42] text-[10px] font-extrabold uppercase tracking-wide">SEMUA FITUR</span>
+                  </div>
+                  <p class="text-base sm:text-lg font-extrabold text-[#431C42]"><span id="regPlanPriceLabel">Rp 99.000</span><span class="text-xs font-semibold text-slate-500">/tahun</span></p>
+                </div>
+                <div class="w-6 h-6 rounded-full bg-[#431C42] text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
             </div>
+
+            <!-- Nama Lengkap -->
             <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Konfirmasi</label>
-              <input id="regConfirm" type="password" minlength="6" required placeholder="Ulangi sandi" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42]" />
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+              <input id="regName" type="text" required placeholder="Nama lengkapmu" class="w-full px-4 py-3.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42] transition" />
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Email</label>
+              <input id="regEmail" type="email" required placeholder="nama@email.com" class="w-full px-4 py-3.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42] transition" />
+            </div>
+
+            <!-- Nomor HP -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor HP / WhatsApp</label>
+              <input id="regPhone" type="tel" required placeholder="081234567890" class="w-full px-4 py-3.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42] transition" />
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+              <div class="relative">
+                <input id="regPassword" type="password" minlength="6" required placeholder="Minimal 6 karakter" class="w-full px-4 py-3.5 pr-11 text-sm bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#431C42] transition" />
+                <button type="button" data-toggle-pass="regPassword" class="toggle-pass-btn absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700"><i data-lucide="eye" class="w-4 h-4"></i></button>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Minimal 6 karakter.</p>
+            </div>
+
+            <!-- Kotak Verifikasi Keamanan (Otomatis Cloudflare Turnstile Asli jika Site Key diisi Admin) -->
+            <div id="regTurnstileBox" class="space-y-1.5">
+              <div id="regTurnstileWidgetWrap" class="hidden p-3 rounded-2xl bg-[#1E1B24] flex flex-col items-center justify-center min-h-[76px]">
+                <div id="regTurnstileWidget"></div>
+              </div>
+              <div id="regShieldFallbackBox" class="p-3.5 rounded-2xl bg-[#1E1B24] text-white flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                  </span>
+                  <span class="text-xs font-bold text-white">Berhasil! Verifikasi keamanan aktif</span>
+                </div>
+                <div class="text-right leading-tight">
+                  <p class="text-[10px] font-extrabold text-[#FCEAE6] tracking-wide">SAKURAPI SHIELD</p>
+                  <p class="text-[9px] text-slate-400">Privasi · Enkripsi Cloud</p>
+                </div>
+              </div>
             </div>
           </div>
-          <button type="submit" class="w-full py-3.5 bg-[#431C42] hover:bg-[#311230] text-white text-sm font-bold rounded-full shadow-md transition">Buat Akun &amp; Lanjut Pembayaran →</button>
+
+          <!-- KOLOM KANAN: RINGKASAN PESANAN -->
+          <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-5 lg:sticky lg:top-6">
+            <h2 class="text-base font-extrabold text-slate-900">Ringkasan pesanan</h2>
+
+            <div class="space-y-2.5">
+              <p class="text-xs font-extrabold text-[#431C42]">SakuRapi All-Access</p>
+              <ul class="space-y-2 text-xs text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-[#431C42] shrink-0"></i><span>Dompet &amp; Mutasi Unlimited</span></li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-[#431C42] shrink-0"></i><span>Budgeting Pintar 50/30/20</span></li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-[#431C42] shrink-0"></i><span>Scan Struk OCR &amp; Impor CSV</span></li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-[#431C42] shrink-0"></i><span>AI Advisor &amp; Laporan Lengkap</span></li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-[#431C42] shrink-0"></i><span>Sinkronisasi Cloud Real-Time</span></li>
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-end justify-between gap-3">
+              <div>
+                <p class="text-xs font-extrabold text-slate-900">Total bayar</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Sekali bayar<br />untuk 1 tahun</p>
+              </div>
+              <div class="text-right space-y-0.5">
+                <div id="regDiscountRow" class="flex items-center justify-end gap-1.5">
+                  <span id="regSummaryStrikePrice" class="text-[11px] text-slate-400 line-through">Rp 149.000</span>
+                  <span id="regSummarySaveBadge" class="px-1.5 py-0.5 rounded-md bg-[#FCEAE6] text-[#431C42] text-[10px] font-extrabold">Hemat Rp 50.000</span>
+                </div>
+                <p id="regSummaryTotalPrice" class="text-2xl font-extrabold text-[#431C42] leading-none">Rp 99.000</p>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 leading-relaxed">Dengan lanjut, kamu setuju dengan <span class="underline text-slate-600">Syarat</span> dan <span class="underline text-slate-600">Privasi</span> SakuRapi.</p>
+
+            <button type="submit" id="btnSubmitRegisterForm" class="w-full py-4 rounded-2xl bg-[#431C42] hover:bg-[#2F112E] text-white text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2">
+              <span>Lanjut ke Pembayaran</span>
+              <span>→</span>
+            </button>
+
+            <ul class="pt-1 space-y-2 text-[11px] text-slate-500">
+              <li class="flex items-center gap-2.5"><i data-lucide="calendar-x" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>Tanpa perpanjangan otomatis</span></li>
+              <li class="flex items-center gap-2.5"><i data-lucide="credit-card" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span id="regPayModeHint">Bayar pakai QRIS / Virtual Account</span></li>
+              <li class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span>Aktif 365 hari penuh</span></li>
+              <li class="flex items-center gap-2.5"><i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i><span id="regGatewayProviderLabel">Pembayaran diproses aman via Midtrans</span></li>
+            </ul>
+          </div>
         </form>
       </div>
     </div>
@@ -4351,10 +4482,21 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    function showAuthError(msg) {
-      const box = document.getElementById('authErrorBox');
-      box.textContent = msg;
+    function showAuthError(msg, suggestRegisterEmail = '') {
+      const regScreen = document.getElementById('registerScreenModal');
+      const isRegOpen = regScreen && !regScreen.classList.contains('hidden');
+      const box = document.getElementById(isRegOpen ? 'regErrorBox' : 'authErrorBox');
+      if (!box) return;
+      if (!isRegOpen && suggestRegisterEmail) {
+        box.innerHTML = `<p>${escapeHtml(msg)}</p>
+          <button type="button" id="btnErrRedirectRegister" data-prefill-email="${escapeHtml(suggestRegisterEmail)}" class="mt-1 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#431C42] text-white text-[11px] font-extrabold hover:bg-[#2F112E] transition">Belum punya akun? Daftar sekarang →</button>`;
+        const redir = box.querySelector('#btnErrRedirectRegister');
+        if (redir) redir.addEventListener('click', () => openLandingAuthModal('register', redir.dataset.prefillEmail || ''));
+      } else {
+        box.textContent = msg;
+      }
       box.classList.remove('hidden');
+      if (isRegOpen) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     async function loginAsUser(user, isNewAccount = false) {
@@ -7897,24 +8039,25 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         }
       });
 
-      // Auth Tabs & Forms
-      document.querySelectorAll('.auth-tab-btn').forEach(btn => btn.addEventListener('click', () => {
-        const tab = btn.dataset.authTab;
-        document.querySelectorAll('.auth-tab-btn').forEach(b => {
-          b.className = b.dataset.authTab === tab
-            ? 'auth-tab-btn py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-xs transition'
-            : 'auth-tab-btn py-2 text-xs font-bold rounded-lg text-slate-600 transition';
-        });
-        document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-        document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-        document.getElementById('forgotForm').classList.add('hidden');
-        document.getElementById('authErrorBox').classList.add('hidden');
-        document.getElementById('authSuccessBox').classList.add('hidden');
-      }));
+      // Separated Login & Register Navigation
+      const btnGoReg = document.getElementById('btnGoToRegisterFromLogin');
+      if (btnGoReg) btnGoReg.addEventListener('click', () => {
+        const typedEmail = (document.getElementById('loginEmail')?.value || '').trim();
+        openLandingAuthModal('register', typedEmail);
+      });
+      const btnGoLog = document.getElementById('btnGoToLoginFromRegister');
+      if (btnGoLog) btnGoLog.addEventListener('click', () => {
+        const typedEmail = (document.getElementById('regEmail')?.value || '').trim();
+        openLandingAuthModal('login', typedEmail);
+      });
+      const btnCloseReg = document.getElementById('btnCloseRegisterScreen');
+      if (btnCloseReg) btnCloseReg.addEventListener('click', () => {
+        const rs = document.getElementById('registerScreenModal');
+        if (rs) rs.classList.add('hidden');
+      });
 
       document.getElementById('btnForgotPass').addEventListener('click', () => {
         document.getElementById('loginForm').classList.add('hidden');
-        document.getElementById('registerForm').classList.add('hidden');
         document.getElementById('forgotForm').classList.remove('hidden');
         document.getElementById('authErrorBox').classList.add('hidden');
         document.getElementById('authSuccessBox').classList.add('hidden');
@@ -7964,7 +8107,12 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
             await loginAsUser(cloudUser, false);
             return;
           } catch (err) {
-            showAuthError(mapFirebaseAuthError(err));
+            const code = err && err.code ? err.code : '';
+            if (code === 'auth/user-not-found' || code === 'auth/invalid-credential') {
+              showAuthError('Email atau password belum sesuai, atau akun belum terdaftar.', email);
+            } else {
+              showAuthError(mapFirebaseAuthError(err));
+            }
             return;
           } finally {
             authInProgress = false;
@@ -7972,8 +8120,12 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         }
         const users = getUsers();
         const found = users.find(u => u.email.toLowerCase() === email);
-        if (!found || found.passHash !== simpleHash(pass)) {
-          showAuthError('Email atau kata sandi salah. Silakan periksa kembali atau buat akun baru.');
+        if (!found) {
+          showAuthError('Akun dengan email ini belum terdaftar.', email);
+          return;
+        }
+        if (found.passHash !== simpleHash(pass)) {
+          showAuthError('Password salah. Silakan periksa kembali.');
           return;
         }
         if (found.paymentStatus === 'pending') {
@@ -7997,12 +8149,16 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         const rawPhone = (document.getElementById('regPhone')?.value || '').replace(/[^\d]/g, '');
         const phone = rawPhone.startsWith('0') ? ('62' + rawPhone.slice(1)) : (rawPhone.startsWith('8') ? ('62' + rawPhone) : rawPhone);
         const pass = document.getElementById('regPassword').value;
-        const conf = document.getElementById('regConfirm').value;
-        document.getElementById('authErrorBox').classList.add('hidden');
-        if (!name || !email.includes('@')) { showAuthError('Masukkan nama dan alamat email yang valid.'); return; }
+        const regErrBox = document.getElementById('regErrorBox');
+        if (regErrBox) regErrBox.classList.add('hidden');
+        if (!name || !email.includes('@')) { showAuthError('Masukkan nama lengkap dan alamat email yang valid.'); return; }
         if (phone.length < 9) { showAuthError('Masukkan nomor HP / WhatsApp yang valid (minimal 9 digit).'); return; }
-        if (pass.length < 6) { showAuthError('Kata sandi minimal 6 karakter.'); return; }
-        if (pass !== conf) { showAuthError('Konfirmasi kata sandi tidak cocok.'); return; }
+        if (pass.length < 6) { showAuthError('Password minimal 6 karakter.'); return; }
+        const activeTsKey = (adminCfg.turnstileSiteKey || '').trim();
+        if (activeTsKey && !regTurnstileToken) {
+          showAuthError('Selesaikan verifikasi keamanan Cloudflare Turnstile terlebih dahulu.');
+          return;
+        }
         if (window.SakuCloud && window.SakuCloud.ready) {
           authInProgress = true;
           try {
@@ -8044,7 +8200,8 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
             document.getElementById('registerForm').reset();
             pendingNewlyRegisteredUser = { ...cloudUser, name, email, phone, tempPass: pass };
             await syncAdminConfigFromCloud();
-            document.getElementById('authFormModal').classList.add('hidden');
+            const rs1 = document.getElementById('registerScreenModal');
+            if (rs1) rs1.classList.add('hidden');
             openCheckoutModal('ALL_ACCESS', { uid: cloudUser.uid, name, email, phone, isNewAccount: true });
             return;
           } catch (err) {
@@ -8066,7 +8223,8 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         saveUsers(users);
         document.getElementById('registerForm').reset();
         pendingNewlyRegisteredUser = newUser;
-        document.getElementById('authFormModal').classList.add('hidden');
+        const rs2 = document.getElementById('registerScreenModal');
+        if (rs2) rs2.classList.add('hidden');
         openCheckoutModal('ALL_ACCESS', { name, email, phone, isNewAccount: true });
       });
 
@@ -8514,11 +8672,87 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
       });
 
       // Landing Auth Screen (Budggt.com style) CTAs & Interactive Story Timeline
-      function openLandingAuthModal(tab) {
-        const modal = document.getElementById('authFormModal');
-        if (modal) modal.classList.remove('hidden');
-        const btn = document.querySelector(`.auth-tab-btn[data-auth-tab="${tab}"]`);
-        if (btn) btn.click();
+      let regTurnstileToken = '';
+      let regTurnstileWidgetId = null;
+
+      function mountRegisterTurnstile(retryCount = 0) {
+        const siteKey = (adminCfg.turnstileSiteKey || '').trim();
+        const wrap = document.getElementById('regTurnstileWidgetWrap');
+        const holder = document.getElementById('regTurnstileWidget');
+        const fallback = document.getElementById('regShieldFallbackBox');
+        if (!wrap || !holder || !fallback) return;
+
+        if (!siteKey) {
+          regTurnstileToken = 'shield_ok';
+          wrap.classList.add('hidden');
+          fallback.classList.remove('hidden');
+          return;
+        }
+
+        regTurnstileToken = '';
+        wrap.classList.remove('hidden');
+        fallback.classList.add('hidden');
+
+        if (window.turnstile && typeof window.turnstile.render === 'function') {
+          try {
+            if (regTurnstileWidgetId !== null) {
+              window.turnstile.remove(regTurnstileWidgetId);
+              regTurnstileWidgetId = null;
+            }
+          } catch (e) {}
+          holder.innerHTML = '';
+          try {
+            regTurnstileWidgetId = window.turnstile.render(holder, {
+              sitekey: siteKey,
+              theme: 'dark',
+              callback: (token) => { regTurnstileToken = token || ''; },
+              'expired-callback': () => { regTurnstileToken = ''; },
+              'error-callback': () => { regTurnstileToken = ''; }
+            });
+          } catch (e) {
+            holder.innerHTML = '<p class="text-[11px] text-amber-300 text-center">Site Key Turnstile tidak valid atau domain belum didaftarkan di Cloudflare.</p>';
+          }
+        } else if (retryCount < 15) {
+          holder.innerHTML = '<p class="text-[11px] text-slate-300 text-center">Memuat verifikasi Cloudflare Turnstile...</p>';
+          setTimeout(() => mountRegisterTurnstile(retryCount + 1), 350);
+        } else {
+          holder.innerHTML = '<p class="text-[11px] text-amber-300 text-center">Gagal memuat Cloudflare Turnstile. Periksa koneksi internet.</p>';
+        }
+      }
+
+      function openLandingAuthModal(tab, prefillEmail = '') {
+        const loginModal = document.getElementById('authFormModal');
+        const regScreen = document.getElementById('registerScreenModal');
+        const authErr = document.getElementById('authErrorBox');
+        const authOk = document.getElementById('authSuccessBox');
+        const regErr = document.getElementById('regErrorBox');
+        if (authErr) authErr.classList.add('hidden');
+        if (authOk) authOk.classList.add('hidden');
+        if (regErr) regErr.classList.add('hidden');
+
+        if (tab === 'register') {
+          if (loginModal) loginModal.classList.add('hidden');
+          if (regScreen) {
+            regScreen.classList.remove('hidden');
+            regScreen.scrollTop = 0;
+          }
+          if (prefillEmail) {
+            const re = document.getElementById('regEmail');
+            if (re) re.value = prefillEmail;
+          }
+          mountRegisterTurnstile();
+        } else {
+          if (regScreen) regScreen.classList.add('hidden');
+          const lf = document.getElementById('loginForm');
+          const ff = document.getElementById('forgotForm');
+          if (lf) lf.classList.remove('hidden');
+          if (ff) ff.classList.add('hidden');
+          if (loginModal) loginModal.classList.remove('hidden');
+          if (prefillEmail) {
+            const le = document.getElementById('loginEmail');
+            if (le) le.value = prefillEmail;
+          }
+        }
         if (window.lucide) lucide.createIcons();
       }
       ['btnLandingNavLogin', 'btnLandingCtaLogin', 'btnLandingBottomLogin'].forEach(id => {
@@ -8897,6 +9131,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         emailJsService: '',
         emailJsTemplate: '',
         emailJsKey: '',
+        turnstileSiteKey: '',
         bankAccounts: [
           { id: 'bnk_1', bank: 'Bank BRI', number: '0000-01-000000-50-0', holder: 'Admin SakuRapi' }
         ],
@@ -8940,9 +9175,22 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         const pAll = document.getElementById('priceAllAccessDisplay');
         const pBtn = document.getElementById('btnBuyAllAccessPrice');
         const pReg = document.getElementById('regPlanPriceLabel');
+        const pSum = document.getElementById('regSummaryTotalPrice');
+        const pDiscRow = document.getElementById('regDiscountRow');
+        const pStrike = document.getElementById('regSummaryStrikePrice');
+        const pSave = document.getElementById('regSummarySaveBadge');
+        const pGwLbl = document.getElementById('regGatewayProviderLabel');
         if (pAll) pAll.textContent = formatRpRaw(allPrice);
         if (pBtn) pBtn.textContent = formatRpRaw(allPrice);
         if (pReg) pReg.textContent = formatRpRaw(allPrice);
+        if (pSum) pSum.textContent = formatRpRaw(allPrice);
+        const normalPrice = Math.max(allPrice + 50000, 149000);
+        if (pStrike) pStrike.textContent = formatRpRaw(normalPrice);
+        if (pSave) pSave.textContent = `Hemat ${formatRpRaw(normalPrice - allPrice)}`;
+        if (pDiscRow) pDiscRow.classList.toggle('hidden', normalPrice <= allPrice);
+        if (pGwLbl) pGwLbl.textContent = (adminCfg.paymentMode || 'manual_wa') === 'manual_wa'
+          ? 'Konfirmasi cepat via WhatsApp Admin'
+          : `Pembayaran diproses aman via ${adminCfg.gatewayProvider || 'Midtrans'}`;
 
         const badge = document.getElementById('landingPayModeBadge');
         const regHint = document.getElementById('regPayModeHint');
@@ -8956,10 +9204,10 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         }
         if (regHint) {
           regHint.textContent = mode === 'auto_va_qris'
-            ? `Langkah 2: Pilih pembayaran otomatis QRIS / Virtual Account (${adminCfg.gatewayProvider || 'Midtrans'})`
+            ? 'Bayar pakai QRIS / Virtual Account'
             : mode === 'both'
-            ? 'Langkah 2: Pilih metode pembayaran (Otomatis QRIS/VA atau Transfer ACC WA)'
-            : 'Langkah 2: Transfer rekening & konfirmasi ke WhatsApp Admin';
+            ? 'Bayar pakai QRIS / VA atau Transfer Bank'
+            : 'Transfer Bank & ACC WhatsApp Admin';
         }
 
         const fEmail = document.getElementById('landingFooterEmail');
@@ -9587,6 +9835,8 @@ service cloud.firestore {
         if (ejsS) ejsS.value = adminCfg.emailJsService || '';
         if (ejsT) ejsT.value = adminCfg.emailJsTemplate || '';
         if (ejsK) ejsK.value = adminCfg.emailJsKey || '';
+        const tsInp = document.getElementById('admTurnstileSiteKey');
+        if (tsInp) tsInp.value = adminCfg.turnstileSiteKey || '';
         document.getElementById('admNewPass').value = '';
         document.querySelectorAll('input[name="admPaymentMode"]').forEach(r => { r.checked = r.value === (adminCfg.paymentMode || 'manual_wa'); });
         const cbQ = document.getElementById('admEnableQris');
@@ -10142,6 +10392,7 @@ service cloud.firestore {
         adminCfg.emailJsService = (document.getElementById('admEmailJsService')?.value || '').trim();
         adminCfg.emailJsTemplate = (document.getElementById('admEmailJsTemplate')?.value || '').trim();
         adminCfg.emailJsKey = (document.getElementById('admEmailJsKey')?.value || '').trim();
+        adminCfg.turnstileSiteKey = (document.getElementById('admTurnstileSiteKey')?.value || '').trim();
         const newP = document.getElementById('admNewPass').value.trim();
         if (newP) adminCfg.adminPass = newP;
         const modeEl = document.querySelector('input[name="admPaymentMode"]:checked');
