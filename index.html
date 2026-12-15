@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#431C42" />
+  <meta name="color-scheme" content="light" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>SakuRapi — Personal Wealth Management & Budgeting</title>
@@ -27,6 +28,30 @@
       --border-card: #EFEAF0;
       --ink: #1E1B24;
       --ink-muted: #6E6676;
+      color-scheme: light;
+    }
+    html, body {
+      background-color: var(--bg-app);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scrollbar-color: rgba(67, 28, 66, 0.25) transparent;
+    }
+    html:not(.dark-mode) input,
+    html:not(.dark-mode) select,
+    html:not(.dark-mode) textarea {
+      color: #1E1B24;
+    }
+    html:not(.dark-mode) select option {
+      background-color: #FFFFFF;
+      color: #1E1B24;
+    }
+    html:not(.dark-mode) input:-webkit-autofill,
+    html:not(.dark-mode) textarea:-webkit-autofill,
+    html:not(.dark-mode) select:-webkit-autofill {
+      -webkit-text-fill-color: #1E1B24 !important;
+      -webkit-box-shadow: 0 0 0 1000px #F8FAFC inset !important;
+      transition: background-color 5000s ease-in-out 0s;
     }
     html, body, *, *::before, *::after {
       -webkit-user-select: none !important;
@@ -217,95 +242,212 @@
       border: 2px solid var(--brand) !important;
     }
 
-    /* Dark Mode Theme (Budggt Deep Plum Dark) */
+    /* Dark Mode Theme (Cross-Browser Deep Plum Dark: Chrome, Safari, Firefox, Edge, Samsung Internet) */
+    html.dark-mode,
     body.dark-mode {
+      color-scheme: dark;
+      --brand: #7C3479;
+      --brand-hover: #913F8E;
+      --brand-dark: #431C42;
       --bg-app: #120F16;
       --bg-card: #1C1823;
-      --border-card: #2B2435;
+      --border-card: #2E263A;
       --ink: #F7F4FA;
-      --ink-muted: #A49BAE;
-      --brand-soft: rgba(217, 134, 178, 0.15);
-      --brand-soft-hover: rgba(217, 134, 178, 0.24);
-      --brand-soft-text: #F2C4DC;
-      background-color: var(--bg-app);
-      color: var(--ink);
+      --ink-muted: #A99FB5;
+      --brand-soft: rgba(217, 134, 178, 0.16);
+      --brand-soft-hover: rgba(217, 134, 178, 0.26);
+      --brand-soft-text: #F4C6DF;
+      --brand-ring: rgba(217, 134, 178, 0.25);
+      background-color: var(--bg-app) !important;
+      color: var(--ink) !important;
+      scrollbar-color: rgba(244, 198, 223, 0.28) #120F16;
     }
     body.dark-mode .mobile-top-header {
-      background-color: rgba(18, 15, 22, 0.92);
-      border-color: var(--border-card);
+      background-color: rgba(18, 15, 22, 0.94) !important;
+      border-color: var(--border-card) !important;
     }
     body.dark-mode .mobile-pill-dock {
-      background-color: rgba(28, 24, 35, 0.96);
-      border-color: var(--border-card);
-      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.55);
+      background-color: rgba(28, 24, 35, 0.96) !important;
+      border-color: var(--border-card) !important;
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.6);
     }
+    /* Surfaces & Cards */
     body.dark-mode .budggt-card,
     body.dark-mode .bg-white,
-    body.dark-mode .bg-white\/95 {
+    body.dark-mode .bg-white\/95,
+    body.dark-mode .bg-white\/90,
+    body.dark-mode .bg-white\/80 {
       background-color: var(--bg-card) !important;
+    }
+    body.dark-mode .bg-\[\#FAF8FA\],
+    body.dark-mode .bg-\[\#FAF8F9\],
+    body.dark-mode .bg-\[\#FAF7F9\],
+    body.dark-mode .bg-\[\#FDFBFC\] {
+      background-color: #16121C !important;
     }
     body.dark-mode .bg-slate-50,
     body.dark-mode .bg-slate-50\/80,
+    body.dark-mode .bg-slate-50\/90,
     body.dark-mode .bg-slate-100 {
-      background-color: #251F2E !important;
+      background-color: #241E2E !important;
     }
     body.dark-mode .bg-slate-200,
     body.dark-mode .bg-slate-200\/80 {
-      background-color: #342C40 !important;
+      background-color: #332B40 !important;
     }
+    body.dark-mode .bg-\[\#FCEAE6\],
+    body.dark-mode .bg-\[\#FCEAE6\]\/60,
+    body.dark-mode .bg-\[\#FCEAE6\]\/50,
+    body.dark-mode .bg-\[\#FCEAE6\]\/35 {
+      background-color: rgba(217, 134, 178, 0.16) !important;
+    }
+    /* Brand Buttons & Accents in Dark Mode (WCAG AA Contrast) */
+    body.dark-mode .bg-\[\#431C42\],
+    body.dark-mode .bg-brand {
+      background-color: #6E2D6B !important;
+      color: #FFFFFF !important;
+    }
+    body.dark-mode .hover\:bg-\[\#2F112E\]:hover {
+      background-color: #843880 !important;
+    }
+    body.dark-mode .border-\[\#431C42\],
+    body.dark-mode .border-l-\[\#431C42\] {
+      border-color: #C97BB6 !important;
+    }
+    /* Borders & Dividers */
     body.dark-mode .border-slate-100,
     body.dark-mode .border-slate-200,
     body.dark-mode .border-slate-200\/80,
-    body.dark-mode .border-slate-200\/70 {
+    body.dark-mode .border-slate-200\/70,
+    body.dark-mode .border-\[\#EFEAF0\],
+    body.dark-mode .border-\[\#F3D2CA\] {
       border-color: var(--border-card) !important;
     }
-    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+    body.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    body.dark-mode .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
       border-color: var(--border-card) !important;
     }
+    /* Text Colors */
     body.dark-mode .text-slate-900,
-    body.dark-mode .text-slate-800 {
+    body.dark-mode .text-slate-800,
+    body.dark-mode .text-\[\#1E1B24\] {
       color: #F7F4FA !important;
+    }
+    body.dark-mode .text-\[\#431C42\] {
+      color: #F4C6DF !important;
     }
     body.dark-mode .text-slate-700,
     body.dark-mode .text-slate-600 {
-      color: #D2CBD9 !important;
+      color: #D6CFE0 !important;
     }
     body.dark-mode .text-slate-500,
     body.dark-mode .text-slate-400 {
-      color: #9A90A6 !important;
+      color: #A297B0 !important;
     }
+    /* Native Form Controls Across All Browsers (Chrome, Safari, Firefox, Edge) */
     body.dark-mode input,
     body.dark-mode select,
     body.dark-mode textarea {
       background-color: #14101B !important;
-      border-color: #342C40 !important;
+      border-color: #362D45 !important;
+      color: #F7F4FA !important;
+      -webkit-text-fill-color: #F7F4FA;
+    }
+    body.dark-mode select option {
+      background-color: #1C1823 !important;
       color: #F7F4FA !important;
     }
+    body.dark-mode input::placeholder,
+    body.dark-mode textarea::placeholder {
+      color: #847A94 !important;
+      -webkit-text-fill-color: #847A94;
+      opacity: 1;
+    }
+    body.dark-mode input:-webkit-autofill,
+    body.dark-mode textarea:-webkit-autofill,
+    body.dark-mode select:-webkit-autofill {
+      -webkit-text-fill-color: #F7F4FA !important;
+      -webkit-box-shadow: 0 0 0 1000px #14101B inset !important;
+      caret-color: #F7F4FA;
+    }
+    body.dark-mode input::-webkit-calendar-picker-indicator {
+      filter: invert(0.9) brightness(1.1);
+    }
+    /* Interactive Hover States */
     body.dark-mode .nav-item:hover,
     body.dark-mode .sb-item:hover,
     body.dark-mode #userProfileTile:hover,
     body.dark-mode .hover\:bg-slate-100:hover,
     body.dark-mode .hover\:bg-slate-50:hover,
+    body.dark-mode .hover\:bg-slate-50\/90:hover,
     body.dark-mode tr:hover {
       background-color: rgba(255, 255, 255, 0.06) !important;
     }
+    /* Semantic Status Colors (Emerald, Rose, Amber, Sky, Indigo, Purple) */
     body.dark-mode .bg-emerald-50,
     body.dark-mode .bg-emerald-50\/60,
-    body.dark-mode .bg-emerald-50\/50 {
-      background-color: rgba(16, 185, 129, 0.14) !important;
+    body.dark-mode .bg-emerald-50\/50,
+    body.dark-mode .bg-emerald-100 {
+      background-color: rgba(16, 185, 129, 0.15) !important;
+    }
+    body.dark-mode .border-emerald-100,
+    body.dark-mode .border-emerald-100\/80,
+    body.dark-mode .border-emerald-200 {
+      border-color: rgba(16, 185, 129, 0.28) !important;
     }
     body.dark-mode .text-emerald-900,
-    body.dark-mode .text-emerald-800 {
-      color: #6ee7b7 !important;
+    body.dark-mode .text-emerald-800,
+    body.dark-mode .text-emerald-700,
+    body.dark-mode .text-emerald-700\/80,
+    body.dark-mode .text-emerald-600 {
+      color: #6EE7B7 !important;
     }
     body.dark-mode .bg-rose-50,
     body.dark-mode .bg-rose-50\/70,
-    body.dark-mode .bg-rose-50\/50 {
-      background-color: rgba(244, 63, 94, 0.14) !important;
+    body.dark-mode .bg-rose-50\/60,
+    body.dark-mode .bg-rose-50\/50,
+    body.dark-mode .bg-rose-100 {
+      background-color: rgba(244, 63, 94, 0.15) !important;
     }
+    body.dark-mode .border-rose-100,
+    body.dark-mode .border-rose-100\/80,
+    body.dark-mode .border-rose-200 {
+      border-color: rgba(244, 63, 94, 0.28) !important;
+    }
+    body.dark-mode .text-rose-900,
+    body.dark-mode .text-rose-800,
     body.dark-mode .text-rose-700,
-    body.dark-mode .text-rose-800 {
-      color: #fda4af !important;
+    body.dark-mode .text-rose-700\/80,
+    body.dark-mode .text-rose-600 {
+      color: #FDA4AF !important;
+    }
+    body.dark-mode .bg-amber-50,
+    body.dark-mode .bg-amber-50\/80,
+    body.dark-mode .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+    }
+    body.dark-mode .border-amber-200,
+    body.dark-mode .border-amber-200\/80 {
+      border-color: rgba(245, 158, 11, 0.3) !important;
+    }
+    body.dark-mode .text-amber-900,
+    body.dark-mode .text-amber-800,
+    body.dark-mode .text-amber-700,
+    body.dark-mode .text-amber-600 {
+      color: #FCD34D !important;
+    }
+    body.dark-mode .bg-sky-50,
+    body.dark-mode .bg-blue-50,
+    body.dark-mode .bg-indigo-50,
+    body.dark-mode .bg-purple-50 {
+      background-color: rgba(99, 102, 241, 0.15) !important;
+    }
+    body.dark-mode .text-sky-700,
+    body.dark-mode .text-sky-600,
+    body.dark-mode .text-blue-700,
+    body.dark-mode .text-indigo-700,
+    body.dark-mode .text-purple-700 {
+      color: #A5B4FC !important;
     }
     /* Landing Animations & Interactive Demo Player */
     @keyframes floatSlow {
@@ -11793,7 +11935,9 @@ service cloud.firestore {
       const THEME_KEY = 'sakurapi_theme_v1';
       function applyTheme(mode) {
         const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark-mode', isDark);
         document.body.classList.toggle('dark-mode', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         const iconName = isDark ? 'sun' : 'moon';
         const dIcon = document.getElementById('themeIconDesktop');
         const mIcon = document.getElementById('themeIconMobile');
@@ -11807,9 +11951,13 @@ service cloud.firestore {
         if (mText) mText.textContent = isDark ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap';
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', isDark ? '#120F16' : '#431C42');
+        const metaScheme = document.querySelector('meta[name="color-scheme"]');
+        if (metaScheme) metaScheme.setAttribute('content', isDark ? 'dark' : 'light');
+        const metaApple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (metaApple) metaApple.setAttribute('content', isDark ? 'black-translucent' : 'default');
         if (typeof Chart !== 'undefined') {
-          Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
-          Chart.defaults.borderColor = isDark ? '#1e293b' : '#f1f5f9';
+          Chart.defaults.color = isDark ? '#D6CFE0' : '#475569';
+          Chart.defaults.borderColor = isDark ? '#2E263A' : '#F1F5F9';
         }
         if (window.lucide) lucide.createIcons();
       }
@@ -11819,12 +11967,18 @@ service cloud.firestore {
         applyTheme(next);
         renderCurrentPage();
       }
-      document.getElementById('btnThemeDesktop').addEventListener('click', toggleTheme);
-      document.getElementById('btnThemeMobile').addEventListener('click', toggleTheme);
+      const btnTD = document.getElementById('btnThemeDesktop');
+      if (btnTD) btnTD.addEventListener('click', toggleTheme);
+      const btnTM = document.getElementById('btnThemeMobile');
+      if (btnTM) btnTM.addEventListener('click', toggleTheme);
+      const btnTHM = document.getElementById('btnMobileHeaderTheme');
+      if (btnTHM) btnTHM.addEventListener('click', toggleTheme);
       try {
         const savedTheme = localStorage.getItem(THEME_KEY);
-        if (savedTheme === 'dark') applyTheme('dark');
-      } catch (e) {}
+        applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+      } catch (e) {
+        applyTheme('light');
+      }
 
       const savedSess = getActiveSession();
       if (savedSess && savedSess.email && savedSess.paymentStatus === 'active' && !savedSess.isCloud) {
