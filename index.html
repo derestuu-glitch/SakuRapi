@@ -1765,7 +1765,7 @@
               </div>
             </div>
 
-            <p class="text-[11px] text-slate-400 leading-relaxed">Dengan lanjut, kamu setuju dengan <span class="underline text-slate-600">Syarat</span> dan <span class="underline text-slate-600">Privasi</span> SakuRapi.</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Dengan lanjut, kamu setuju dengan <button type="button" data-open-legal="terms" class="underline font-semibold text-slate-600 hover:text-[#431C42] transition cursor-pointer">Syarat &amp; Ketentuan</button> dan <button type="button" data-open-legal="privacy" class="underline font-semibold text-slate-600 hover:text-[#431C42] transition cursor-pointer">Kebijakan Privasi</button> SakuRapi.</p>
 
             <button type="submit" id="btnSubmitRegisterForm" class="w-full py-4 rounded-2xl bg-[#431C42] hover:bg-[#2F112E] text-white text-sm font-extrabold shadow-md transition flex items-center justify-center gap-2">
               <span>Lanjut ke Pembayaran</span>
@@ -1783,6 +1783,43 @@
       </div>
     </div>
   </div>
+
+
+    <!-- MODAL SYARAT & KETENTUAN + KEBIJAKAN PRIVASI -->
+    <div id="legalDocModal" class="hidden fixed inset-0 z-[80] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col text-[#1E1B24]">
+        <!-- Header -->
+        <div class="px-5 sm:px-6 py-4 bg-[#FAF7F9] border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#431C42] text-[#FCEAE6] flex items-center justify-center shrink-0">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 id="legalModalTitle" class="text-base font-extrabold text-slate-900 leading-tight">Syarat &amp; Ketentuan SakuRapi</h3>
+              <p class="text-[11px] text-slate-500">Berlaku efektif · Pembaruan terakhir 2026</p>
+            </div>
+          </div>
+          <button type="button" id="btnCloseLegalModal" class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 flex items-center justify-center transition shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Tabs Switcher -->
+        <div class="px-5 sm:px-6 pt-3 pb-2.5 bg-white border-b border-slate-100 flex gap-2 shrink-0">
+          <button type="button" data-legal-tab="terms" class="legal-tab-btn px-4 py-2 rounded-full text-xs font-extrabold bg-[#431C42] text-white transition">📜 Syarat &amp; Ketentuan</button>
+          <button type="button" data-legal-tab="privacy" class="legal-tab-btn px-4 py-2 rounded-full text-xs font-extrabold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">🔒 Kebijakan Privasi</button>
+        </div>
+
+        <!-- Scrollable Legal Content -->
+        <div id="legalDocBody" class="px-5 sm:px-6 py-5 overflow-y-auto overscroll-contain space-y-4 text-xs sm:text-[13px] text-slate-600 leading-relaxed flex-1"></div>
+
+        <!-- Footer -->
+        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+          <p class="text-[11px] text-slate-400">SakuRapi · Pengatur Keuangan &amp; Aset Pribadi</p>
+          <button type="button" id="btnAcceptLegalModal" class="px-5 py-2.5 rounded-full bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold transition">Saya Mengerti</button>
+        </div>
+      </div>
+    </div>
 
   <div id="appShell" class="hidden min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
 
@@ -3910,6 +3947,16 @@
           });
           return list;
         },
+        async findUserByEmail(email) {
+          const target = String(email || '').toLowerCase().trim();
+          if (!target) return null;
+          try {
+            const all = await this.listAllUsers();
+            return all.find(u => (u.email || '').toLowerCase().trim() === target) || null;
+          } catch (e) {
+            return null;
+          }
+        },
         async updateUserProfile(uid, updates) {
           const payload = { ...updates, updatedAt: serverTimestamp() };
           if (updates.name || updates.email) {
@@ -4718,7 +4765,7 @@
 
     function mapFirebaseAuthError(err) {
       const code = (err && err.code) || '';
-      if (code === 'auth/email-already-in-use') return 'Email ini sudah terdaftar. Silakan masuk melalui tab Login.';
+      if (code === 'auth/email-already-in-use') return 'Email ini sudah terdaftar dan aktif. Silakan masuk melalui halaman Masuk.';
       if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Email atau kata sandi salah. Periksa kembali data Anda.';
       if (code === 'auth/weak-password') return 'Kata sandi terlalu lemah (minimal 6 karakter).';
       if (code === 'auth/invalid-email') return 'Format alamat email tidak valid.';
@@ -8229,22 +8276,50 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           authInProgress = true;
           try {
             let cloudUser = null;
+            let reusedPendingWithoutLogin = false;
             try {
               cloudUser = await window.SakuCloud.register(name, email, pass);
             } catch (regErr) {
               if (regErr && regErr.code === 'auth/email-already-in-use') {
-                // Check if this email was previously deleted by Admin; if password matches, cleanly restore & re-register!
+                const existingDoc = window.SakuCloud.findUserByEmail ? await window.SakuCloud.findUserByEmail(email) : null;
                 const wasDel = window.SakuCloud.isUserDeleted ? await window.SakuCloud.isUserDeleted('', email) : false;
-                if (wasDel) {
-                  try {
-                    cloudUser = await window.SakuCloud.login(email, pass);
+
+                // Hanya tolak jika akun benar-benar sudah AKTIF (sudah lunas) atau dinonaktifkan Admin
+                if (existingDoc && existingDoc.paymentStatus === 'active' && !wasDel) {
+                  const box = document.getElementById('regErrorBox');
+                  if (box) {
+                    box.innerHTML = `<p>Email ini sudah terdaftar dan berstatus <strong>Aktif</strong>. Silakan masuk ke akun Anda.</p>
+                      <button type="button" id="btnRegErrGoLogin" class="mt-1.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#431C42] text-white text-[11px] font-extrabold hover:bg-[#2F112E] transition">Masuk ke Akun →</button>`;
+                    box.classList.remove('hidden');
+                    const goBtn = box.querySelector('#btnRegErrGoLogin');
+                    if (goBtn) goBtn.addEventListener('click', () => {
+                      openLandingAuthModal('login');
+                      const le = document.getElementById('loginEmail');
+                      if (le) le.value = email;
+                    });
+                  }
+                  return;
+                }
+                if (existingDoc && existingDoc.paymentStatus === 'suspended' && !wasDel) {
+                  showAuthError('Akun dengan email ini sedang dinonaktifkan oleh Admin. Silakan hubungi WhatsApp Admin.');
+                  return;
+                }
+
+                // Email sebelumnya belum berhasil / batal bayar (pending) atau pernah dihapus: boleh dipakai daftar lagi!
+                try {
+                  cloudUser = await window.SakuCloud.login(email, pass);
+                  if (wasDel && window.SakuCloud.removeDeletedUser) {
                     await window.SakuCloud.removeDeletedUser(cloudUser.uid, email);
-                  } catch (reLoginErr) {
-                    showAuthError('Email ini pernah dihapus Admin, namun masih tersimpan di Firebase Auth. Gunakan kata sandi lama Anda, klik Lupa Sandi, atau minta Admin hapus email ini di Firebase Console → Authentication.');
+                  }
+                } catch (reLoginErr) {
+                  if (existingDoc && existingDoc.uid) {
+                    // Tetap izinkan lanjut ke halaman pembayaran meski sandi baru berbeda dari percobaan sebelumnya
+                    cloudUser = { uid: existingDoc.uid, email, name, isCloud: true };
+                    reusedPendingWithoutLogin = true;
+                  } else {
+                    showAuthError('Email ini pernah dipakai mendaftar sebelumnya dengan kata sandi berbeda. Gunakan kata sandi sebelumnya atau klik Lupa Sandi di halaman Masuk.');
                     return;
                   }
-                } else {
-                  throw regErr;
                 }
               } else {
                 throw regErr;
@@ -8264,10 +8339,20 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
             try { await window.SakuCloud.logout(); } catch (e) {}
             setActiveSession(null);
             document.getElementById('registerForm').reset();
-            pendingNewlyRegisteredUser = { ...cloudUser, name, email, phone, tempPass: pass };
+            pendingNewlyRegisteredUser = {
+              ...cloudUser,
+              name,
+              email,
+              phone,
+              tempPass: reusedPendingWithoutLogin ? '' : pass,
+              isNewAccount: true
+            };
             await syncAdminConfigFromCloud();
             const rs1 = document.getElementById('registerScreenModal');
             if (rs1) rs1.classList.add('hidden');
+            if (reusedPendingWithoutLogin) {
+              showToast('Melanjutkan pendaftaran dengan email ini ke halaman pembayaran.', 'info');
+            }
             openCheckoutModal('ALL_ACCESS', { uid: cloudUser.uid, name, email, phone, isNewAccount: true });
             return;
           } catch (err) {
@@ -8278,14 +8363,22 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           }
         }
         const users = getUsers();
-        if (users.some(u => u.email.toLowerCase() === email)) {
-          showAuthError('Email ini sudah terdaftar. Silakan masuk melalui tab Login.');
-          return;
+        const existingIdx = users.findIndex(u => u.email.toLowerCase() === email);
+        if (existingIdx !== -1) {
+          if (users[existingIdx].paymentStatus === 'active') {
+            showAuthError('Email ini sudah terdaftar dan aktif. Silakan masuk melalui halaman Masuk.');
+            return;
+          }
+          if (users[existingIdx].paymentStatus === 'suspended') {
+            showAuthError('Akun dengan email ini sedang dinonaktifkan oleh Admin.');
+            return;
+          }
         }
         const untilLocal = new Date(); untilLocal.setFullYear(untilLocal.getFullYear() + 1);
         try { localStorage.removeItem(getUserStorageKey(email)); } catch (e) {}
         const newUser = { name, email, phone, passHash: simpleHash(pass), plan: 'ALL_ACCESS', paymentStatus: 'pending', activeUntil: untilLocal.toISOString().slice(0, 10), createdAt: new Date().toISOString() };
-        users.push(newUser);
+        if (existingIdx !== -1) users[existingIdx] = newUser;
+        else users.push(newUser);
         saveUsers(users);
         document.getElementById('registerForm').reset();
         pendingNewlyRegisteredUser = newUser;
@@ -8961,18 +9054,121 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           showToast('Buka menu browser HP (⋮ / Bagikan) lalu pilih "Tambahkan ke Layar Utama" untuk memasang SakuRapi.', 'info');
         });
       }
+      function renderLegalDocContent(tab = 'terms') {
+        const titleEl = document.getElementById('legalModalTitle');
+        const bodyEl = document.getElementById('legalDocBody');
+        const priceTxt = formatRpRaw(adminCfg.priceAllAccess || 99000);
+        const supEmail = escapeHtml(adminCfg.email || 'support@sakurapi.id');
+        const supWa = escapeHtml((adminCfg.phone || '6281234567890').replace(/[^\d]/g, ''));
+        const gwName = escapeHtml(adminCfg.gatewayProvider || 'Midtrans');
+
+        document.querySelectorAll('.legal-tab-btn').forEach(btn => {
+          const active = btn.dataset.legalTab === tab;
+          btn.className = `legal-tab-btn px-4 py-2 rounded-full text-xs font-extrabold transition ${active ? 'bg-[#431C42] text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+        });
+
+        if (tab === 'privacy') {
+          if (titleEl) titleEl.textContent = 'Kebijakan Privasi SakuRapi';
+          if (bodyEl) bodyEl.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-[#FCEAE6]/60 border border-[#F3D2CA] text-[#431C42] text-xs font-semibold">
+              Privasi data keuangan Anda adalah prioritas utama kami. SakuRapi tidak pernah menjual, menyewakan, atau membagikan catatan keuangan pribadi Anda kepada pihak ketiga.
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">1. Data yang Kami Kumpulkan</h4>
+              <p>Saat Anda mendaftar dan menggunakan SakuRapi, kami hanya mengumpulkan data yang diperlukan untuk menjalankan layanan:</p>
+              <ul class="list-disc pl-5 space-y-1">
+                <li><strong>Identitas Akun:</strong> Nama lengkap, alamat email, dan nomor HP/WhatsApp untuk verifikasi akun serta notifikasi aktivasi.</li>
+                <li><strong>Data Keuangan Pribadi:</strong> Catatan pemasukan, pengeluaran, dompet, budget, dana darurat, dan portofolio aset yang Anda masukkan secara sukarela ke dalam aplikasi.</li>
+              </ul>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">2. Penyimpanan &amp; Keamanan Cloud</h4>
+              <p>Data akun disimpan secara terisolasi per pengguna menggunakan infrastruktur <strong>Google Firebase Authentication &amp; Cloud Firestore</strong> dengan enkripsi saat transmisi (HTTPS/TLS). SakuRapi juga menyediakan fitur <em>Mode Privasi</em> untuk menyembunyikan nominal saldo di layar Anda.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">3. Pembayaran &amp; Verifikasi Anti-Bot</h4>
+              <p>Transaksi langganan diproses melalui penyedia pembayaran resmi (seperti <strong>${gwName}</strong>). SakuRapi <strong>tidak pernah menyimpan</strong> nomor kartu kredit, PIN ATM, atau kredensial mobile banking Anda. Halaman pendaftaran juga dapat menggunakan perlindungan anti-bot seperti <strong>Cloudflare Turnstile</strong> untuk mencegah penyalahgunaan otomatis.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">4. Hak Pengguna atas Data</h4>
+              <p>Anda memiliki kendali penuh atas data Anda: Anda dapat mengubah, mengekspor (CSV/Backup), menghapus catatan transaksi kapan saja, atau mengajukan penghapusan akun permanen dengan menghubungi tim dukungan kami.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">5. Kontak Privasi</h4>
+              <p>Pertanyaan terkait privasi data dapat dikirim ke email <strong>${supEmail}</strong> atau WhatsApp resmi <a href="https://wa.me/${supWa}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#431C42]">+${supWa}</a>.</p>
+            </div>`;
+        } else {
+          if (titleEl) titleEl.textContent = 'Syarat & Ketentuan SakuRapi';
+          if (bodyEl) bodyEl.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-[#FAF7F9] border border-slate-200 text-slate-700 text-xs font-semibold">
+              Dengan membuat akun atau menggunakan aplikasi web SakuRapi, Anda menyatakan telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan di bawah ini.
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">1. Ruang Lingkup Layanan</h4>
+              <p><strong>SakuRapi</strong> adalah aplikasi pencatatan, penganggaran (budgeting), perencanaan dana darurat, dan pemantauan aset pribadi. Seluruh angka, ringkasan, dan saran fitur AI Advisor bersifat informatif untuk membantu pengelolaan mandiri dan <strong>bukan merupakan nasihat keuangan, pajak, atau investasi berizin</strong>. Setiap keputusan finansial sepenuhnya menjadi tanggung jawab pengguna.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">2. Pendaftaran &amp; Kerahasiaan Akun</h4>
+              <p>Anda bertanggung jawab menjaga kerahasiaan email dan kata sandi akun SakuRapi Anda. Setiap akun diperuntukkan bagi penggunaan pribadi dan tidak diperkenankan untuk diperjualbelikan atau disalahgunakan.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">3. Langganan &amp; Pembayaran</h4>
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Akses penuh <strong>SakuRapi All-Access</strong> dikenakan biaya <strong>${priceTxt}</strong> untuk masa aktif <strong>365 hari (1 tahun)</strong>.</li>
+                <li>Langganan bersifat <strong>sekali bayar tanpa perpanjangan otomatis</strong> (tidak ada pemotongan otomatis di tahun berikutnya).</li>
+                <li>Akun baru aktif dan dapat mengakses Beranda setelah pembayaran terkonfirmasi otomatis oleh sistem pembayaran (<strong>${gwName}</strong>) atau verifikasi Admin.</li>
+                <li>Apabila pendaftaran sebelumnya belum dibayar, email yang sama tetap dapat digunakan kembali untuk mengulang proses pendaftaran dan pembayaran.</li>
+              </ul>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">4. Kebijakan Pengembalian Dana</h4>
+              <p>Karena akses fitur digital aktif segera setelah pembayaran terkonfirmasi, biaya langganan yang telah aktif tidak dapat dikembalikan, kecuali terjadi kendala teknis ganda (double payment) yang terverifikasi oleh tim kami.</p>
+            </div>
+            <div class="space-y-1.5">
+              <h4 class="text-sm font-extrabold text-slate-900">5. Pembaruan Ketentuan &amp; Bantuan</h4>
+              <p>SakuRapi dapat memperbarui fitur maupun ketentuan ini sewaktu-waktu demi peningkatan keamanan dan kenyamanan. Hubungi kami di <strong>${supEmail}</strong> atau WhatsApp <a href="https://wa.me/${supWa}" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#431C42]">+${supWa}</a> jika membutuhkan bantuan.</p>
+            </div>`;
+        }
+        if (bodyEl) bodyEl.scrollTop = 0;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openLegalModal(tab = 'terms') {
+        renderLegalDocContent(tab);
+        const m = document.getElementById('legalDocModal');
+        if (m) m.classList.remove('hidden');
+      }
+
+      function closeLegalModal() {
+        const m = document.getElementById('legalDocModal');
+        if (m) m.classList.add('hidden');
+      }
+
       const btnFooterTerms = document.getElementById('btnFooterTerms');
-      if (btnFooterTerms) {
-        btnFooterTerms.addEventListener('click', () => {
-          showToast('Syarat & Ketentuan: SakuRapi adalah alat pencatat & perencana keuangan pribadi. Keputusan finansial sepenuhnya di tangan pengguna.', 'info');
-        });
-      }
+      if (btnFooterTerms) btnFooterTerms.addEventListener('click', () => openLegalModal('terms'));
       const btnFooterPrivacy = document.getElementById('btnFooterPrivacy');
-      if (btnFooterPrivacy) {
-        btnFooterPrivacy.addEventListener('click', () => {
-          showToast('Kebijakan Privasi: Data keuanganmu tersimpan terenkripsi di akun pribadimu dan tidak dibagikan ke pihak ketiga.', 'info');
+      if (btnFooterPrivacy) btnFooterPrivacy.addEventListener('click', () => openLegalModal('privacy'));
+
+      document.querySelectorAll('.legal-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderLegalDocContent(btn.dataset.legalTab || 'terms'));
+      });
+      const btnCloseLegal = document.getElementById('btnCloseLegalModal');
+      if (btnCloseLegal) btnCloseLegal.addEventListener('click', closeLegalModal);
+      const btnAcceptLegal = document.getElementById('btnAcceptLegalModal');
+      if (btnAcceptLegal) btnAcceptLegal.addEventListener('click', closeLegalModal);
+      const legalModalOverlay = document.getElementById('legalDocModal');
+      if (legalModalOverlay) {
+        legalModalOverlay.addEventListener('click', e => {
+          if (e.target === legalModalOverlay) closeLegalModal();
         });
       }
+      document.addEventListener('click', e => {
+        const trig = e.target.closest('[data-open-legal]');
+        if (trig) {
+          e.preventDefault();
+          openLegalModal(trig.dataset.openLegal || 'terms');
+        }
+      });
 
       const DEMO_SCENES = [
         {
@@ -10581,9 +10777,14 @@ service cloud.firestore {
             checkoutActivationInProgress = false;
           }
         }
+        const fallbackEmail = (u && u.email) || (checkoutState.accountInfo && checkoutState.accountInfo.email) || '';
         pendingNewlyRegisteredUser = null;
         closeCheckoutPage();
         openLandingAuthModal('login');
+        if (fallbackEmail) {
+          const le = document.getElementById('loginEmail');
+          if (le) le.value = fallbackEmail;
+        }
         checkoutActivationInProgress = false;
         showToast('🎉 Pembayaran terkonfirmasi oleh sistem! Silakan masuk ke Beranda akun Anda.');
       }
