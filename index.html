@@ -2435,6 +2435,24 @@
             <button type="button" data-page="budget" class="px-3.5 py-1.5 rounded-xl bg-brand text-white text-xs font-extrabold shrink-0 hover:opacity-95 transition">Lihat</button>
           </div>
 
+          <!-- Daftar Rekap per Bulan (Pemasukan, Pengeluaran & Sisa) -->
+          <div class="budggt-card overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Rekap per Bulan</h3>
+                <p class="text-xs text-slate-500">Daftar pemasukan, pengeluaran, dan sisa tiap bulan. Klik bulan untuk lihat detailnya.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btnRepMonthlyFilterFilled" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition">Hanya Berisi Data</button>
+                <select id="repMonthlyYearSelect" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#431C42]"></select>
+              </div>
+            </div>
+            <!-- Ringkasan Total Periode Terpilih -->
+            <div id="repMonthlyYearTotals" class="px-4 sm:px-5 py-3 bg-[#FAF8FA] border-b border-slate-100 grid grid-cols-3 gap-2 text-center sm:text-left"></div>
+            <!-- List Bulan -->
+            <div id="repMonthlyListContainer" class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto overscroll-contain"></div>
+          </div>
+
           <!-- Stacked Summary Card: Dari mana uangmu / Ke mana uangmu / Anggaran / Diagnostik -->
           <div class="budggt-card divide-y divide-slate-100 overflow-hidden">
             <div class="p-4 flex items-center gap-3.5">
@@ -5643,6 +5661,129 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
+    let repMonthlySelectedYear = '';
+    let repMonthlyOnlyFilled = false;
+
+    function renderMonthlySummaryList() {
+      const container = document.getElementById('repMonthlyListContainer');
+      const yearSelect = document.getElementById('repMonthlyYearSelect');
+      const totalsEl = document.getElementById('repMonthlyYearTotals');
+      const filterBtn = document.getElementById('btnRepMonthlyFilterFilled');
+      if (!container || !yearSelect) return;
+
+      const curYear = (activeReportMonth || getTodayISO().slice(0, 7)).slice(0, 4);
+      const yearSet = new Set([curYear, getTodayISO().slice(0, 4)]);
+      (state.transactions || []).forEach(t => {
+        if (t && t.date && t.date.length >= 4) yearSet.add(t.date.slice(0, 4));
+      });
+      const sortedYears = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+      if (!repMonthlySelectedYear || (repMonthlySelectedYear !== 'all' && !yearSet.has(repMonthlySelectedYear))) {
+        repMonthlySelectedYear = curYear;
+      }
+
+      yearSelect.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('') + `<option value="all">Semua Tahun</option>`;
+      yearSelect.value = repMonthlySelectedYear;
+
+      if (filterBtn) {
+        filterBtn.className = repMonthlyOnlyFilled
+          ? 'px-3 py-1.5 rounded-xl bg-[#431C42] text-white text-[11px] font-bold transition shadow-2xs'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-600 transition';
+      }
+
+      const monthMap = {};
+      (state.transactions || []).forEach(t => {
+        if (!t || !t.date || t.date.length < 7) return;
+        const ym = t.date.slice(0, 7);
+        if (!monthMap[ym]) monthMap[ym] = { income: 0, expense: 0, count: 0 };
+        if (t.type === 'income') monthMap[ym].income += Number(t.amount) || 0;
+        else if (t.type === 'expense') monthMap[ym].expense += Number(t.amount) || 0;
+        monthMap[ym].count += 1;
+      });
+
+      let ymList = [];
+      if (repMonthlySelectedYear === 'all') {
+        ymList = Object.keys(monthMap).sort((a, b) => b.localeCompare(a));
+        if (!ymList.length) ymList = [curYear + '-' + getTodayISO().slice(5, 7)];
+      } else {
+        for (let m = 12; m >= 1; m--) {
+          ymList.push(`${repMonthlySelectedYear}-${String(m).padStart(2, '0')}`);
+        }
+      }
+
+      const rows = ymList.map(ym => {
+        const d = monthMap[ym] || { income: 0, expense: 0, count: 0 };
+        return { ym, income: d.income, expense: d.expense, sisa: d.income - d.expense, count: d.count };
+      });
+
+      const visibleRows = repMonthlyOnlyFilled ? rows.filter(r => r.count > 0 || r.income > 0 || r.expense > 0) : rows;
+
+      const sumIn = rows.reduce((s, r) => s + r.income, 0);
+      const sumOut = rows.reduce((s, r) => s + r.expense, 0);
+      const sumSisa = sumIn - sumOut;
+
+      if (totalsEl) {
+        totalsEl.innerHTML = `
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Pemasukan</p>
+            <p class="text-xs sm:text-sm font-extrabold text-emerald-600 mt-0.5">${formatRp(sumIn)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Pengeluaran</p>
+            <p class="text-xs sm:text-sm font-extrabold text-rose-600 mt-0.5">${formatRp(sumOut)}</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Sisa</p>
+            <p class="text-xs sm:text-sm font-extrabold ${sumSisa < 0 ? 'text-rose-600' : 'text-[#431C42]'} mt-0.5">${sumSisa > 0 ? '+' : sumSisa < 0 ? '-' : ''}${formatRp(Math.abs(sumSisa))}</p>
+          </div>`;
+      }
+
+      if (!visibleRows.length) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Belum ada transaksi tercatat pada periode ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = visibleRows.map(r => {
+        const isActive = r.ym === activeReportMonth;
+        const hasData = r.count > 0 || r.income > 0 || r.expense > 0;
+        const sisaColor = r.sisa > 0 ? 'text-emerald-700' : r.sisa < 0 ? 'text-rose-600' : 'text-slate-500';
+        const badgeHtml = !hasData
+          ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-[10px] font-bold">Kosong</span>`
+          : r.sisa > 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">Surplus</span>`
+            : r.sisa < 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-extrabold">Defisit</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">Impas</span>`;
+
+        return `
+          <button type="button" data-select-report-ym="${r.ym}" class="w-full p-4 text-left transition hover:bg-slate-50/90 ${isActive ? 'bg-[#FCEAE6]/35 border-l-4 border-l-[#431C42]' : ''}">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm font-extrabold text-slate-900 truncate">${formatMonthLabel(r.ym)}</span>
+                ${isActive ? `<span class="px-2 py-0.5 rounded-full bg-[#431C42] text-white text-[9px] font-extrabold uppercase">Aktif</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] text-slate-400 font-semibold">${r.count} transaksi</span>
+                ${badgeHtml}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-2 rounded-xl bg-emerald-50/60 border border-emerald-100/80">
+                <p class="text-[10px] font-bold text-emerald-700/80">Pemasukan</p>
+                <p class="text-xs sm:text-[13px] font-extrabold text-emerald-700 mt-0.5 truncate">${formatRp(r.income)}</p>
+              </div>
+              <div class="p-2 rounded-xl bg-rose-50/60 border border-rose-100/80">
+                <p class="text-[10px] font-bold text-rose-700/80">Pengeluaran</p>
+                <p class="text-xs sm:text-[13px] font-extrabold text-rose-700 mt-0.5 truncate">${formatRp(r.expense)}</p>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                <p class="text-[10px] font-bold text-slate-500">Sisa</p>
+                <p class="text-xs sm:text-[13px] font-extrabold ${sisaColor} mt-0.5 truncate">${r.sisa > 0 ? '+' : r.sisa < 0 ? '-' : ''}${formatRp(Math.abs(r.sisa))}</p>
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
     function renderLaporanPage() {
       if (!activeReportMonth) activeReportMonth = getTodayISO().slice(0, 7);
       const prevYM = shiftYM(activeReportMonth, -1);
@@ -5759,6 +5900,7 @@
       const rcSub = document.getElementById('repReconSub');
       if (rcSub) rcSub.textContent = `${reconCnt} transaksi penyesuaian saldo bulan ini`;
 
+      renderMonthlySummaryList();
       const w = getWealthTotals();
       renderFinancialAssessment(curIn, curOut, w.liquidTotal + w.investTotal);
 
@@ -8833,6 +8975,18 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
       if (btnRepPrev) btnRepPrev.addEventListener('click', () => { activeReportMonth = shiftYM(activeReportMonth || getTodayISO().slice(0, 7), -1); renderLaporanPage(); });
       const btnRepNext = document.getElementById('btnReportNextMonth');
       if (btnRepNext) btnRepNext.addEventListener('click', () => { activeReportMonth = shiftYM(activeReportMonth || getTodayISO().slice(0, 7), 1); renderLaporanPage(); });
+      const repYrSel = document.getElementById('repMonthlyYearSelect');
+      if (repYrSel) repYrSel.addEventListener('change', () => { repMonthlySelectedYear = repYrSel.value; renderMonthlySummaryList(); });
+      const repOnlyBtn = document.getElementById('btnRepMonthlyFilterFilled');
+      if (repOnlyBtn) repOnlyBtn.addEventListener('click', () => { repMonthlyOnlyFilled = !repMonthlyOnlyFilled; renderMonthlySummaryList(); });
+      const repMonthList = document.getElementById('repMonthlyListContainer');
+      if (repMonthList) repMonthList.addEventListener('click', e => {
+        const rowBtn = e.target.closest('[data-select-report-ym]');
+        if (!rowBtn) return;
+        activeReportMonth = rowBtn.dataset.selectReportYm;
+        renderLaporanPage();
+        showToast(`Menampilkan laporan ${formatMonthLabel(activeReportMonth)}`, 'info');
+      });
       const btnRepExcel = document.getElementById('btnLaporanExportExcel');
       if (btnRepExcel) btnRepExcel.addEventListener('click', exportPrecisionExcel);
 
