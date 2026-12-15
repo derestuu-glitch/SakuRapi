@@ -1086,16 +1086,47 @@
       </div>
     </footer>
 
-    <!-- CHECKOUT / PEMBAYARAN MODAL (DINAMIS: MANUAL WA ATAU OTOMATIS VA/QRIS) -->
-    <div id="checkoutModal" class="hidden fixed inset-0 z-[65] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 space-y-5 relative my-auto text-[#1E1B24]">
-        <button type="button" id="btnCloseCheckoutModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
-        <div>
-          <span id="checkoutPlanBadge" class="px-2.5 py-0.5 rounded-full bg-[#FCEAE6] text-[#431C42] text-[10px] font-extrabold uppercase">PAKET PRO</span>
-          <h3 class="text-lg font-extrabold mt-1">Pembayaran Langganan</h3>
-          <p id="checkoutPriceText" class="text-2xl font-extrabold text-[#431C42] mt-0.5">Rp 149.000</p>
+    <!-- HALAMAN KHUSUS PEMBAYARAN (FULL-PAGE TERPISAH, TIDAK MENIMPA HALAMAN AWAL) -->
+    <div id="checkoutModal" class="hidden fixed inset-0 z-[65] bg-[#FAF8F9] overflow-y-auto overscroll-contain text-[#1E1B24]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 space-y-6">
+        <!-- Top Navigation Bar Khusus Halaman Pembayaran -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" id="btnCloseCheckoutModal" class="px-3.5 py-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5 shadow-2xs transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Kembali</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-[#FCEAE6] border border-[#F3D2CA] flex items-center justify-center -rotate-6">
+                <div class="w-3.5 h-2.5 rounded-xs bg-[#431C42]"></div>
+              </div>
+              <span class="text-sm font-extrabold tracking-tight text-slate-900">SakuRapi</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FCEAE6] text-[#431C42] text-[11px] font-extrabold">
+              <span class="w-2 h-2 rounded-full bg-[#431C42]"></span>
+              Langkah 2 dari 2 · Pembayaran
+            </span>
+            <button type="button" id="btnGoToLoginFromCheckout" class="px-4 py-2 rounded-full bg-white hover:bg-[#FCEAE6]/60 border border-slate-200 text-xs font-extrabold text-[#431C42] transition">Masuk</button>
+          </div>
         </div>
-        <div id="checkoutBodyContainer" class="space-y-4"></div>
+
+        <!-- Page Heading -->
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div class="space-y-1">
+            <span id="checkoutPlanBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-[#FCEAE6] text-[#431C42] text-[10px] font-extrabold uppercase tracking-wide">SAKURAPI ALL-ACCESS · SEMUA FITUR</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Selesaikan Pembayaran</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Akun akan otomatis aktif dan langsung masuk ke Beranda Akun begitu pembayaran terkonfirmasi oleh sistem.</p>
+          </div>
+          <div class="sm:text-right">
+            <p class="text-[11px] font-semibold text-slate-400">Total Tagihan</p>
+            <p id="checkoutPriceText" class="text-2xl sm:text-3xl font-extrabold text-[#431C42] leading-tight">Rp 99.000 /tahun</p>
+          </div>
+        </div>
+
+        <!-- 2-Column Dedicated Payment Content -->
+        <div id="checkoutBodyContainer"></div>
       </div>
     </div>
 
@@ -4394,15 +4425,23 @@
     function getActiveSession() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.paymentStatus === 'active') return parsed;
+        }
       } catch (e) {}
       return null;
     }
 
     function setActiveSession(user) {
+      if (user && user.paymentStatus !== 'active') {
+        currentUser = null;
+        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        return;
+      }
       currentUser = user;
       try {
-        if (user) localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email }));
+        if (user) localStorage.setItem(SESSION_KEY, JSON.stringify({ name: user.name, email: user.email, uid: user.uid || '', paymentStatus: 'active' }));
         else localStorage.removeItem(SESSION_KEY);
       } catch (e) {}
     }
@@ -4456,10 +4495,15 @@
     function updateAuthUI() {
       const authEl = document.getElementById('authScreen');
       const shellEl = document.getElementById('appShell');
-      if (currentUser) {
+      if (currentUser && currentUser.paymentStatus === 'active') {
         authEl.classList.add('hidden');
+        authEl.classList.remove('overflow-hidden');
         const afm = document.getElementById('authFormModal');
         if (afm) afm.classList.add('hidden');
+        const rsm = document.getElementById('registerScreenModal');
+        if (rsm) rsm.classList.add('hidden');
+        const chm = document.getElementById('checkoutModal');
+        if (chm) chm.classList.add('hidden');
         shellEl.classList.remove('hidden');
         document.getElementById('userDisplayName').textContent = currentUser.name;
         document.getElementById('userDisplayEmail').textContent = currentUser.email;
@@ -4515,7 +4559,7 @@
             }
           }
           const cloudDoc = await window.SakuCloud.loadUserData(user.uid);
-          if (!cloudDoc || (cloudDoc.paymentStatus !== 'active' && !isNewAccount)) {
+          if (!cloudDoc || cloudDoc.paymentStatus !== 'active') {
             const st = cloudDoc ? cloudDoc.paymentStatus : 'pending';
             try { await window.SakuCloud.logout(); } catch (e) {}
             setActiveSession(null);
@@ -4524,8 +4568,30 @@
               showAuthError('Akun Anda sedang dinonaktifkan oleh Admin. Silakan hubungi WhatsApp Admin.');
               showToast('Akun dinonaktifkan oleh Admin.', 'error');
             } else {
-              showAuthError('⏳ Akun Anda belum di-ACC oleh Admin. Kirim bukti transfer ke WhatsApp Admin agar akun segera diaktifkan.');
-              showToast('Akun belum aktif (Menunggu ACC Admin).', 'error');
+              const pendingPayload = {
+                uid: user.uid,
+                name: (cloudDoc && cloudDoc.name) || user.name || 'Pengguna SakuRapi',
+                email: (cloudDoc && cloudDoc.email) || user.email || '',
+                phone: (cloudDoc && cloudDoc.phone) || '',
+                tempPass: user.tempPass || '',
+                isNewAccount: false
+              };
+              window.__pendingPaymentAccount = pendingPayload;
+              const box = document.getElementById('authErrorBox');
+              if (box) {
+                box.innerHTML = `<p>⏳ Pembayaran akun Anda belum terkonfirmasi oleh sistem. Akun belum dapat masuk ke Beranda sebelum pembayaran Lunas.</p>
+                  <button type="button" id="btnErrGoToPayment" class="mt-1.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#431C42] text-white text-[11px] font-extrabold hover:bg-[#2F112E] transition">Buka Halaman Pembayaran →</button>`;
+                box.classList.remove('hidden');
+                const payBtn = box.querySelector('#btnErrGoToPayment');
+                if (payBtn) payBtn.addEventListener('click', async () => {
+                  const afm = document.getElementById('authFormModal');
+                  if (afm) afm.classList.add('hidden');
+                  pendingNewlyRegisteredUser = pendingPayload;
+                  await syncAdminConfigFromCloud();
+                  openCheckoutModal('ALL_ACCESS', pendingPayload);
+                });
+              }
+              showToast('Pembayaran belum terkonfirmasi oleh sistem.', 'error');
             }
             return;
           }
@@ -4566,13 +4632,13 @@
           return;
         }
       } else {
-        if (user.paymentStatus && user.paymentStatus !== 'active') {
+        if (user.paymentStatus !== 'active') {
           setActiveSession(null);
           updateAuthUI();
-          showAuthError('⏳ Akun Anda masih menunggu ACC pembayaran dari Admin.');
+          showAuthError('⏳ Pembayaran akun Anda belum terkonfirmasi oleh sistem.');
           return;
         }
-        setActiveSession(user);
+        setActiveSession({ ...user, paymentStatus: 'active' });
         state = loadStateForEmail(user.email, isNewAccount);
         setCloudBadge('● Mode Lokal', false);
       }
@@ -8104,7 +8170,7 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
           try {
             const cloudUser = await window.SakuCloud.login(email, pass);
             document.getElementById('loginForm').reset();
-            await loginAsUser(cloudUser, false);
+            await loginAsUser({ ...cloudUser, tempPass: pass }, false);
             return;
           } catch (err) {
             const code = err && err.code ? err.code : '';
@@ -10452,42 +10518,79 @@ service cloud.firestore {
       };
       let checkoutStatusUnsub = null;
 
+      let checkoutStatusPollTimer = null;
+      let checkoutActivationInProgress = false;
+
       function stopCheckoutStatusListener() {
         if (typeof checkoutStatusUnsub === 'function') {
           try { checkoutStatusUnsub(); } catch (e) {}
           checkoutStatusUnsub = null;
         }
+        if (checkoutStatusPollTimer) {
+          clearInterval(checkoutStatusPollTimer);
+          checkoutStatusPollTimer = null;
+        }
       }
 
-      async function handleServerConfirmedActivation() {
+      function closeCheckoutPage() {
         stopCheckoutStatusListener();
         const modal = document.getElementById('checkoutModal');
         if (modal) modal.classList.add('hidden');
+        const authEl = document.getElementById('authScreen');
+        if (authEl) authEl.classList.remove('overflow-hidden');
+      }
+
+      async function handleServerConfirmedActivation() {
+        if (checkoutActivationInProgress) return;
+        checkoutActivationInProgress = true;
+        stopCheckoutStatusListener();
+
+        // Update status card visually so user sees immediate confirmation before redirect to Beranda
+        const waitBox = document.getElementById('checkoutLiveWaitBox');
+        if (waitBox) {
+          waitBox.className = 'p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 space-y-1.5';
+          waitBox.innerHTML = `
+            <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-800">
+              <span class="inline-flex w-5 h-5 rounded-full bg-emerald-500 text-white items-center justify-center text-[11px]">✓</span>
+              <span>Pembayaran Terkonfirmasi Otomatis!</span>
+            </div>
+            <p class="text-[11px] text-emerald-700 leading-relaxed">Akun SakuRapi Anda sudah aktif. Mengarahkan langsung ke Beranda Akun...</p>`;
+        }
+
         const u = pendingNewlyRegisteredUser;
         if (u && u.email && u.tempPass && window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.login) {
           authInProgress = true;
           try {
             const loggedIn = await window.SakuCloud.login(u.email, u.tempPass);
             pendingNewlyRegisteredUser = null;
-            await loginAsUser(loggedIn, true);
-            showToast('🎉 Pembayaran terkonfirmasi oleh server! Akun SakuRapi Anda kini AKTIF.');
+            closeCheckoutPage();
+            await loginAsUser(loggedIn, Boolean(u.isNewAccount !== false));
+            if (currentUser && currentUser.paymentStatus === 'active') {
+              switchPage('dashboard');
+              showToast('🎉 Pembayaran terkonfirmasi otomatis! Selamat datang di Beranda SakuRapi.');
+            }
             return;
           } catch (err) {
             pendingNewlyRegisteredUser = null;
+            closeCheckoutPage();
             openLandingAuthModal('login');
-            showToast('🎉 Pembayaran terkonfirmasi! Silakan login dengan email dan sandi Anda.');
+            showToast('🎉 Pembayaran terkonfirmasi! Silakan masuk dengan email dan sandi Anda.');
             return;
           } finally {
             authInProgress = false;
+            checkoutActivationInProgress = false;
           }
         }
         pendingNewlyRegisteredUser = null;
+        closeCheckoutPage();
         openLandingAuthModal('login');
-        showToast('🎉 Pembayaran terkonfirmasi oleh server! Silakan login ke akun Anda.');
+        checkoutActivationInProgress = false;
+        showToast('🎉 Pembayaran terkonfirmasi oleh sistem! Silakan masuk ke Beranda akun Anda.');
       }
 
       function startCheckoutStatusListener(accountInfo) {
         stopCheckoutStatusListener();
+        checkoutActivationInProgress = false;
         if (!accountInfo || !accountInfo.uid) return;
         if (window.SakuCloud && window.SakuCloud.ready && window.SakuCloud.subscribeUserDoc) {
           checkoutStatusUnsub = window.SakuCloud.subscribeUserDoc(accountInfo.uid, async (docData) => {
@@ -10495,6 +10598,22 @@ service cloud.firestore {
               await handleServerConfirmedActivation();
             }
           });
+        }
+        // Lightweight background server check every 12s when gatewayStatusUrl is configured (strictly read-only, never self-approves)
+        const statusUrl = (adminCfg.gatewayStatusUrl || '').trim();
+        if (statusUrl && accountInfo.uid) {
+          checkoutStatusPollTimer = setInterval(async () => {
+            if (checkoutActivationInProgress) return;
+            const modal = document.getElementById('checkoutModal');
+            if (!modal || modal.classList.contains('hidden')) { stopCheckoutStatusListener(); return; }
+            try {
+              const checkUrl = new URL(statusUrl);
+              checkUrl.searchParams.set('action', 'check_status');
+              if (checkoutState.orderId) checkUrl.searchParams.set('order_id', checkoutState.orderId);
+              checkUrl.searchParams.set('uid', accountInfo.uid);
+              await fetch(checkUrl.toString(), { method: 'GET' });
+            } catch (err) {}
+          }, 12000);
         }
       }
 
@@ -10572,17 +10691,26 @@ service cloud.firestore {
         const body = document.getElementById('checkoutBodyContainer');
         if (!body) return;
 
-        const accBanner = accountInfo && accountInfo.isNewAccount
-          ? `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-0.5">
-               <p class="font-extrabold">✓ Akun Berhasil Dibuat! (Langkah 2/2: Pembayaran)</p>
-               <p class="text-[11px] text-emerald-700">${escapeHtml(accountInfo.name)} · ${escapeHtml(accountInfo.email)}</p>
-             </div>`
-          : '';
+        const accCardHtml = accountInfo ? `
+          <div class="p-3.5 rounded-2xl bg-[#FAF7F9] border border-[#EFEAF0] space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Akun Terdaftar</span>
+              <span class="font-extrabold text-slate-900 truncate max-w-[190px]">${escapeHtml(accountInfo.name || 'Pengguna')}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Email</span>
+              <span class="font-semibold text-slate-700 truncate max-w-[190px]">${escapeHtml(accountInfo.email || '-')}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-slate-500">Order ID</span>
+              <span id="checkoutOrderIdText" class="font-mono font-extrabold text-[#431C42]">${escapeHtml(checkoutState.orderId)}</span>
+            </div>
+          </div>` : '';
 
         const modePickerHtml = mode === 'both' ? `
           <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl">
-            <button type="button" data-chk-tab="auto_va_qris" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${checkoutState.activeTab === 'auto_va_qris' ? 'bg-[#431C42] text-white shadow-xs' : 'text-slate-600'}">⚡ Otomatis (QRIS/VA)</button>
-            <button type="button" data-chk-tab="manual_wa" class="py-2 px-2 rounded-xl text-[11px] font-extrabold transition ${checkoutState.activeTab === 'manual_wa' ? 'bg-[#431C42] text-white shadow-xs' : 'text-slate-600'}">💬 Manual (ACC WA)</button>
+            <button type="button" data-chk-tab="auto_va_qris" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${checkoutState.activeTab === 'auto_va_qris' ? 'bg-[#431C42] text-white shadow-xs' : 'text-slate-600'}">⚡ Otomatis (QRIS/VA)</button>
+            <button type="button" data-chk-tab="manual_wa" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${checkoutState.activeTab === 'manual_wa' ? 'bg-[#431C42] text-white shadow-xs' : 'text-slate-600'}">💬 Manual (ACC WA)</button>
           </div>` : '';
 
         const showAuto = mode === 'auto_va_qris' || (mode === 'both' && checkoutState.activeTab === 'auto_va_qris');
@@ -10598,28 +10726,24 @@ service cloud.firestore {
           const hasGatewayReady = Boolean(payUrl || customEmbed || hasSnapWebhook);
 
           const channelTabs = (allowQris && allowVa) ? `
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-chk-auto-ch="qris" class="p-2.5 rounded-2xl border-2 text-xs font-extrabold transition ${checkoutState.autoChannel === 'qris' ? 'border-[#431C42] bg-[#FCEAE6]/50 text-[#431C42]' : 'border-slate-200 text-slate-600'}">📱 QRIS Instan</button>
-              <button type="button" data-chk-auto-ch="va" class="p-2.5 rounded-2xl border-2 text-xs font-extrabold transition ${checkoutState.autoChannel === 'va' ? 'border-[#431C42] bg-[#FCEAE6]/50 text-[#431C42]' : 'border-slate-200 text-slate-600'}">🏦 Virtual Account</button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-chk-auto-ch="qris" class="p-3 rounded-2xl border-2 text-xs font-extrabold transition ${checkoutState.autoChannel === 'qris' ? 'border-[#431C42] bg-[#FCEAE6]/50 text-[#431C42]' : 'border-slate-200 text-slate-600 hover:border-slate-300'}">📱 QRIS Instan</button>
+              <button type="button" data-chk-auto-ch="va" class="p-3 rounded-2xl border-2 text-xs font-extrabold transition ${checkoutState.autoChannel === 'va' ? 'border-[#431C42] bg-[#FCEAE6]/50 text-[#431C42]' : 'border-slate-200 text-slate-600 hover:border-slate-300'}">🏦 Virtual Account</button>
             </div>` : '';
 
           const vaBankPicker = checkoutState.autoChannel === 'va' ? `
             <div class="space-y-1.5">
               <p class="text-[11px] font-bold text-slate-600">Pilih Bank Virtual Account:</p>
-              <div class="grid grid-cols-4 gap-1.5">
+              <div class="grid grid-cols-4 gap-2">
                 ${['BCA', 'BRI', 'Mandiri', 'BNI'].map(bk => `
-                  <button type="button" data-chk-va-bank="${bk}" class="py-1.5 rounded-xl text-[11px] font-extrabold border transition ${checkoutState.vaBank === bk ? 'bg-[#431C42] text-white border-[#431C42]' : 'bg-white text-slate-600 border-slate-200'}">${bk}</button>
+                  <button type="button" data-chk-va-bank="${bk}" class="py-2 rounded-xl text-xs font-extrabold border transition ${checkoutState.vaBank === bk ? 'bg-[#431C42] text-white border-[#431C42]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}">${bk}</button>
                 `).join('')}
               </div>
             </div>` : '';
 
           const gatewayActionBox = hasGatewayReady ? `
-            <div class="rounded-2xl bg-[#FAF8FA] border border-[#EFEAF0] p-4 space-y-3">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="text-slate-500 font-semibold">Order ID Tagihan</span>
-                <span id="checkoutOrderIdText" class="font-mono font-extrabold text-[#431C42]">${escapeHtml(checkoutState.orderId)}</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px]">
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between text-xs px-1">
                 <span class="text-slate-500 font-semibold">Merchant / Metode</span>
                 <span class="font-bold text-[#1E1B24]">${escapeHtml(adminCfg.qrisMerchant || 'SAKURAPI INDONESIA')} · ${checkoutState.autoChannel === 'va' ? 'VA ' + escapeHtml(checkoutState.vaBank) : 'QRIS'}</span>
               </div>
@@ -10627,41 +10751,67 @@ service cloud.firestore {
               ${customEmbed ? `
                 <div id="checkoutCustomEmbedBox" class="rounded-2xl overflow-hidden border border-slate-200 bg-white">${customEmbed}</div>
               ` : ((payUrl || hasSnapWebhook) && adminCfg.embedInlineMode !== false ? `
-                <div class="space-y-1.5">
-                  <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white">
-                    <iframe id="checkoutGatewayIframe" src="${escapeHtml(payUrl || 'about:blank')}" class="w-full h-[460px] border-0 bg-white" allow="payment *; clipboard-write" loading="lazy" title="Pembayaran ${escapeHtml(providerName)}"></iframe>
+                <div class="space-y-2">
+                  <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-2xs">
+                    <iframe id="checkoutGatewayIframe" src="${escapeHtml(payUrl || 'about:blank')}" class="w-full h-[520px] border-0 bg-white" allow="payment *; clipboard-write" loading="lazy" title="Pembayaran ${escapeHtml(providerName)}"></iframe>
                   </div>
-                  <p id="checkoutIframeHint" class="text-[10px] text-slate-400 text-center">QRIS &amp; Nomor VA tampil langsung di atas. Jika tidak termuat di browser Anda, gunakan tombol di bawah:</p>
+                  <p id="checkoutIframeHint" class="text-[11px] text-slate-400 text-center">QRIS &amp; Nomor VA tampil langsung di atas. Jika tidak termuat di browser Anda, gunakan tombol Buka di Tab Baru.</p>
                 </div>` : '')}
               ${(payUrl || hasSnapWebhook) ? `
-                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl || '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-full ${customEmbed || adminCfg.embedInlineMode !== false ? 'bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42]' : 'bg-[#431C42] hover:bg-[#2F112E] text-white shadow-md'} text-xs font-extrabold flex items-center justify-center gap-2 transition">
+                <a id="btnOpenGatewayPay" href="${escapeHtml(payUrl || '#')}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl ${customEmbed || adminCfg.embedInlineMode !== false ? 'bg-[#FCEAE6] hover:bg-[#f6d9d2] text-[#431C42]' : 'bg-[#431C42] hover:bg-[#2F112E] text-white shadow-md'} text-xs font-extrabold flex items-center justify-center gap-2 transition">
                   <span>${customEmbed || adminCfg.embedInlineMode !== false ? '↗️ Buka Halaman Bayar di Tab Baru' : `💳 Bayar ${formatRpRaw(price)} via ${escapeHtml(providerName)} →`}</span>
                 </a>` : ''}
             </div>` : `
             <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-xs text-amber-900">
               <p class="font-extrabold">⚙️ Gateway Pembayaran Otomatis Belum Dihubungkan</p>
               <p class="text-[11px] leading-relaxed">Admin belum memasukkan <strong>Payment Link / URL Checkout</strong> atau <strong>Kode Embed Gateway</strong> di Dashboard Admin → Tab <em>Rekening &amp; Sistem Bayar</em>.</p>
-              <p class="text-[11px] text-amber-700">Untuk keamanan, client tidak dapat mengaktifkan akun sendiri sebelum pembayaran benar-benar terkonfirmasi oleh server ${escapeHtml(providerName)}.</p>
+              <p class="text-[11px] text-amber-700">Untuk keamanan, akun tidak dapat masuk ke Beranda sebelum pembayaran benar-benar terkonfirmasi oleh server ${escapeHtml(providerName)}.</p>
             </div>`;
 
           body.innerHTML = `
-            ${accBanner}
-            ${modePickerHtml}
-            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center justify-between">
-              <span>⚡ Pembayaran Otomatis (${escapeHtml(providerName)})</span>
-              <span class="px-2 py-0.5 rounded-full bg-white text-[10px]">${escapeHtml(adminCfg.gatewayEnv || 'Sandbox')}</span>
-            </div>
-            ${channelTabs}
-            ${gatewayActionBox}
-            <div id="checkoutLiveWaitBox" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <div class="flex items-center gap-2 text-xs font-extrabold text-[#431C42]">
-                <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-                <span>Menunggu Konfirmasi Otomatis dari Server ${escapeHtml(providerName)}...</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+              <!-- KOLOM KIRI: METODE & EMBED PEMBAYARAN -->
+              <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-4">
+                ${modePickerHtml}
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center justify-between">
+                  <span>⚡ Pembayaran Otomatis (${escapeHtml(providerName)})</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white text-[10px] font-extrabold">${escapeHtml(adminCfg.gatewayEnv || 'Sandbox')}</span>
+                </div>
+                ${channelTabs}
+                ${gatewayActionBox}
               </div>
-              <p class="text-[11px] text-slate-500 leading-relaxed">Selesaikan pembayaran pada halaman resmi ${escapeHtml(providerName)}. Begitu server gateway mengirim sinyal <strong>Lunas</strong> ke Webhook, akun Anda otomatis aktif &amp; masuk tanpa perlu konfirmasi manual.</p>
-            </div>
-            <button type="button" id="btnCheckoutCheckStatus" class="w-full py-3 rounded-full bg-white hover:bg-slate-50 border-2 border-[#431C42] text-[#431C42] text-xs font-extrabold transition">🔄 Cek Status Pembayaran dari Server</button>
-            <button type="button" id="btnCheckoutClosePending" class="w-full py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Tutup &amp; Login Nanti Setelah Lunas</button>`;
+
+              <!-- KOLOM KANAN: RINGKASAN & STATUS KONFIRMASI SISTEM -->
+              <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-5 lg:sticky lg:top-6">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-extrabold text-slate-900">Ringkasan pembayaran</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-extrabold">Menunggu Bayar</span>
+                </div>
+
+                ${accCardHtml}
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-extrabold text-slate-900">SakuRapi All-Access</p>
+                    <p class="text-[11px] text-slate-400">Aktif 1 tahun penuh (365 hari)</p>
+                  </div>
+                  <p class="text-lg font-extrabold text-[#431C42]">${formatRpRaw(price)}</p>
+                </div>
+
+                <div id="checkoutLiveWaitBox" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div class="flex items-center gap-2 text-xs font-extrabold text-[#431C42]">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                    <span>Menunggu Konfirmasi Otomatis dari Sistem...</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 leading-relaxed">Selesaikan pembayaran di samping. Akun <strong>belum bisa masuk ke Beranda</strong> sebelum sistem menerima konfirmasi <strong>Lunas</strong> dari server ${escapeHtml(providerName)}. Begitu lunas, Anda otomatis diarahkan ke Beranda Akun.</p>
+                </div>
+
+                <div class="space-y-2.5">
+                  <button type="button" id="btnCheckoutCheckStatus" class="w-full py-3.5 rounded-2xl bg-[#431C42] hover:bg-[#2F112E] text-white text-xs font-extrabold shadow-sm transition">🔄 Cek Status Pembayaran dari Server</button>
+                  <button type="button" id="btnCheckoutClosePending" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">Keluar &amp; Login Nanti Setelah Lunas</button>
+                </div>
+              </div>
+            </div>`;
           if (hasSnapWebhook && !customEmbed && adminCfg.embedInlineMode !== false) {
             loadDynamicMidtransSnapIfAvailable(accountInfo, price);
           }
@@ -10671,29 +10821,46 @@ service cloud.firestore {
           const accDetail = accountInfo ? ` untuk akun ${accountInfo.name} (${accountInfo.email}${accountInfo.phone ? ', WA: +' + accountInfo.phone : ''})` : '';
           const waText = encodeURIComponent(`Halo Admin SakuRapi, saya baru mendaftar dan ingin konfirmasi pembayaran Paket SakuRapi All-Access (${formatRpRaw(price)})${accDetail}. Berikut bukti transfer saya:`);
           body.innerHTML = `
-            ${accBanner}
-            ${modePickerHtml}
-            <div class="p-3 rounded-2xl bg-[#FCEAE6] text-xs text-[#431C42] font-semibold">
-              💬 Transfer <strong>${formatRpRaw(price)}</strong> ke rekening resmi di bawah ini, lalu tekan tombol WhatsApp untuk kirim bukti &amp; ACC cepat dari Admin.
-            </div>
-            <div class="space-y-2">
-              ${banks.length ? banks.map(b => `
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                  <div>
-                    <p class="text-xs font-extrabold text-[#1E1B24]">${escapeHtml(b.bank)}</p>
-                    <p class="font-mono text-sm font-bold text-[#431C42]">${escapeHtml(b.number)}</p>
-                    <p class="text-[11px] text-slate-500">a.n. ${escapeHtml(b.holder)}</p>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+              <!-- KOLOM KIRI: REKENING TRANSFER MANUAL -->
+              <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-4">
+                ${modePickerHtml}
+                <div class="p-3.5 rounded-2xl bg-[#FCEAE6] text-xs text-[#431C42] font-semibold">
+                  💬 Transfer <strong>${formatRpRaw(price)}</strong> ke rekening resmi di bawah ini, lalu tekan tombol WhatsApp untuk kirim bukti &amp; ACC cepat dari Admin.
+                </div>
+                <div class="space-y-2.5">
+                  ${banks.length ? banks.map(b => `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-extrabold text-[#1E1B24]">${escapeHtml(b.bank)}</p>
+                        <p class="font-mono text-base font-bold text-[#431C42]">${escapeHtml(b.number)}</p>
+                        <p class="text-[11px] text-slate-500">a.n. ${escapeHtml(b.holder)}</p>
+                      </div>
+                      <button type="button" data-copy-text="${escapeHtml(b.number)}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FCEAE6]/50 border border-slate-200 text-xs font-bold text-[#431C42] transition">Salin</button>
+                    </div>`).join('') : `<p class="text-xs text-slate-400">Rekening belum diatur oleh Admin.</p>`}
+                </div>
+                <a id="btnCheckoutConfirmWa" href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md transition">
+                  <span>💬 Konfirmasi Pembayaran ke WhatsApp Admin</span>
+                </a>
+              </div>
+
+              <!-- KOLOM KANAN: RINGKASAN & STATUS ACC -->
+              <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-xs p-5 sm:p-7 space-y-5 lg:sticky lg:top-6">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-extrabold text-slate-900">Ringkasan pembayaran</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-extrabold">Menunggu ACC</span>
+                </div>
+                ${accCardHtml}
+                <div id="checkoutLiveWaitBox" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
+                  <div class="flex items-center gap-2 text-xs font-extrabold text-amber-900">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                    <span>Menunggu Konfirmasi Pembayaran</span>
                   </div>
-                  <button type="button" data-copy-text="${escapeHtml(b.number)}" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#431C42]">Salin</button>
-                </div>`).join('') : `<p class="text-xs text-slate-400">Rekening belum diatur oleh Admin.</p>`}
-            </div>
-            <a id="btnCheckoutConfirmWa" href="https://wa.me/${waPhone}?text=${waText}" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-md transition">
-              <span>💬 Konfirmasi Pembayaran ke WhatsApp Admin</span>
-            </a>
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 text-center font-medium">
-              ⏳ Akun berstatus <strong>Menunggu ACC Admin</strong>. Anda baru bisa login setelah Admin mengaktifkan akun Anda.
-            </div>
-            <button type="button" id="btnCheckoutClosePending" class="w-full py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tutup &amp; Kembali ke Halaman Login</button>`;
+                  <p class="text-[11px] text-amber-800 leading-relaxed">Akun belum dapat masuk ke Beranda sebelum pembayaran dikonfirmasi. Begitu Admin mengaktifkan akun Anda, halaman ini otomatis mengarahkan ke Beranda Akun.</p>
+                </div>
+                <button type="button" id="btnCheckoutClosePending" class="w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tutup &amp; Kembali ke Halaman Masuk</button>
+              </div>
+            </div>`;
         }
         if (window.lucide) lucide.createIcons();
       }
@@ -10711,7 +10878,18 @@ service cloud.firestore {
         document.getElementById('checkoutPlanBadge').textContent = 'SAKURAPI ALL-ACCESS · SEMUA FITUR';
         document.getElementById('checkoutPriceText').textContent = `${formatRpRaw(price)} /tahun`;
         renderCheckoutBody();
-        document.getElementById('checkoutModal').classList.remove('hidden');
+
+        // Hide register/login modals and lock landing scroll so dedicated Payment page never overlaps landing page
+        const rsm = document.getElementById('registerScreenModal');
+        if (rsm) rsm.classList.add('hidden');
+        const afm = document.getElementById('authFormModal');
+        if (afm) afm.classList.add('hidden');
+        const authEl = document.getElementById('authScreen');
+        if (authEl) authEl.classList.add('overflow-hidden');
+
+        const chkModal = document.getElementById('checkoutModal');
+        chkModal.classList.remove('hidden');
+        chkModal.scrollTop = 0;
         startCheckoutStatusListener(accountInfo);
       }
 
@@ -10721,11 +10899,15 @@ service cloud.firestore {
       });
       const btnCloseChk = document.getElementById('btnCloseCheckoutModal');
       if (btnCloseChk) btnCloseChk.addEventListener('click', () => {
-        stopCheckoutStatusListener();
-        document.getElementById('checkoutModal').classList.add('hidden');
+        closeCheckoutPage();
         if (pendingNewlyRegisteredUser) {
-          showToast('Akun terdaftar (Menunggu konfirmasi pembayaran dari server / Admin).', 'info');
+          showToast('Pembayaran belum selesai. Akun belum bisa masuk ke Beranda sebelum terkonfirmasi sistem.', 'info');
         }
+      });
+      const btnGoLoginChk = document.getElementById('btnGoToLoginFromCheckout');
+      if (btnGoLoginChk) btnGoLoginChk.addEventListener('click', () => {
+        closeCheckoutPage();
+        openLandingAuthModal('login');
       });
 
       document.querySelectorAll('.adm-code-tab').forEach(btn => {
@@ -10836,11 +11018,10 @@ service cloud.firestore {
           return;
         }
         if (e.target.closest('#btnCheckoutClosePending')) {
-          stopCheckoutStatusListener();
-          document.getElementById('checkoutModal').classList.add('hidden');
+          closeCheckoutPage();
           pendingNewlyRegisteredUser = null;
           openLandingAuthModal('login');
-          showToast('Akun akan otomatis aktif begitu pembayaran dikonfirmasi oleh server / Admin.', 'info');
+          showToast('Akun akan otomatis aktif dan bisa masuk Beranda setelah pembayaran terkonfirmasi oleh sistem.', 'info');
           return;
         }
         if (e.target.closest('#btnCheckoutCheckStatus')) {
