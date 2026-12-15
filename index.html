@@ -4767,7 +4767,7 @@
 
     function mapFirebaseAuthError(err) {
       const code = (err && err.code) || '';
-      if (code === 'auth/email-already-in-use') return 'Email ini sudah terdaftar dan aktif. Silakan masuk melalui halaman Masuk.';
+      if (code === 'auth/email-already-in-use') return 'Email sudah terdaftar.';
       if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Email atau kata sandi salah. Periksa kembali data Anda.';
       if (code === 'auth/weak-password') return 'Kata sandi terlalu lemah (minimal 6 karakter).';
       if (code === 'auth/invalid-email') return 'Format alamat email tidak valid.';
@@ -8294,13 +8294,34 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
                 const existingDoc = window.SakuCloud.findUserByEmail ? await window.SakuCloud.findUserByEmail(email) : null;
                 const wasDel = window.SakuCloud.isUserDeleted ? await window.SakuCloud.isUserDeleted('', email) : false;
 
-                // Hanya tolak jika akun benar-benar sudah AKTIF (sudah lunas) atau dinonaktifkan Admin
+                // Jika email sudah terdaftar, tampilkan bar ringkas dengan tombol tab simpel
                 if (existingDoc && existingDoc.paymentStatus === 'active' && !wasDel) {
                   const box = document.getElementById('regErrorBox');
                   if (box) {
-                    box.innerHTML = `<p>Email ini sudah terdaftar dan berstatus <strong>Aktif</strong>. Silakan masuk ke akun Anda.</p>
-                      <button type="button" id="btnRegErrGoLogin" class="mt-1.5 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#431C42] text-white text-[11px] font-extrabold hover:bg-[#2F112E] transition">Masuk ke Akun →</button>`;
+                    box.innerHTML = `
+                      <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <span class="font-bold text-rose-800">Email sudah terdaftar</span>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" id="btnRegErrGoPay" class="px-3.5 py-1.5 rounded-full bg-[#431C42] hover:bg-[#2F112E] text-white text-[11px] font-extrabold transition">Selesaikan Pembayaran</button>
+                          <button type="button" id="btnRegErrGoLogin" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[#431C42] text-[11px] font-extrabold transition">Masuk</button>
+                        </div>
+                      </div>`;
                     box.classList.remove('hidden');
+                    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    const payBtn = box.querySelector('#btnRegErrGoPay');
+                    if (payBtn) payBtn.addEventListener('click', async () => {
+                      const payload = {
+                        uid: existingDoc.uid,
+                        name: existingDoc.name || name,
+                        email,
+                        phone: existingDoc.phone || phone,
+                        tempPass: pass,
+                        isNewAccount: false
+                      };
+                      pendingNewlyRegisteredUser = payload;
+                      await syncAdminConfigFromCloud();
+                      openCheckoutModal('ALL_ACCESS', payload);
+                    });
                     const goBtn = box.querySelector('#btnRegErrGoLogin');
                     if (goBtn) goBtn.addEventListener('click', () => {
                       openLandingAuthModal('login');
@@ -8376,7 +8397,28 @@ Pilih informasi keuangan yang ingin kamu lihat:`,
         const existingIdx = users.findIndex(u => u.email.toLowerCase() === email);
         if (existingIdx !== -1) {
           if (users[existingIdx].paymentStatus === 'active') {
-            showAuthError('Email ini sudah terdaftar dan aktif. Silakan masuk melalui halaman Masuk.');
+            const box = document.getElementById('regErrorBox');
+            if (box) {
+              box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                  <span class="font-bold text-rose-800">Email sudah terdaftar</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="btnRegErrGoPayLocal" class="px-3.5 py-1.5 rounded-full bg-[#431C42] hover:bg-[#2F112E] text-white text-[11px] font-extrabold transition">Selesaikan Pembayaran</button>
+                    <button type="button" id="btnRegErrGoLoginLocal" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-[#431C42] text-[11px] font-extrabold transition">Masuk</button>
+                  </div>
+                </div>`;
+              box.classList.remove('hidden');
+              const payBtn = box.querySelector('#btnRegErrGoPayLocal');
+              if (payBtn) payBtn.addEventListener('click', () => {
+                openCheckoutModal('ALL_ACCESS', { name: users[existingIdx].name || name, email, phone: users[existingIdx].phone || phone, isNewAccount: false });
+              });
+              const goBtn = box.querySelector('#btnRegErrGoLoginLocal');
+              if (goBtn) goBtn.addEventListener('click', () => {
+                openLandingAuthModal('login');
+                const le = document.getElementById('loginEmail');
+                if (le) le.value = email;
+              });
+            }
             return;
           }
           if (users[existingIdx].paymentStatus === 'suspended') {
